@@ -44,9 +44,16 @@ Después, en `edl.json`:
 | `price-table` | Planes que entran uno por uno; el recomendado crece con etiqueta (`at` por plan) | Mensualidades, paquetes (2–3 planes) | 4.5 s |
 | `review-card` | Reseña: estrellas que se llenan y texto palabra por palabra (`stars_at`, `text_at`) | Citar a un cliente, la calificación del negocio | 4.5 s |
 | `goal-bar` | Barra de meta con % que cuenta, "X de Y" y sello al 100 % | Cupo, inscripciones, avance a una meta | 3.5 s |
+| `chat-thread` | Chat: burbujas una por una con "escribiendo…" antes de cada mensaje del cliente (`at` por mensaje) | Lo que preguntan por mensaje y la respuesta | 5.5 s |
+| `qa-card` | Pregunta de un seguidor; la respuesta se despliega y se escribe debajo (`question_at`, `answer_at`) | Contestar una duda frecuente | 4.8 s |
+| `poll` | Encuesta: barras que se llenan contando el %, votos que cuentan y ganadora marcada (`at` por opción) | "Les pregunté y ganó…" | 4 s |
+| `dm-window` | Bandeja de mensajes directos: llega uno nuevo arriba, empuja la lista y sube el contador (`at` por mensaje) | "Me llegan mensajes preguntando…" | 4 s |
+| `emoji-burst` | Emojis que brotan a un costado y suben flotando; etiqueta opcional (`at` = ráfaga o lista) | Emoción, logro, remate, "reacciona si…" | 3.5 s |
 
-Los efectos desde `before-after` son del bloque 1 (datos y resultados); su hoja y
-hallazgos están en [bloques/bloque-1.md](bloques/bloque-1.md).
+Los efectos de `before-after` a `goal-bar` son del bloque 1 (datos y resultados);
+su hoja y hallazgos están en [bloques/bloque-1.md](bloques/bloque-1.md). De
+`chat-thread` a `emoji-burst` son del bloque 2 (conversación):
+[bloques/bloque-2.md](bloques/bloque-2.md).
 
 Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 `defaults`). Los colores y la tipografía por defecto son de ejemplo: se cambian por
@@ -103,7 +110,7 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
 
 Los efectos nuevos se agregan en bloques de 5–6, cada uno en su propia rama y
 probado sobre un reel real antes de empezar el siguiente. Orden acordado:
-1 datos y resultados (hecho), 2 conversación, 3 estructura del reel, 4 llamado a la
+1 datos y resultados (hecho), 2 conversación (hecho), 3 estructura del reel, 4 llamado a la
 acción, 5 efectos sobre la persona.
 
 Al cerrar cada bloque:
