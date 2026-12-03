@@ -78,7 +78,7 @@ Helpers (`helpers/transcribe.py`, `helpers/render.py`, etc.) live alongside this
 - **`render.py <edl.json> -o <out>`** — per-segment extract → concat → overlays (PTS-shifted) → subtitles LAST. `--preview` for 720p fast. `--build-subtitles` to generate master.srt inline.
 - **`grade.py <in> -o <out>`** — ffmpeg filter chain grade. Presets + `--filter '<raw>'` for custom.
 - **`effect.py list | show <id> | build <id> --slot <dir>`** — talking-head overlay effects catalog (`effects/`), rendered as transparent WebM via HyperFrames. `--font-file <ttf>` loads a brand font.
-- **`matte.py matte | cutout | rack-focus | clone-row <base.mp4> --start --duration`** — approximate person matte (OpenCV) and layers built on it: person cutout to stack over an effect (text behind the head), background rack focus, clone row. Prototype; pass `--matte` with a cleaner matte when available.
+- **`matte.py matte | cutout | rack-focus | clone-row | dolly-zoom | head-stack | layer-explode <base.mp4> --start --duration`** — person/head matte (MediaPipe, OpenCV fallback, or `--matte`) and layers built on it: cutout to stack over an effect (text behind the head), background rack focus, clone row, dolly zoom, head stack, 3D layer explode. Each output is an ordinary EDL overlay for that window.
 
 For animations, create `<edit>/animations/slot_<id>/` with `Bash` and spawn a sub-agent via the `Agent` tool.
 

@@ -25,10 +25,10 @@ Después, en `edl.json`:
 | `post-wall` | Cuadrícula de constancia + contador | Rachas, volumen acumulado | 4.5 s |
 | `counter-punch` | Cifra grande que cuenta y rebota + etiqueta | Un dato que sostiene la idea | 3.5 s |
 | `voice-note` | Nota de voz que se reproduce | "Me llegó este audio" | 4 s |
-| `sketch-words` | Frase palabra por palabra + círculo/subrayado a mano | Frase gancho | 3.5 s |
+| `sketch-words` | Frase palabra por palabra + círculo/subrayado a mano; queda quieta `hold_after_mark` | Frase gancho | 3.5 s (se calcula) |
 | `live-cursor` | Cursor viaja a un botón y da clic | "Solo das clic aquí" | 3.5 s |
 | `code-panel` | Editor con código que se escribe | Prompt, script, automatización | 4.5 s |
-| `notif-stack` | Notificaciones de celular en cascada | Ventas, inscripciones, leads | 4 s |
+| `notif-stack` | Notificaciones de celular en cascada (`at` por tarjeta, `width`) | Ventas, inscripciones, leads | 4 s |
 | `impact-frame` | Destello + líneas de velocidad + palabra que golpea | Remate fuerte (1–2 por video) | 1.6 s |
 | `paper-tear` | Tira de papel rasgado entra de lado | Título de sección, "error #1" | 3 s |
 | `day-dial` | Carátula con arco de avance y número | Progreso hacia una meta | 3.5 s |
@@ -94,29 +94,40 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
 `hyperframes lint` marca `nested_structure_needs_subcomposition` en varios efectos.
 Solo afecta cómo se ven las capas en el editor de HyperFrames, no el render.
 
-## Efectos que tocan a la persona (`helpers/matte.py`, prototipo)
+## Efectos que tocan a la persona (`helpers/matte.py`)
 
-Pasar algo **detrás** de la cabeza, desenfocar solo el fondo o clonar a la
-persona necesita una máscara (mate) de la persona por cuadro. `helpers/matte.py`
-la saca con OpenCV (detector de cara Haar + GrabCut guiado por la cara y por el
-cuadro anterior), sin modelos ni dependencias nuevas, y produce capas que
-`render.py` monta como overlays normales, sin cambios en el render:
+Pasar algo **detrás** de la cabeza, desenfocar solo el fondo, clonar a la
+persona o mover la "cámara" necesita una máscara (mate) de la persona por
+cuadro. `helpers/matte.py` la saca y produce capas que `render.py` monta como
+overlays normales, sin cambios en el render.
+
+**Mate.** Por defecto MediaPipe Image Segmenter con el modelo *selfie
+multiclass* (separa pelo, cara, piel, ropa y fondo): sirve para la persona
+entera y para la cabeza sola (`--part head`). El modelo (16 MB) se baja una vez
+de `storage.googleapis.com/mediapipe-models` a `~/.cache/video-use/models` (o
+`$VIDEO_USE_CACHE`), nunca al repo. El borde se ajusta con un filtro guiado y
+se estabiliza entre cuadros (lo quieto se asienta, lo que se mueve sigue al
+instante, sin estela). ~0.2 s por cuadro a 1080×1920 en CPU. Si `mediapipe` no
+está instalado usa OpenCV (Haar + GrabCut): funciona sin dependencias pero se
+cuela pared junto a los hombros y se pierde en giros de perfil. `--matte`
+acepta un video mate externo de la misma ventana y manda sobre ambos.
 
 | comando | qué produce | cómo entra al EDL |
 | --- | --- | --- |
-| `matte` | video gris (blanco = persona) de una ventana | insumo de los demás (calcúlalo una vez) |
-| `cutout` | la persona sola, WebM con alfa | **después** de un efecto: el efecto queda detrás de la cabeza (`letter-dive`, o cualquier otro) |
-| `rack-focus` | clip opaco: el fondo se desenfoca (y oscurece) mientras la persona sigue nítida; vuelve a foco al final | overlay de la ventana; los efectos que van "en foco" encima |
-| `clone-row` | WebM con alfa: copias más chicas y retrasadas de la persona salen a los lados, la real encima | overlay de la ventana |
+| `matte` | video gris (blanco = persona; `--part head` = pelo + cara) | insumo, o para revisar |
+| `cutout` | la persona sola, WebM con alfa | **después** de un efecto: el efecto queda detrás de la cabeza (`letter-dive` o cualquier otro) |
+| `rack-focus` | clip opaco: el fondo se desenfoca y oscurece, la persona sigue nítida; vuelve a foco al final | overlay de la ventana; lo que va "en foco" encima |
+| `clone-row` | WebM con alfa: copias más chicas y retrasadas a los lados, con las cabezas en fila; la real encima | overlay de la ventana |
+| `dolly-zoom` | clip opaco: el fondo se acerca (o aleja con `--zoom <1`) alrededor de la cara mientras la persona queda del mismo tamaño | overlay de la ventana |
+| `head-stack` | WebM con alfa: copias de la cabeza brotan una sobre otra encima de la real (tótem) | overlay de la ventana |
+| `layer-explode` | clip opaco: fondo, persona y un gráfico (`--overlay render.webm`) se separan en planos 3D, giran y vuelven a juntarse | overlay de la ventana (el gráfico ya va dentro) |
 
 Flujo (las capas salen de `base.mp4`, así los tiempos coinciden con `start_in_output`):
 
 ```bash
 python helpers/render.py edit/edl.json -o edit/final.mp4   # deja edit/base.mp4 (sin overlays)
-python helpers/matte.py matte  edit/base.mp4 --start 12.4 --duration 3.5 -o edit/animations/slot_3/matte.mp4
 python helpers/effect.py build letter-dive --slot edit/animations/slot_3 --duration 3.5 --set text=ENERO
-python helpers/matte.py cutout edit/base.mp4 --start 12.4 --duration 3.5 \
-    --matte edit/animations/slot_3/matte.mp4 -o edit/animations/slot_3/person.webm
+python helpers/matte.py cutout edit/base.mp4 --start 12.4 --duration 3.5 -o edit/animations/slot_3/person.webm
 ```
 
 ```json
@@ -128,26 +139,14 @@ Si cambian los cortes, cambia `base.mp4`: hay que regenerar las capas. Usa el
 `base` del mismo modo de render (`--preview` hace `base_preview.mp4` a otra
 resolución).
 
-**Límites del mate de OpenCV (probado en un primer plano de persona hablando,
-1080×1920):** pelo con halo suave del fondo, objetos de color parecido a la ropa
-que se cuelan junto a los hombros, y en giros de perfil el detector de cara se
-pierde uno o dos cuadros. Para texto detrás de la cabeza y desenfoque de fondo
-se ve bien a velocidad normal; para recortes limpios (pelo suelto, manos
-delante, fondos del mismo color) haz el mate con un modelo de segmentación —
-MediaPipe Selfie Segmentation, `rembg`, RobustVideoMatting o el "quitar fondo" de
-un editor — y pásalo con `--matte`: todos los comandos aceptan un video mate
-externo de la misma ventana. Instalar esos paquetes no se hizo aquí (quedó
-pendiente de aprobación). `clone-row` luce mejor en plano medio: en primer plano
-las copias quedan medio tapadas por la persona.
+**Límites (probado en un primer plano de persona hablando, 1080×1920):**
 
-**Aún no construidos** (necesitan más que un mate):
-
-- `dolly-zoom` — el fondo debe crecer mientras la persona queda igual. Escalar el
-  cuadro completo agranda también a la persona y deja su silueta "fantasma"
-  detrás; hace falta rellenar el fondo donde está la persona (inpainting por
-  cuadro o una toma del fondo vacío) y un mate limpio.
-- `head-stack` (cabezas apiladas) — necesita recortar solo la cabeza, con
-  cuello limpio, y seguirla; GrabCut no separa cabeza de torso con calidad.
-- `layer-explode` (fondo, persona y gráficos se separan en 3D) — necesita
-  mate limpio y relleno del fondo, igual que `dolly-zoom`; la parte 3D sí sale
-  en HyperFrames.
+- `dolly-zoom` y `layer-explode` necesitan el fondo detrás de la persona: se
+  arma un "plato limpio" con los cuadros de la ventana (cámara fija) y lo que la
+  persona nunca destapa se rellena y difumina. Con zoom fuerte o mucha
+  separación se ve esa mancha suave junto a la cabeza; con los valores por
+  defecto se lee como fondo desenfocado. Cámara en mano: el plato sale corrido.
+- `clone-row` y `head-stack` lucen mejor en plano medio; en primer plano las
+  copias quedan medio tapadas o se salen por arriba del cuadro.
+- Pelo muy suelto, manos delante de la cara y fondos del mismo tono que la ropa
+  siguen siendo los casos difíciles del mate.

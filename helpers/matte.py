@@ -1,32 +1,37 @@
-"""Person matte + layers for effects that touch the speaker (prototype).
+"""Person matte + layers for effects that touch the speaker.
 
-Computes an approximate per-frame matte of the person in a talking-head
-window and turns it into layers that `render.py` composites as ordinary
-overlays — no change to the render pipeline:
+Computes a per-frame matte of the person (or just the head) in a
+talking-head window and turns it into layers that `render.py` composites as
+ordinary overlays — no change to the render pipeline:
 
-    matte       grey matte video (white = person) for a time window
-    cutout      the person alone, transparent WebM (put it AFTER an effect
-                overlay in the EDL → the effect passes behind the head)
-    rack-focus  opaque clip of the window: background blur ramps while the
-                person stays sharp (or the reverse)
+    matte          grey matte video (white = person; --part head = hair + face)
+    cutout         the person alone, transparent WebM (put it AFTER an effect
+                   overlay in the EDL → the effect passes behind the head)
+    rack-focus     opaque clip: background blur ramps, the person stays sharp
+    clone-row      transparent WebM: smaller, late copies of the person to the sides
+    dolly-zoom     opaque clip: background zooms about the face, person keeps its size
+    head-stack     transparent WebM: copies of the head pop up stacked on top of it
+    layer-explode  opaque clip: background, person and a graphic split into 3D planes
 
-Backend: OpenCV only (Haar face detector + GrabCut seeded from the face box
-and the previous frame's matte). No model download, no extra dependency.
-It is rough: hair edges are soft, objects close in colour to the clothes
-can leak into the matte, and fast head turns lag a frame or two. For a clean
-result, make the matte with a real segmentation model (MediaPipe Selfie
-Segmentation, rembg, RobustVideoMatting, an editor's "remove background")
-and pass it with --matte: every command accepts an external matte video
-(grey or RGB, same window, any size).
+Backends (--backend auto picks the first available):
+  mediapipe  MediaPipe Image Segmenter, selfie multiclass model (person, hair,
+             face...). Downloaded once from Google's model storage into
+             $VIDEO_USE_CACHE or ~/.cache/video-use/models — never into the repo.
+             Edge snapped with a guided filter, motion-aware temporal blend.
+  opencv     fallback without extra packages: Haar face + GrabCut. Rough
+             (wall leaks beside the shoulders, loses profile turns).
+  --matte    any external matte video of the same window (RVM, an editor's
+             "remove background"...) overrides both.
+
+dolly-zoom and layer-explode need the background behind the person: a clean
+plate is built from the window itself (static camera assumed) and what the
+person never uncovers is inpainted and softened.
 
 Work on the base the EDL renders (`<edit>/base.mp4`, made by render.py) so
 times match `start_in_output`:
 
-    python helpers/matte.py matte  edit/base.mp4 --start 12.4 --duration 3 -o edit/animations/slot_3/matte.mp4
-    python helpers/matte.py cutout edit/base.mp4 --start 12.4 --duration 3 --matte edit/animations/slot_3/matte.mp4 \
-        -o edit/animations/slot_3/person.webm
-    python helpers/matte.py rack-focus edit/base.mp4 --start 12.4 --duration 3 -o edit/animations/slot_4/rack.mp4 \
-        --blur 22 --ramp 0.5 --at 0.2
+    python helpers/matte.py cutout edit/base.mp4 --start 12.4 --duration 3 -o edit/animations/slot_3/person.webm
+    python helpers/matte.py rack-focus edit/base.mp4 --start 12.4 --duration 3 -o edit/animations/slot_4/rack.mp4
 
 Then in edl.json, after the effect overlay of the same window:
     {"file": "edit/animations/slot_3/person.webm", "start_in_output": 12.4, "duration": 3}
@@ -38,8 +43,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 import cv2
@@ -89,7 +96,7 @@ def writer(out: Path, w: int, h: int, fps: str, alpha: bool = False, gray: bool 
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
-# -------- matte (Haar + GrabCut, tracked) -------------------------------------
+# -------- matte (OpenCV fallback: Haar + GrabCut, tracked) -------------------------------------
 
 
 _CASCADE = None
@@ -175,14 +182,113 @@ def compute_matte(video: Path, start: float, dur: float, work_w: int = 288, verb
         yield cv2.GaussianBlur(soft, (5, 5), 0)
 
 
-def mattes_for(video: Path, start: float, dur: float, ext: Path | None, W: int, H: int):
-    """Full-resolution float mattes, from an external matte video or computed."""
+# -------- matte (MediaPipe Image Segmenter, default) --------------------------
+
+MODEL_BASE = "https://storage.googleapis.com/mediapipe-models/image_segmenter"
+# multiclass: 0 background, 1 hair, 2 body skin, 3 face skin, 4 clothes, 5 accessories
+MODEL = ("selfie_multiclass_256x256.tflite",
+         f"{MODEL_BASE}/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite")
+
+
+def cache_dir() -> Path:
+    """Models live outside the repo: $VIDEO_USE_CACHE or ~/.cache/video-use."""
+    return Path(os.environ.get("VIDEO_USE_CACHE") or Path.home() / ".cache" / "video-use")
+
+
+def model_path() -> Path:
+    name, url = MODEL
+    dst = cache_dir() / "models" / name
+    if not dst.exists():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        print(f"downloading {name} (once) from {url}", flush=True)
+        tmp = dst.with_suffix(".part")
+        urllib.request.urlretrieve(url, tmp)
+        tmp.replace(dst)
+    return dst
+
+
+def mediapipe_available() -> bool:
+    try:
+        from mediapipe.tasks.python import vision  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _refine(m: np.ndarray, guide_bgr: np.ndarray) -> np.ndarray:
+    """Snap the soft edge to image edges (guided filter if opencv-contrib is there)."""
+    gx = getattr(cv2, "ximgproc", None)
+    if gx is not None and hasattr(gx, "guidedFilter"):
+        # float guide: with a uint8 guide guidedFilter can return NaN blocks (opencv 5.1)
+        g = cv2.cvtColor(guide_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+        out = gx.guidedFilter(g, m, 4, 1e-3)
+        if np.isfinite(out).all():
+            return np.clip(out, 0, 1)
+    return cv2.GaussianBlur(m, (5, 5), 0)
+
+
+def compute_matte_mp(video: Path, start: float, dur: float, part: str = "person",
+                     work_w: int = 540, verbose: bool = True):
+    """Yield one float32 matte (0..1) per frame at work resolution.
+
+    part: person (everything but background) | head (hair + face skin)
+    Stabilised: hard levels on the confidence, guided-filter edge, and a
+    motion-aware blend with the previous frame (still areas settle, moving
+    edges follow at once — no ghosting).
+    """
+    import mediapipe as mp
+    from mediapipe.tasks.python import BaseOptions, vision
+
+    W, H, fps = probe(video)
+    num, den = (fps.split("/") + ["1"])[:2]
+    rate = float(num) / float(den)
+    ww = work_w
+    wh = int(round(H * ww / W / 2) * 2)
+    opts = vision.ImageSegmenterOptions(
+        base_options=BaseOptions(model_asset_path=str(model_path())),
+        running_mode=vision.RunningMode.VIDEO,
+        output_confidence_masks=True, output_category_mask=False)
+    prev = None
+    with vision.ImageSegmenter.create_from_options(opts) as seg:
+        for i, fr in enumerate(read_frames(video, start, dur, ww, wh)):
+            img = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(fr[..., ::-1]))
+            cm = [c.numpy_view().reshape(wh, ww) for c in
+                  seg.segment_for_video(img, int(round(i * 1000 / rate))).confidence_masks]
+            m = (cm[1] + cm[3]) if part == "head" else (1.0 - cm[0])
+            m = np.clip((m.astype(np.float32) - 0.25) / 0.5, 0, 1)
+            if part == "head":
+                # keep the blob with most head pixels (drops stray skin/hair elsewhere)
+                n, lab, stats, _ = cv2.connectedComponentsWithStats((m > 0.5).astype(np.uint8))
+                if n > 1:
+                    keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+                    m = m * cv2.dilate((lab == keep).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32)
+            m = _refine(m, fr)
+            if prev is not None:
+                w = np.clip(np.abs(m - prev) / 0.25, 0.4, 1.0)
+                m = w * m + (1 - w) * prev
+            prev = m
+            if verbose and i % 30 == 0:
+                print(f"  matte frame {i}", flush=True)
+            yield m
+
+
+def mattes_for(video: Path, start: float, dur: float, ext: Path | None, W: int, H: int,
+               backend: str = "auto", part: str = "person"):
+    """Full-resolution float mattes: external matte video, MediaPipe, or OpenCV."""
     if ext:
         for m in read_frames(ext, 0.0, dur, W, H, gray=True):
             yield m.astype(np.float32) / 255.0
+        return
+    if backend == "auto":
+        backend = "mediapipe" if mediapipe_available() else "opencv"
+    if backend == "mediapipe":
+        gen = compute_matte_mp(video, start, dur, part=part)
     else:
-        for m in compute_matte(video, start, dur):
-            yield cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)
+        if part != "person":
+            sys.exit("--part head needs the mediapipe backend")
+        gen = compute_matte(video, start, dur)
+    for m in gen:
+        yield cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)
 
 
 # -------- commands -------------------------------------------------------------
@@ -192,7 +298,7 @@ def cmd_matte(a) -> None:
     W, H, fps = probe(a.video)
     p = writer(a.output, W, H, fps, gray=True)
     n = 0
-    for m in mattes_for(a.video, a.start, a.duration, None, W, H):
+    for m in mattes_for(a.video, a.start, a.duration, None, W, H, a.backend, a.part):
         p.stdin.write((np.clip(m, 0, 1) * 255).astype(np.uint8).tobytes())
         n += 1
     p.stdin.close(); p.wait()
@@ -204,7 +310,7 @@ def cmd_cutout(a) -> None:
     p = writer(a.output, W, H, fps, alpha=True)
     n = 0
     for fr, m in zip(read_frames(a.video, a.start, a.duration, W, H),
-                     mattes_for(a.video, a.start, a.duration, a.matte, W, H)):
+                     mattes_for(a.video, a.start, a.duration, a.matte, W, H, a.backend, a.part)):
         if a.choke:
             m = np.clip((m - a.choke) / max(1e-3, 1 - a.choke), 0, 1)
         rgba = np.dstack([fr, (m * 255).astype(np.uint8)])
@@ -248,7 +354,7 @@ def cmd_clones(a) -> None:
     hist: list[tuple[np.ndarray, np.ndarray]] = []
     n = 0
     for i, (fr, m) in enumerate(zip(read_frames(a.video, a.start, a.duration, W, H),
-                                    mattes_for(a.video, a.start, a.duration, a.matte, W, H))):
+                                    mattes_for(a.video, a.start, a.duration, a.matte, W, H, a.backend, a.part))):
         t = i / rate
         if a.choke:
             m = np.clip((m - a.choke) / max(1e-3, 1 - a.choke), 0, 1)
@@ -290,7 +396,7 @@ def cmd_rack(a) -> None:
     p = writer(a.output, W, H, fps)
     n = 0
     for i, (fr, m) in enumerate(zip(read_frames(a.video, a.start, a.duration, W, H),
-                                    mattes_for(a.video, a.start, a.duration, a.matte, W, H))):
+                                    mattes_for(a.video, a.start, a.duration, a.matte, W, H, a.backend, a.part))):
         t = i / rate
         k = _smooth((t - a.at) / a.ramp) if a.ramp > 0 else 1.0
         if a.reverse:
@@ -312,8 +418,232 @@ def cmd_rack(a) -> None:
     print(f"rack-focus: {n} frames → {a.output}")
 
 
+# -------- clean plate + camera-style effects --------------------------------------
+
+
+def _rate(fps: str) -> float:
+    num, den = (fps.split("/") + ["1"])[:2]
+    return float(num) / float(den)
+
+
+def _window(a, W: int, H: int, part: str = "person", work_w: int = 540):
+    """Mattes of the window kept in memory at work resolution (uint8), so
+    effects that need two passes (clean plate, then render) segment once."""
+    wh = int(round(H * work_w / W / 2) * 2)
+    return [cv2.resize((np.clip(m, 0, 1) * 255).astype(np.uint8), (work_w, wh), interpolation=cv2.INTER_AREA)
+            for m in mattes_for(a.video, a.start, a.duration, a.matte if part == "person" else None,
+                                W, H, a.backend, part)]
+
+
+def _full(m8: np.ndarray, W: int, H: int) -> np.ndarray:
+    return cv2.resize(m8, (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
+
+
+def clean_plate(a, W: int, H: int, mattes: list[np.ndarray]) -> np.ndarray:
+    """Background without the person: per-pixel mean of the frames where that
+    pixel is background (static camera), then inpaint what the person never
+    uncovered. Returns BGR uint8."""
+    acc = np.zeros((H, W, 3), np.float32)
+    wsum = np.zeros((H, W, 1), np.float32)
+    k = np.ones((15, 15), np.uint8)
+    for fr, m8 in zip(read_frames(a.video, a.start, a.duration, W, H), mattes):
+        bgw = 1.0 - _full(cv2.dilate(m8, k), W, H)[..., None]   # stay clear of the soft edge
+        bgw = bgw ** 4
+        acc += fr.astype(np.float32) * bgw
+        wsum += bgw
+    plate = (acc / np.maximum(wsum, 1e-3)).astype(np.uint8)
+    hole = (wsum[..., 0] < 0.05).astype(np.uint8) * 255
+    if hole.any():
+        # inpaint at reduced size (fast), then soften the filled area so it reads as out-of-focus wall
+        sw, sh = W // 4, H // 4
+        small = cv2.inpaint(cv2.resize(plate, (sw, sh), interpolation=cv2.INTER_AREA),
+                            cv2.resize(hole, (sw, sh), interpolation=cv2.INTER_NEAREST), 9, cv2.INPAINT_TELEA)
+        fill = cv2.GaussianBlur(cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC), (0, 0), 6)
+        hm = cv2.GaussianBlur(hole.astype(np.float32) / 255.0, (0, 0), 8)[..., None]
+        plate = (plate.astype(np.float32) * (1 - hm) + fill.astype(np.float32) * hm).astype(np.uint8)
+    return plate
+
+
+def _bg_only(fr: np.ndarray, m: np.ndarray, plate: np.ndarray) -> np.ndarray:
+    """Live background with the person replaced by the plate."""
+    md = cv2.GaussianBlur(cv2.dilate(m, np.ones((21, 21), np.uint8)), (0, 0), 5)[..., None]
+    return (fr.astype(np.float32) * (1 - md) + plate.astype(np.float32) * md).astype(np.uint8)
+
+
+def _anchor(m: np.ndarray, W: int, H: int) -> tuple[float, float]:
+    """Point between the eyes, roughly: centroid of the top third of the person."""
+    ys, xs = np.nonzero(m > 0.5)
+    if len(ys) == 0:
+        return W / 2, H * 0.35
+    top = ys.min()
+    sel = ys < top + (H - top) * 0.25
+    return float(xs[sel].mean()), float(top + (H - top) * 0.16)
+
+
+def _ease_window(t: float, dur: float, at: float, ramp: float, release: float) -> float:
+    k = _smooth((t - at) / ramp) if ramp > 0 else 1.0
+    if release > 0:
+        k *= 1 - _smooth((t - (dur - release)) / release)
+    return k
+
+
+def cmd_dolly(a) -> None:
+    """Opaque clip: the background zooms (in by default) about the face while
+    the person keeps their size — the 'vertigo' shot, faked from one take."""
+    W, H, fps = probe(a.video)
+    rate = _rate(fps)
+    mattes = _window(a, W, H)
+    plate = clean_plate(a, W, H, mattes)
+    p = writer(a.output, W, H, fps)
+    cx = cy = None
+    n = 0
+    for i, (fr, m8) in enumerate(zip(read_frames(a.video, a.start, a.duration, W, H), mattes)):
+        t = i / rate
+        m = _full(m8, W, H)
+        ax, ay = _anchor(m, W, H)
+        cx, cy = (ax, ay) if cx is None else (0.9 * cx + 0.1 * ax, 0.9 * cy + 0.1 * ay)
+        k = _ease_window(t, a.duration, a.at, a.ramp, a.release)
+        z = 1 + (a.zoom - 1) * k
+        bg = _bg_only(fr, m, plate)
+        M = np.float32([[z, 0, cx * (1 - z)], [0, z, cy * (1 - z)]])
+        bg = cv2.warpAffine(bg, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        if a.blur > 0 and k > 0:
+            bg = cv2.GaussianBlur(bg, (0, 0), 0.3 + a.blur * k)
+        if a.dim > 0:
+            bg = (bg.astype(np.float32) * (1 - a.dim * k)).astype(np.uint8)
+        mm = m[..., None]
+        out = (fr.astype(np.float32) * mm + bg.astype(np.float32) * (1 - mm)).astype(np.uint8)
+        p.stdin.write(out.tobytes())
+        n += 1
+    p.stdin.close(); p.wait()
+    print(f"dolly-zoom: {n} frames → {a.output}")
+
+
+def cmd_head_stack(a) -> None:
+    """Transparent WebM: copies of the head pop up one on top of the other,
+    each a little smaller and a few frames late (a totem of heads)."""
+    W, H, fps = probe(a.video)
+    rate = _rate(fps)
+    heads = _window(a, W, H, part="head")
+    p = writer(a.output, W, H, fps, alpha=True)
+    lag = max(1, int(round(a.lag * rate)))
+    hist: list[tuple[np.ndarray, np.ndarray]] = []
+    pop = lambda x: 0.0 if x <= 0 else (1.0 if x >= 1 else 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2)
+    n = 0
+    for i, (fr, h8) in enumerate(zip(read_frames(a.video, a.start, a.duration, W, H), heads)):
+        t = i / rate
+        hm = _full(h8, W, H)
+        hist.append((fr.astype(np.float32) / 255.0, hm))
+        if len(hist) > lag * a.copies + 1:
+            hist.pop(0)
+        canvas = np.zeros((H, W, 4), np.float32)
+        ys, xs = np.nonzero(hm > 0.5)
+        if len(ys):
+            x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+            top = float(y0)
+            cx = (x0 + x1) / 2
+            out_k = 1 - _smooth((t - (a.duration - 0.35)) / 0.3)
+            # build the stack bottom-up; draw top-down so lower copies overlap the ones above
+            placed = []
+            for k in range(1, a.copies + 1):
+                f_src, m_src = hist[max(0, len(hist) - 1 - k * lag)]
+                sy, sx = np.nonzero(m_src > 0.5)
+                if not len(sy):
+                    break
+                bx0, bx1, by0, by1 = sx.min(), sx.max() + 1, sy.min(), sy.max() + 1
+                s = a.scale ** k
+                g = pop((t - a.at - (k - 1) * a.gap) / 0.35) * out_k
+                if g <= 0:
+                    break
+                cw, ch = bx1 - bx0, by1 - by0
+                sw, sh = max(2, int(cw * s * g)), max(2, int(ch * s * g))
+                spr = cv2.resize(f_src[by0:by1, bx0:bx1], (sw, sh), interpolation=cv2.INTER_AREA)
+                sm = cv2.resize(m_src[by0:by1, bx0:bx1], (sw, sh), interpolation=cv2.INTER_AREA)
+                bottom = int(top + ch * s * a.overlap * g)         # chin tucks into the hair below
+                placed.append((spr * (1 - a.dim * k), sm, cx + (k % 2 * 2 - 1) * a.sway * W * g, bottom))
+                top = bottom - sh
+            for spr, sm, x, bottom in reversed(placed):
+                _paste(canvas, spr, sm, x, bottom)
+        rgb = np.clip(canvas[..., :3] / np.maximum(canvas[..., 3:], 1e-4), 0, 1)
+        rgba = np.dstack([(rgb * 255).astype(np.uint8), (np.clip(canvas[..., 3], 0, 1) * 255).astype(np.uint8)])
+        p.stdin.write(rgba.tobytes())
+        n += 1
+    p.stdin.close(); p.wait()
+    print(f"head-stack: {n} frames → {a.output}")
+
+
+def read_rgba(video: Path, dur: float, w: int, h: int):
+    """Frames of a (transparent) overlay from its start; libvpx keeps WebM alpha."""
+    pre = ["-c:v", "libvpx-vp9"] if video.suffix.lower() == ".webm" else []
+    cmd = ["ffmpeg", "-v", "error", *pre, "-i", str(video), "-t", f"{dur:.3f}",
+           "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "bgra", "-"]
+    pr = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    n = w * h * 4
+    try:
+        while True:
+            buf = pr.stdout.read(n)
+            if len(buf) < n:
+                break
+            yield np.frombuffer(buf, np.uint8).reshape(h, w, 4)
+    finally:
+        pr.stdout.close()
+        pr.wait()
+    while True:   # overlay shorter than the window: transparent from here on
+        yield np.zeros((h, w, 4), np.uint8)
+
+
+def cmd_explode(a) -> None:
+    """Opaque clip: the shot splits into planes — background, person and an
+    optional graphic — that swing round in 3D with depth between them, hold,
+    and fold back flat."""
+    W, H, fps = probe(a.video)
+    rate = _rate(fps)
+    mattes = _window(a, W, H)
+    plate = clean_plate(a, W, H, mattes)
+    gfx = read_rgba(a.overlay, a.duration, W, H) if a.overlay else None
+    p = writer(a.output, W, H, fps)
+    f = W * 1.6                                   # focal length (px)
+    ink = np.array(list(bytes.fromhex(a.void.lstrip("#")))[::-1], np.float32)   # BGR
+    n = 0
+    for i, (fr, m8) in enumerate(zip(read_frames(a.video, a.start, a.duration, W, H), mattes)):
+        t = i / rate
+        m = _full(m8, W, H)
+        k = _ease_window(t, a.duration, a.at, a.ramp, a.release)
+        ang = np.radians(a.angle) * k
+        tilt = np.radians(a.tilt) * k
+        depth = a.depth * W * k
+        dist = f * (1 + a.pullback * k)          # camera backs off so the planes fit
+        layers = [(_bg_only(fr, m, plate), np.ones((H, W), np.float32), depth)]
+        layers.append((fr, m, 0.0))
+        if gfx is not None:
+            g = next(gfx)
+            layers.append((g[..., :3], g[..., 3].astype(np.float32) / 255.0, -depth))
+        canvas = np.empty((H, W, 3), np.float32)
+        canvas[:] = ink
+        src = np.float32([[0, 0], [W, 0], [W, H], [0, H]])
+        ca, sa, ct, st = np.cos(ang), np.sin(ang), np.cos(tilt), np.sin(tilt)
+        for img, al, z in layers:                 # back to front
+            pts = []
+            for (x, y) in src:
+                X, Y, Z = x - W / 2, y - H / 2, z
+                X, Z = X * ca + Z * sa, -X * sa + Z * ca          # yaw
+                Y, Z = Y * ct - Z * st, Y * st + Z * ct          # pitch
+                s = f / (dist + Z)
+                pts.append([W / 2 + X * s, H / 2 + Y * s])
+            Mp = cv2.getPerspectiveTransform(src, np.float32(pts))
+            wi = cv2.warpPerspective(img, Mp, (W, H), flags=cv2.INTER_LINEAR).astype(np.float32)
+            wa = cv2.warpPerspective(al, Mp, (W, H), flags=cv2.INTER_LINEAR)[..., None]
+            if z > 0 and a.dim > 0:
+                wi *= 1 - a.dim * k
+            canvas = wi * wa + canvas * (1 - wa)
+        p.stdin.write(np.clip(canvas, 0, 255).astype(np.uint8).tobytes())
+        n += 1
+    p.stdin.close(); p.wait()
+    print(f"layer-explode: {n} frames → {a.output}")
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Person matte and layers for talking-head effects (prototype)")
+    ap = argparse.ArgumentParser(description="Person matte and layers for talking-head effects")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def common(p, ext=True):
@@ -322,7 +652,11 @@ def main() -> None:
         p.add_argument("--duration", type=float, required=True, help="window length, seconds")
         p.add_argument("-o", "--output", type=Path, required=True)
         if ext:
-            p.add_argument("--matte", type=Path, help="external matte video for the same window (skips GrabCut)")
+            p.add_argument("--matte", type=Path, help="external matte video for the same window (skips segmentation)")
+        p.add_argument("--backend", choices=["auto", "mediapipe", "opencv"], default="auto",
+                       help="auto = MediaPipe if installed (model cached in ~/.cache/video-use), else OpenCV GrabCut")
+        p.add_argument("--part", choices=["person", "head"], default="person",
+                       help="what the matte covers (head = hair + face, MediaPipe only)")
 
     p = sub.add_parser("matte", help="write a grey matte video (white = person)")
     common(p, ext=False)
@@ -354,6 +688,43 @@ def main() -> None:
     p.add_argument("--anchor", type=float, default=0.3, help="height (fraction of H) the copies scale about; ~eye line")
     p.add_argument("--choke", type=float, default=0.15, help="tighten the soft edge (0–0.6)")
     p.set_defaults(fn=cmd_clones)
+
+    def window_args(p, at=0.15, ramp=0.9, release=0.5):
+        p.add_argument("--at", type=float, default=at, help="seconds into the window when the move starts")
+        p.add_argument("--ramp", type=float, default=ramp, help="seconds to reach the full move")
+        p.add_argument("--release", type=float, default=release, help="seconds at the end to return (0 = hold)")
+
+    p = sub.add_parser("dolly-zoom", help="opaque clip: background zooms about the face, person keeps its size")
+    common(p)
+    window_args(p, ramp=1.6, release=0.0)
+    p.add_argument("--zoom", type=float, default=1.35, help="background scale at full move (<1 zooms out)")
+    p.add_argument("--blur", type=float, default=2.0, help="background blur sigma added with the move")
+    p.add_argument("--dim", type=float, default=0.1, help="darken the background up to this fraction")
+    p.set_defaults(fn=cmd_dolly)
+
+    p = sub.add_parser("head-stack", help="transparent WebM: copies of the head pop up stacked on top of it")
+    common(p)
+    p.add_argument("--copies", type=int, default=3, help="heads in the stack")
+    p.add_argument("--scale", type=float, default=0.8, help="size of each head relative to the one below")
+    p.add_argument("--overlap", type=float, default=0.22, help="how far each chin tucks into the head below (fraction)")
+    p.add_argument("--sway", type=float, default=0.015, help="alternate sideways offset, fraction of width")
+    p.add_argument("--lag", type=float, default=0.1, help="seconds each head runs behind the one below")
+    p.add_argument("--gap", type=float, default=0.14, help="seconds between pops")
+    p.add_argument("--at", type=float, default=0.15, help="first pop, seconds into the window")
+    p.add_argument("--dim", type=float, default=0.06, help="darken each head by this fraction per step")
+    p.set_defaults(fn=cmd_head_stack)
+
+    p = sub.add_parser("layer-explode", help="opaque clip: background, person and a graphic split into 3D planes")
+    common(p)
+    window_args(p, ramp=0.8, release=0.6)
+    p.add_argument("--overlay", type=Path, help="graphic for the front plane (e.g. an effect's render.webm)")
+    p.add_argument("--angle", type=float, default=28, help="yaw in degrees at full separation")
+    p.add_argument("--tilt", type=float, default=-6, help="pitch in degrees at full separation")
+    p.add_argument("--depth", type=float, default=0.35, help="distance between planes, fraction of width")
+    p.add_argument("--pullback", type=float, default=0.45, help="camera backs off by this fraction")
+    p.add_argument("--dim", type=float, default=0.25, help="darken the background plane")
+    p.add_argument("--void", default="#0E0F12", help="colour behind the planes")
+    p.set_defaults(fn=cmd_explode)
 
     a = ap.parse_args()
     if not a.video.exists():
