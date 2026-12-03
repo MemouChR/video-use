@@ -49,11 +49,17 @@ Después, en `edl.json`:
 | `poll` | Encuesta: barras que se llenan contando el %, votos que cuentan y ganadora marcada (`at` por opción) | "Les pregunté y ganó…" | 4 s |
 | `dm-window` | Bandeja de mensajes directos: llega uno nuevo arriba, empuja la lista y sube el contador (`at` por mensaje) | "Me llegan mensajes preguntando…" | 4 s |
 | `emoji-burst` | Emojis que brotan a un costado y suben flotando; etiqueta opcional (`at` = ráfaga o lista) | Emoción, logro, remate, "reacciona si…" | 3.5 s |
+| `step-list` | Pasos 1-2-3 que se revelan uno por uno; el actual se resalta y los anteriores quedan con palomita (`at` por paso) | Explicar un proceso en orden | 4.5 s |
+| `checklist` | Casillas que se van palomeando con contador "2/4"; opcional tachar (`at` por renglón, `reveal`, `strike`) | Lo que hay que llevar o cumplir | 4.5 s |
+| `myth-fact` | El mito se tacha renglón por renglón con sello ✕ y la realidad se despliega debajo (`strike_at`, `fact_at`) | Desmentir una creencia común | 4.8 s |
+| `timeline` | Línea horizontal con hitos fechados; el avance llega a cada punto y resalta el actual (`at` por hito) | Historia o plan en fechas | 4.5 s |
+| `countdown` | Número grande de N a 1 con el nombre de cada puesto y marcadores; sin nombres, cuenta regresiva pura (`at` por puesto) | Top N, contar antes de revelar | 4.5 s |
 
 Los efectos de `before-after` a `goal-bar` son del bloque 1 (datos y resultados);
 su hoja y hallazgos están en [bloques/bloque-1.md](bloques/bloque-1.md). De
 `chat-thread` a `emoji-burst` son del bloque 2 (conversación):
-[bloques/bloque-2.md](bloques/bloque-2.md).
+[bloques/bloque-2.md](bloques/bloque-2.md). De `step-list` a `countdown` son del
+bloque 3 (estructura del reel): [bloques/bloque-3.md](bloques/bloque-3.md).
 
 Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 `defaults`). Los colores y la tipografía por defecto son de ejemplo: se cambian por
@@ -110,7 +116,7 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
 
 Los efectos nuevos se agregan en bloques de 5–6, cada uno en su propia rama y
 probado sobre un reel real antes de empezar el siguiente. Orden acordado:
-1 datos y resultados (hecho), 2 conversación (hecho), 3 estructura del reel, 4 llamado a la
+1 datos y resultados (hecho), 2 conversación (hecho), 3 estructura del reel (hecho), 4 llamado a la
 acción, 5 efectos sobre la persona.
 
 Al cerrar cada bloque:
