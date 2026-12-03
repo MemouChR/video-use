@@ -51,7 +51,9 @@ Tramo de 6 s copiado de `reel-6391-v3.mp4` (Creation-vids, primer plano vertical
 `ffmpeg ... -c:v libvpx-vp9 -i render.webm -filter_complex overlay` y revisado en
 2–3 cuadros con las guías de zona segura de reels de Creation-vids (`SocialSafeArea`:
 arriba 230, derecha 151–194, abajo 346). Los cuadros con la persona se quedaron
-fuera del repo.
+fuera del repo: un PNG por efecto en su momento más completo y `hoja.png`, en
+`C:\Users\Administrador\Proyectos\activos\Creation-vids\output\efectos-bloques\bloque-1\`
+(carpeta ignorada por git en Creation-vids, solo local).
 
 | id | Veredicto | Qué se corrigió |
 | --- | --- | --- |
