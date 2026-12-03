@@ -54,12 +54,19 @@ Después, en `edl.json`:
 | `myth-fact` | El mito se tacha renglón por renglón con sello ✕ y la realidad se despliega debajo (`strike_at`, `fact_at`) | Desmentir una creencia común | 4.8 s |
 | `timeline` | Línea horizontal con hitos fechados; el avance llega a cada punto y resalta el actual (`at` por hito) | Historia o plan en fechas | 4.5 s |
 | `countdown` | Número grande de N a 1 con el nombre de cada puesto y marcadores; sin nombres, cuenta regresiva pura (`at` por puesto) | Top N, contar antes de revelar | 4.5 s |
+| `book-slot` | Reserva: el cursor elige día y hora y da clic; el botón confirma lo elegido (`day_at`, `time_at`, `click_at`) | "Agenda tu clase", "aparta tu cita" | 4 s |
+| `map-pin` | Plano genérico con pin que cae, ruta que se traza, nombre y dirección (`pin_at`, `label_at`, `seed`) | "Estamos en…", ubicación de la sede | 4.5 s |
+| `schedule` | Horario: días y horas renglón por renglón, cerrados atenuados y uno resaltado con etiqueta (`at` por renglón) | Horario de atención o de clases | 4.5 s |
+| `qr-code` | QR real generado en la plantilla que se arma y se escanea, con título y liga en texto (`data`, `ecc`) | Mandar a una liga: inscripción, menú | 4.5 s |
+| `spots-left` | Lugares libres que bajan mientras se ocupan en la fila; etiqueta de urgencia al final (`from`, `left`, `total`) | "Quedan 3 lugares" (cupo real) | 4 s |
 
 Los efectos de `before-after` a `goal-bar` son del bloque 1 (datos y resultados);
 su hoja y hallazgos están en [bloques/bloque-1.md](bloques/bloque-1.md). De
 `chat-thread` a `emoji-burst` son del bloque 2 (conversación):
 [bloques/bloque-2.md](bloques/bloque-2.md). De `step-list` a `countdown` son del
-bloque 3 (estructura del reel): [bloques/bloque-3.md](bloques/bloque-3.md).
+bloque 3 (estructura del reel): [bloques/bloque-3.md](bloques/bloque-3.md). De
+`book-slot` a `spots-left` son del bloque 4 (llamado a la acción):
+[bloques/bloque-4.md](bloques/bloque-4.md).
 
 Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 `defaults`). Los colores y la tipografía por defecto son de ejemplo: se cambian por
@@ -117,7 +124,7 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
 Los efectos nuevos se agregan en bloques de 5–6, cada uno en su propia rama y
 probado sobre un reel real antes de empezar el siguiente. Orden acordado:
 1 datos y resultados (hecho), 2 conversación (hecho), 3 estructura del reel (hecho), 4 llamado a la
-acción, 5 efectos sobre la persona.
+acción (hecho), 5 efectos sobre la persona.
 
 Al cerrar cada bloque:
 
