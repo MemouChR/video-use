@@ -1,0 +1,32 @@
+{
+  "id": "growth-chart",
+  "name": "Gráfica que crece",
+  "summary": "Panel con barras que suben una por una (o línea que se traza); la última se resalta y la cifra grande del encabezado cuenta.",
+  "use_when": "Crecimiento en el tiempo: alumnos por mes, ventas por semana, seguidores, citas agendadas.",
+  "avoid_when": "Un solo dato (usa counter-punch) o más de 8 puntos: no se leen en un celular.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "title": "texto del encabezado",
+    "headline": "cifra grande del encabezado ('+167%', '$48,000'); cuenta si tiene número; vacío = último valor",
+    "items": "lista de {label, value, at?}; at = segundo en que empieza a crecer esa barra (si falta, usa stagger)",
+    "kind": "bars | line",
+    "stagger": "segundos entre barras", "highlight": "índice de la barra resaltada (-1 = la última)",
+    "show_values": "true: muestra el valor sobre cada barra", "value_prefix": "texto antes de cada valor", "value_suffix": "texto después de cada valor",
+    "width": "ancho del panel en px a 1080 (≤790 deja libre la columna de botones)", "chart_height": "alto del área de barras en px a 1080",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo del panel", "ink": "texto", "track": "barras no resaltadas", "accent": "barra resaltada, línea y cifra grande",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Alumnos inscritos", "headline": "+167%",
+    "items": [
+      {"label": "Ene", "value": 18}, {"label": "Feb", "value": 22}, {"label": "Mar", "value": 27},
+      {"label": "Abr", "value": 31}, {"label": "May", "value": 40}, {"label": "Jun", "value": 48}
+    ],
+    "kind": "bars", "stagger": 0.16, "highlight": -1, "show_values": true, "value_prefix": "", "value_suffix": "",
+    "width": 790, "chart_height": 250, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(14,14,18,0.86)", "ink": "#FFFFFF", "track": "rgba(255,255,255,0.26)", "accent": "#7CFF6B",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "before-after",
+  "name": "Antes y después",
+  "summary": "Dos columnas: entra 'antes', luego 'después' con flecha; la cifra de después cuenta desde la de antes y la de antes se tacha.",
+  "use_when": "La persona compara un resultado: alumnos al mes, ventas, horas de trabajo, precio, antes vs. con el cambio.",
+  "avoid_when": "No hay dos estados claros o las cifras son de cosas distintas (usa counter-punch).",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–14). Centro en x_pct 44.5 para librar la columna de botones.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "title": "texto chico arriba (vacío = sin título)",
+    "before": "{label, value, note, at?}: columna de antes; at = segundo de entrada",
+    "after": "{label, value, note, at?}: columna de después; at = segundo de entrada",
+    "count": "true: si las dos cifras son números, la de después cuenta desde la de antes",
+    "strike": "true: tacha la cifra de antes cuando entra la de después",
+    "width": "ancho total en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "size": "tamaño de las cifras en px a 1080 (se reduce si no cabe)",
+    "card": "fondo de la columna de antes y del título", "ink": "texto sobre card",
+    "accent": "fondo de la columna de después, flecha y tachado", "label_ink": "texto sobre accent",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Inscripciones al mes",
+    "before": {"label": "Antes", "value": "12", "note": "solo con volantes"},
+    "after": {"label": "Después", "value": "38", "note": "con anuncios y seguimiento"},
+    "count": true, "strike": true,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5, "size": 150,
+    "card": "rgba(14,14,18,0.86)", "ink": "#FFFFFF", "accent": "#FFD400", "label_ink": "#111111",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

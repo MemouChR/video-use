@@ -1,0 +1,30 @@
+{
+  "id": "price-table",
+  "name": "Tabla de planes",
+  "summary": "Columnas de planes (nombre, precio, beneficios) entran una por una; al final el recomendado crece, se marca con borde y etiqueta, y los demás bajan de tono.",
+  "use_when": "La persona explica opciones de precio o paquetes: mensualidad, clase suelta, plan familiar.",
+  "avoid_when": "Más de 3 planes o más de 3 beneficios por plan: no se leen en un celular. Un solo precio: usa counter-punch o banknote.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "plans": "lista de {name, price, period?, features?: [texto], at?} (2–3); at = segundo de entrada de esa columna (si falta, usa stagger)",
+    "recommended": "índice del plan resaltado (-1 = ninguno)", "badge": "texto de la etiqueta del recomendado",
+    "highlight_at": "segundo en que se resalta el recomendado (vacío = al terminar de entrar las columnas)",
+    "stagger": "segundos entre columnas",
+    "width": "ancho total en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior % (la etiqueta sobresale ~22 px hacia arriba)",
+    "card": "fondo de las columnas", "ink": "texto", "accent": "borde, etiqueta y palomitas del recomendado",
+    "label_ink": "texto sobre accent", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "plans": [
+      {"name": "Básico", "price": "$499", "period": "/mes", "features": ["2 clases por semana", "Acceso a la app"]},
+      {"name": "Pro", "price": "$799", "period": "/mes", "features": ["Clases ilimitadas", "Plan de nutrición", "Acceso a la app"]},
+      {"name": "Familiar", "price": "$1,299", "period": "/mes", "features": ["2 personas", "Clases ilimitadas"]}
+    ],
+    "recommended": 1, "badge": "Más elegido", "highlight_at": "", "stagger": 0.22,
+    "width": 790, "x_pct": 44.5, "top_pct": 13.5,
+    "card": "rgba(14,14,18,0.88)", "ink": "#FFFFFF", "accent": "#FFD400", "label_ink": "#111111",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

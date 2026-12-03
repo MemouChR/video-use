@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .panel { position: absolute; padding: calc(26 * var(--u)) calc(34 * var(--u)) calc(22 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(0,0,0,.35); }
+      .head { display: flex; justify-content: space-between; align-items: flex-end; gap: calc(20 * var(--u));
+        margin-bottom: calc(18 * var(--u)); }
+      .title { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: calc(26 * var(--u));
+        opacity: .75; padding-bottom: calc(10 * var(--u)); }
+      .big { font-weight: 900; line-height: .9; letter-spacing: -0.03em; font-size: calc(96 * var(--u));
+        font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .chart { position: relative; display: flex; align-items: flex-end; gap: calc(18 * var(--u)); }
+      .bc { position: relative; flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+      .bar { width: 100%; border-radius: calc(12 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); transform-origin: 50% 100%; }
+      .bv { font-weight: 800; font-size: calc(26 * var(--u)); margin-bottom: calc(6 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .base { height: calc(3 * var(--u)); opacity: .35; margin-top: 0; }
+      .labels { display: flex; gap: calc(18 * var(--u)); margin-top: calc(10 * var(--u)); }
+      .labels div { flex: 1 1 0; text-align: center; font-weight: 700; font-size: calc(24 * var(--u)); opacity: .7; white-space: nowrap; }
+      svg.line { position: absolute; left: 0; top: 0; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="panel" class="panel clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div class="head"><div id="title" class="title"></div><div id="big" class="big"></div></div>
+        <div id="chart" class="chart"></div>
+        <div id="base" class="base"></div>
+        <div id="labels" class="labels"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const parseNum = s => {
+        const m = String(s).match(/^([^\d-]*)(-?\d[\d,]*(?:\.\d+)?)(.*)$/s);
+        if (!m) return null;
+        return { pre: m[1], n: parseFloat(m[2].replace(/,/g, "")), dec: (m[2].split(".")[1] || "").length, suf: m[3] };
+      };
+      const fmtNum = (p, v) => p.pre + Number(v.toFixed(p.dec)).toLocaleString("es-MX",
+        { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }) + p.suf;
+
+      const items = (FX.items || []).slice(0, 12);
+      const n = items.length;
+      const hi = FX.highlight < 0 ? n + FX.highlight : FX.highlight;
+      const pw = FX.width * U, CH = FX.chart_height * U;
+      const panel = $("panel");
+      panel.style.width = pw + "px";
+      panel.style.left = (FX.x_pct * W / 100 - pw / 2) + "px";
+      panel.style.top = (FX.top_pct * H / 100) + "px";
+      panel.style.fontFamily = FX.font; panel.style.background = FX.card; panel.style.color = FX.ink;
+      $("title").textContent = FX.title || "";
+      const big = $("big"); big.style.color = FX.accent;
+      const headline = FX.headline !== "" && FX.headline != null ? String(FX.headline)
+        : FX.value_prefix + Number(items[n - 1].value).toLocaleString("es-MX") + FX.value_suffix;
+      const ph = parseNum(headline);
+      big.textContent = headline;
+      const chart = $("chart"); chart.style.height = CH + "px";
+      $("base").style.background = FX.ink;
+      const vmax = Math.max(...items.map(it => Number(it.value) || 0), 1);
+      const line = FX.kind === "line";
+      const valH = FX.show_values ? (line ? 58 : 38) * U : 0;
+      // bars start at zero; a line uses the min..max range so the slope reads
+      const vmin = Math.min(...items.map(it => Number(it.value) || 0));
+      const lo = line ? Math.max(0, vmin - (vmax - vmin) * 0.2) : 0;
+      const hOf = v => Math.max(4 * U, (CH - valH) * ((Number(v) || 0) - lo) / Math.max(1e-9, vmax - lo));
+      items.forEach((it, i) => {
+        const c = document.createElement("div"); c.className = "bc";
+        const h = hOf(it.value);
+        const col = i === hi ? FX.accent : FX.track;
+        c.innerHTML = (FX.show_values ? '<div class="bv" id="bv' + i + '">' + esc(FX.value_prefix + Number(it.value).toLocaleString("es-MX") + FX.value_suffix) + '</div>' : "") +
+          (line ? '<div style="height:' + h + 'px"></div>' : '<div class="bar" id="b' + i + '" style="height:' + h + 'px;background:' + col + '"></div>');
+        chart.appendChild(c);
+        const l = document.createElement("div"); l.textContent = it.label; $("labels").appendChild(l);
+        if (i === hi) { l.style.opacity = 1; l.style.color = FX.accent; }
+        if (FX.show_values && i === hi) $("bv" + i).style.color = FX.accent;
+      });
+
+      // line mode: a polyline through the column centres, drawn with stroke-dashoffset
+      let pathLen = 0;
+      if (line) {
+        const cw = chart.clientWidth, gap = 18 * U, colW = (cw - gap * (n - 1)) / n;
+        const pts = items.map((it, i) => [i * (colW + gap) + colW / 2, CH - hOf(it.value) - 10 * U]);
+        const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "line"); svg.setAttribute("width", cw); svg.setAttribute("height", CH);
+        svg.innerHTML = '<path id="lp" d="' + d + '" fill="none" stroke="' + FX.accent + '" stroke-width="' + 8 * U +
+          '" stroke-linecap="round" stroke-linejoin="round"/>' +
+          pts.map((p, i) => '<circle id="dot' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i === hi ? 14 : 9) * U +
+          '" fill="' + (i === hi ? FX.accent : FX.ink) + '"/>').join("");
+        chart.appendChild(svg);
+        pathLen = $("lp").getTotalLength();
+        $("lp").style.strokeDasharray = pathLen;
+        // value labels sit just above each dot
+        items.forEach((it, i) => { const bv = $("bv" + i); if (bv) { bv.parentElement.style.justifyContent = "flex-start";
+          bv.style.position = "absolute"; bv.style.top = (pts[i][1] - (i === hi ? 58 : 50) * U) + "px"; } });
+      }
+
+      // reveal times; squeezed if needed so the full chart stays ≥1.2 s before the exit
+      let ats = items.map((it, i) => typeof it.at === "number" ? it.at : 0.35 + i * FX.stagger);
+      const grow = 0.5;
+      const end = Math.max(...ats) + grow + 0.3;
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      ats = ats.map(t => t * k);
+      const tA = ats[0], tB = ats[n - 1] + grow;
+
+      const tl = gsap.timeline({ paused: true });
+      const ease = gsap.parseEase("power2.out");
+      const paint = () => {
+        if (!ph) return;
+        const p = ease(Math.min(1, Math.max(0, (tl.time() - tA) / (tB - tA))));
+        big.textContent = fmtNum(ph, ph.n * p);
+        if (line) {
+          // the line is drawn through point i at ats[i] + grow (piecewise, so per-point `at` holds)
+          const t = tl.time();
+          let f = 0;
+          for (let i = 1; i < n; i++) {
+            const a = ats[i - 1] + grow * 0.5, b = ats[i] + grow * 0.5;
+            f += Math.min(1, Math.max(0, (t - a) / Math.max(0.05, b - a)));
+          }
+          $("lp").style.strokeDashoffset = pathLen * (1 - f / Math.max(1, n - 1));
+        }
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.from("#panel", { y: -30 * U, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.1);
+      items.forEach((it, i) => {
+        if (line) tl.from("#dot" + i, { scale: 0, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(3)" }, ats[i] + grow * 0.5);
+        else tl.from("#b" + i, { scaleY: 0, duration: grow, ease: "power3.out" }, ats[i]);
+        if (FX.show_values) tl.from("#bv" + i, { y: 12 * U, opacity: 0, duration: 0.3, ease: "power2.out" }, ats[i] + grow * 0.6);
+      });
+      if (!line) {
+        tl.to("#b" + hi, { scaleY: 1.06, duration: 0.14, ease: "power2.out" }, tB);
+        tl.to("#b" + hi, { scaleY: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" }, tB + 0.14);
+      }
+      tl.to("#big", { scale: 1.1, transformOrigin: "100% 100%", duration: 0.12, ease: "power2.out" }, tB);
+      tl.to("#big", { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" }, tB + 0.12);
+      tl.to("#panel", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

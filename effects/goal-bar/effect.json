@@ -1,0 +1,27 @@
+{
+  "id": "goal-bar",
+  "name": "Barra de meta",
+  "summary": "Panel con la meta, barra que se llena hasta el avance con marcas intermedias, porcentaje grande que cuenta y 'X de Y'; si se llega al 100 % aparece un sello.",
+  "use_when": "Avance hacia una meta con número claro: cupo de un grupo, inscripciones del mes, kilos, fondos de una causa.",
+  "avoid_when": "No hay meta definida (usa counter-punch) o es un conteo de días (usa day-dial).",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–14). Centro en x_pct 44.5 para librar la columna de botones.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "label": "texto de la meta", "current": "valor alcanzado", "goal": "valor de la meta", "from": "valor desde el que arranca la barra",
+    "unit": "texto tras 'X de Y' (alumnos, lugares)", "prefix": "texto antes de los números ($)",
+    "ticks": "lista de % donde van marcas en la barra", "done_text": "sello si current ≥ goal (vacío = sin sello)",
+    "start_at": "segundo en que empieza a llenarse", "count_seconds": "duración del llenado",
+    "width": "ancho del panel en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo del panel", "ink": "texto", "track": "pista de la barra", "accent": "relleno y porcentaje",
+    "label_ink": "texto del sello sobre accent", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "label": "Cupo de verano", "current": 72, "goal": 100, "from": 0, "unit": "lugares", "prefix": "",
+    "ticks": [25, 50, 75], "done_text": "¡Meta cumplida!",
+    "start_at": 0.4, "count_seconds": 1.4,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(14,14,18,0.86)", "ink": "#FFFFFF", "track": "rgba(255,255,255,0.14)", "accent": "#7CFF6B",
+    "label_ink": "#111111", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

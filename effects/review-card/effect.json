@@ -1,0 +1,29 @@
+{
+  "id": "review-card",
+  "name": "Reseña con estrellas",
+  "summary": "Tarjeta de reseña: entra con avatar de iniciales, nombre y contexto; las estrellas se llenan una por una y el texto aparece palabra por palabra.",
+  "use_when": "La persona cita lo que dijo un cliente o alumno, o habla de la calificación del negocio.",
+  "avoid_when": "La reseña no es real o no hay permiso del cliente para mostrar su nombre (usa solo nombre de pila o iniciales).",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "name": "nombre de quien opina", "initials": "iniciales del avatar (vacío = salen del nombre)",
+    "meta": "línea chica bajo el nombre (relación y fecha)", "rating": "calificación 0–5 (admite medios: 4.5)",
+    "show_score": "true: muestra el número junto a las estrellas", "text": "texto de la reseña (≤ 3 líneas; se recorta con …)",
+    "source": "texto chico abajo a la derecha (vacío = sin texto)",
+    "stars_at": "segundo en que empiezan a llenarse las estrellas", "star_gap": "segundos entre estrellas",
+    "text_at": "segundo en que empieza el texto (vacío = al terminar las estrellas)", "word_gap": "segundos entre palabras",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "avatar y comilla", "label_ink": "iniciales sobre accent",
+    "star": "estrella llena", "star_empty": "estrella vacía", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "name": "Mariana L.", "initials": "", "meta": "Mamá de alumna · hace 2 semanas", "rating": 5, "show_score": true,
+    "text": "Mi hija pasó de no querer entrar al agua a nadar sola en dos meses. Los profes tienen una paciencia increíble.",
+    "source": "", "stars_at": 0.55, "star_gap": 0.12, "text_at": "", "word_gap": 0.045,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.96)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "star": "#FFB800", "star_empty": "rgba(0,0,0,0.14)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

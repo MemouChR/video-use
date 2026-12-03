@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .panel { position: absolute; padding: calc(26 * var(--u)) calc(34 * var(--u)) calc(28 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(0,0,0,.35); }
+      .head { display: flex; justify-content: space-between; align-items: flex-end; gap: calc(20 * var(--u)); margin-bottom: calc(18 * var(--u)); }
+      .lb { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: calc(28 * var(--u)); opacity: .8;
+        padding-bottom: calc(12 * var(--u)); min-width: 0; line-height: 1.15;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .pc { font-weight: 900; line-height: .9; letter-spacing: -0.03em; font-size: calc(110 * var(--u));
+        font-variant-numeric: tabular-nums; white-space: nowrap; transform-origin: 100% 100%; }
+      .bar { position: relative; height: calc(44 * var(--u)); border-radius: calc(999 * var(--u)); overflow: hidden; }
+      .fl { position: absolute; left: 0; top: 0; bottom: 0; border-radius: calc(999 * var(--u)); }
+      .sheen { position: absolute; left: 0; right: 0; top: 0; height: 45%; background: rgba(255,255,255,.28); border-radius: calc(999 * var(--u)); }
+      .tk { position: absolute; top: 18%; bottom: 18%; width: calc(3 * var(--u)); border-radius: calc(2 * var(--u)); }
+      .foot { display: flex; justify-content: space-between; align-items: center; margin-top: calc(14 * var(--u));
+        font-weight: 700; font-size: calc(28 * var(--u)); }
+      .ct { font-variant-numeric: tabular-nums; }
+      .gl { opacity: .6; }
+      .done { position: absolute; right: calc(30 * var(--u)); top: calc(-24 * var(--u)); font-weight: 900; letter-spacing: .06em;
+        text-transform: uppercase; font-size: calc(24 * var(--u)); padding: calc(10 * var(--u)) calc(18 * var(--u));
+        border-radius: calc(14 * var(--u)); transform: rotate(4deg); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="panel" class="panel clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div class="head"><div id="lb" class="lb"></div><div id="pc" class="pc"></div></div>
+        <div id="bar" class="bar"><div id="fl" class="fl"><div class="sheen"></div></div></div>
+        <div class="foot"><div id="ct" class="ct"></div><div id="gl" class="gl"></div></div>
+        <div id="done" class="done"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const pw = FX.width * U;
+      const panel = $("panel");
+      panel.style.width = pw + "px";
+      panel.style.left = (FX.x_pct * W / 100 - pw / 2) + "px";
+      panel.style.top = (FX.top_pct * H / 100) + "px";
+      panel.style.fontFamily = FX.font; panel.style.background = FX.card; panel.style.color = FX.ink;
+      $("lb").textContent = FX.label || "";
+      $("pc").style.color = FX.accent;
+      $("bar").style.background = FX.track;
+      $("fl").style.background = FX.accent;
+      const goal = Number(FX.goal) || 1, cur = Number(FX.current) || 0, from = Number(FX.from) || 0;
+      const nf = v => FX.prefix + Math.round(v).toLocaleString("es-MX");
+      $("gl").textContent = "Meta: " + nf(goal);
+      (FX.ticks || []).forEach(t => {
+        const d = document.createElement("div"); d.className = "tk";
+        d.style.left = "calc(" + t + "% - " + 1.5 * U + "px)"; d.style.background = FX.ink; d.style.opacity = 0.35;
+        $("bar").appendChild(d);
+      });
+      const reached = cur >= goal;
+      const done = $("done");
+      if (reached && FX.done_text) { done.textContent = FX.done_text; done.style.background = FX.accent; done.style.color = FX.label_ink; }
+      else done.style.display = "none";
+      // layout at the final values so nothing jumps while counting
+      $("pc").textContent = Math.round(cur / goal * 100) + "%";
+      $("ct").textContent = nf(cur) + " de " + nf(goal) + (FX.unit ? " " + FX.unit : "");
+
+      // squeezed if needed so the filled bar stays ≥1.2 s before the exit
+      let t0 = FX.start_at, cd = FX.count_seconds;
+      const end = t0 + cd + (reached ? 0.5 : 0.2);
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      t0 *= k; cd *= k;
+
+      const tl = gsap.timeline({ paused: true });
+      const ease = gsap.parseEase("power2.inOut");
+      const paint = () => {
+        const p = ease(Math.min(1, Math.max(0, (tl.time() - t0) / cd)));
+        const v = from + (cur - from) * p;
+        $("fl").style.width = Math.min(100, Math.max(0, v / goal * 100)) + "%";
+        $("pc").textContent = Math.round(v / goal * 100) + "%";
+        $("ct").textContent = nf(v) + " de " + nf(goal) + (FX.unit ? " " + FX.unit : "");
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.from("#panel", { y: -30 * U, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.1);
+      tl.to("#pc", { scale: 1.1, duration: 0.12, ease: "power2.out" }, t0 + cd);
+      tl.to("#pc", { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" }, t0 + cd + 0.12);
+      if (reached && FX.done_text) tl.from("#done", { scale: 2.2, opacity: 0, rotation: -12, duration: 0.35, ease: "back.out(1.6)" }, t0 + cd + 0.05);
+      tl.to("#panel", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>
