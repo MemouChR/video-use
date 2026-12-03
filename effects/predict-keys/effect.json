@@ -1,0 +1,25 @@
+{
+  "id": "predict-keys",
+  "name": "Autocompletado que adivina",
+  "summary": "Barra de búsqueda: se escribe el inicio de la frase, aparece la predicción en gris con sugerencias, se pulsa la tecla Tab y la frase queda completa.",
+  "use_when": "Lo que 'todos buscan' o preguntan (\"cómo conseguir más alumnos...\"), el dolor del cliente dicho como búsqueda, o rematar una frase que el público ya adivina.",
+  "avoid_when": "La frase completa pasa de ~50 caracteres o la persona la dice muy rápido (menos de 2.5 s).",
+  "placement": "Tercio superior (top_pct 9–14), lejos de la boca.",
+  "default_duration": 4,
+  "params_doc": {
+    "typed": "lo que se escribe letra por letra", "prediction": "lo que completa la predicción (empieza con espacio si es palabra nueva)",
+    "suggestions": "lista de sugerencias debajo; la primera se resalta (vacía = sin lista)",
+    "key_label": "texto de la tecla", "char_gap": "segundos por letra", "accept_at": "segundo en que se pulsa la tecla (0 = automático)",
+    "size": "tamaño del texto en px a 1080", "width": "ancho de la barra en px a 1080", "top_pct": "posición vertical %",
+    "card": "fondo de la barra", "ink": "texto", "ghost": "texto predicho", "accent": "tecla y resaltado",
+    "key_ink": "texto de la tecla pulsada", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "typed": "cómo conseguir más", "prediction": " alumnos sin pagar anuncios",
+    "suggestions": ["cómo conseguir más alumnos sin pagar anuncios", "cómo conseguir más alumnos en enero", "cómo conseguir más clientes"],
+    "key_label": "Tab", "char_gap": 0.055, "accept_at": 0,
+    "size": 44, "width": 900, "top_pct": 10,
+    "card": "#FFFFFF", "ink": "#111111", "ghost": "#9AA0A6", "accent": "#2F6BFF", "key_ink": "#FFFFFF",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

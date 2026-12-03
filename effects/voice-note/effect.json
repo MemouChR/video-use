@@ -1,0 +1,20 @@
+{
+  "id": "voice-note",
+  "name": "Nota de voz",
+  "summary": "Burbuja de nota de voz tipo chat: entra, se oprime play y la onda se ilumina de izquierda a derecha con el reloj corriendo.",
+  "use_when": "La persona cita un audio de cliente, un mensaje que le mandaron o 'me llegó este audio'.",
+  "avoid_when": "Nadie habla de un mensaje; se vuelve decorado.",
+  "placement": "Tercio superior, a la izquierda o derecha (align).",
+  "default_duration": 4,
+  "params_doc": {
+    "who": "nombre arriba del tiempo", "seconds": "duración que muestra el reloj al final",
+    "bars": "número de barras de la onda", "align": "left | right", "top_pct": "posición vertical %",
+    "bubble": "fondo de la burbuja", "ink": "texto", "accent": "botón y barras reproducidas",
+    "idle": "barras sin reproducir", "font": "familia tipográfica", "seed": "semilla de la onda"
+  },
+  "defaults": {
+    "who": "Cliente", "seconds": 14, "bars": 34, "align": "left", "top_pct": 9,
+    "bubble": "#FFFFFF", "ink": "#111111", "accent": "#25D366", "idle": "#C9CED6",
+    "font": "Inter, Helvetica, Arial, sans-serif", "seed": 3
+  }
+}

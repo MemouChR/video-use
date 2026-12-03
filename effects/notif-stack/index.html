@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .stack { position: absolute; left: 50%; transform: translateX(-50%); width: calc(900 * var(--u));
+        display: flex; flex-direction: column; gap: calc(14 * var(--u)); }
+      .n { display: flex; align-items: center; gap: calc(22 * var(--u));
+        padding: calc(22 * var(--u)) calc(26 * var(--u)); border-radius: calc(30 * var(--u));
+        backdrop-filter: blur(20px); box-shadow: 0 calc(10 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,.3); }
+      .ic { flex: none; width: calc(76 * var(--u)); height: calc(76 * var(--u)); border-radius: calc(18 * var(--u));
+        display: flex; align-items: center; justify-content: center; font-size: calc(40 * var(--u)); }
+      .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+      .top { display: flex; justify-content: space-between; font-size: calc(24 * var(--u)); opacity: .6; }
+      .h { font-size: calc(32 * var(--u)); font-weight: 700; }
+      .b { font-size: calc(28 * var(--u)); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="stack" class="stack clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, H = __H__;
+      const st = document.getElementById("stack");
+      st.style.top = (FX.top_pct * H / 100) + "px"; st.style.fontFamily = FX.font;
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      // newest on top: build in reverse so items[0] ends up at the top of the stack
+      const items = FX.items.slice(0, FX.max);
+      items.forEach((it, i) => {
+        const d = document.createElement("div"); d.className = "n"; d.id = "n" + i;
+        d.style.background = FX.card; d.style.color = FX.ink;
+        d.innerHTML = '<div class="ic" style="background:' + (it.color || FX.accent) + '">' + esc(it.icon || FX.icon) + '</div>' +
+          '<div class="tx"><div class="top"><span>' + esc(it.app || FX.app) + '</span><span>' + esc(it.when || FX.when) + '</span></div>' +
+          '<div class="h">' + esc(it.title) + '</div><div class="b">' + esc(it.body || "") + '</div></div>';
+        st.prepend(d);
+      });
+      const tl = gsap.timeline({ paused: true });
+      items.forEach((it, i) => {
+        const at = 0.2 + i * FX.stagger;
+        tl.from("#n" + i, { y: -140 * U, opacity: 0, scale: 0.94, duration: 0.5, ease: "back.out(1.6)" }, at);
+      });
+      tl.to("#stack", { opacity: 0, y: -40 * U, duration: 0.35, ease: "power2.in" }, DUR - 0.4);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

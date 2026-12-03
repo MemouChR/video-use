@@ -1,0 +1,20 @@
+{
+  "id": "letter-dive",
+  "name": "Letras que se clavan detrás de la cabeza",
+  "summary": "Una palabra gigante cae letra por letra desde arriba, se clava con un pequeño rebote y queda a la altura de la frente; con la capa de la persona encima (helpers/matte.py cutout) la cabeza la tapa.",
+  "use_when": "Una sola palabra clave que enmarca a la persona: el nombre del servicio, el mes, el resultado (\"ENERO\", \"LLENO\", \"BOX\").",
+  "avoid_when": "Más de ~7 letras, o encuadres donde la cabeza tapa casi toda la palabra. Sin la capa de persona encima queda delante de la cabeza: úsalo arriba de ella (top_pct 4–8).",
+  "placement": "Detrás de la cabeza: top_pct a la altura del pelo/frente (12–22) y la capa person.webm encima en el EDL.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "text": "palabra (se pasa a mayúsculas)", "size": "alto de las letras en px a 1080 (se reduce si no cabe)",
+    "top_pct": "posición vertical del borde superior %", "stagger": "segundos entre letras",
+    "ink": "color de las letras", "outline": "grosor del contorno en px a 1080 (0 = sin)", "outline_color": "color del contorno",
+    "shadow": "sombra detrás de las letras (true/false)", "font": "familia tipográfica", "seed": "semilla del giro de cada letra"
+  },
+  "defaults": {
+    "text": "ENERO", "size": 330, "top_pct": 15, "stagger": 0.09,
+    "ink": "#FFD400", "outline": 0, "outline_color": "#111111", "shadow": true,
+    "font": "Inter, Helvetica, Arial, sans-serif", "seed": 4
+  }
+}

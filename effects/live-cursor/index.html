@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        width: calc(820 * var(--u)); padding: calc(34 * var(--u));
+        border-radius: calc(28 * var(--u)); display: flex; flex-direction: column; gap: calc(22 * var(--u));
+        box-shadow: 0 calc(18 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,.4);
+      }
+      .title { font-size: calc(40 * var(--u)); font-weight: 800; }
+      .sub { font-size: calc(26 * var(--u)); opacity: .65; margin-top: calc(-12 * var(--u)); }
+      .btn {
+        position: relative; overflow: hidden; align-self: stretch; text-align: center;
+        font-size: calc(36 * var(--u)); font-weight: 800; padding: calc(26 * var(--u));
+        border-radius: calc(18 * var(--u));
+      }
+      .btn .done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+      .ripple { position: absolute; width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%;
+        background: rgba(255,255,255,.55); transform: translate(-50%,-50%) scale(0); }
+      #cursor { position: absolute; width: calc(56 * var(--u)); height: calc(56 * var(--u));
+        filter: drop-shadow(0 calc(4 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.45)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="title" class="title"></div>
+        <div id="sub" class="sub"></div>
+        <div id="btn" class="btn"><span id="label"></span><span id="done" class="done"></span><span id="ripple" class="ripple"></span></div>
+      </div>
+      <svg id="cursor" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1" viewBox="0 0 24 24">
+        <path d="M3 2 L3 19 L8 14.5 L11.2 21.5 L14 20.3 L10.9 13.4 L17.5 13.4 Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const card = document.getElementById("card");
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.background = FX.card; card.style.color = FX.ink; card.style.fontFamily = FX.font;
+      document.getElementById("title").textContent = FX.title;
+      document.getElementById("sub").textContent = FX.subtitle;
+      const btn = document.getElementById("btn");
+      btn.style.background = FX.accent; btn.style.color = FX.button_ink;
+      document.getElementById("label").textContent = FX.button;
+      const done = document.getElementById("done");
+      done.textContent = FX.button_done; done.style.background = FX.done_color;
+
+      // cursor path: from off-card corner to the button centre (measured after layout)
+      const br = btn.getBoundingClientRect();
+      const tx = br.left + br.width * 0.62, ty = br.top + br.height * 0.55;
+      const cur = document.getElementById("cursor");
+      const startX = W * 0.88, startY = ty + 380 * U;
+      gsap.set(cur, { x: startX, y: startY });
+      const rip = document.getElementById("ripple");
+      rip.style.left = (br.width * 0.62) + "px"; rip.style.top = (br.height * 0.55) + "px";
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: -50 * U, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+      tl.from("#cursor", { opacity: 0, duration: 0.2 }, 0.45);
+      const clickAt = Math.min(FX.click_at, DUR - 1.0);
+      tl.to("#cursor", { x: tx, y: ty, duration: clickAt - 0.55, ease: "power2.inOut" }, 0.5);
+      tl.to("#cursor", { scale: 0.82, duration: 0.08, ease: "power2.in" }, clickAt);
+      tl.to("#cursor", { scale: 1, duration: 0.18, ease: "back.out(3)" }, clickAt + 0.08);
+      tl.to("#btn", { scale: 0.97, duration: 0.08 }, clickAt);
+      tl.to("#btn", { scale: 1, duration: 0.2, ease: "back.out(3)" }, clickAt + 0.08);
+      tl.to("#ripple", { scale: 18, opacity: 0, duration: 0.6, ease: "power2.out" }, clickAt);
+      tl.to("#label", { opacity: 0, duration: 0.12 }, clickAt + 0.1);
+      tl.to("#done", { opacity: 1, duration: 0.2 }, clickAt + 0.15);
+      tl.to(["#card", "#cursor"], { opacity: 0, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

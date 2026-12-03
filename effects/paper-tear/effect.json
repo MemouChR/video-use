@@ -1,0 +1,20 @@
+{
+  "id": "paper-tear",
+  "name": "Tira de papel rasgado",
+  "summary": "Tira de papel con bordes rasgados entra de lado, ligeramente inclinada, con la frase y un pedazo de cinta.",
+  "use_when": "Título de sección, mito vs realidad, 'error #1', cambio de tema con tono artesanal.",
+  "avoid_when": "Marca muy tecnológica o minimalista.",
+  "placement": "Tercio superior o sobre el pecho; ocupa todo el ancho.",
+  "default_duration": 3,
+  "params_doc": {
+    "text": "frase corta", "size": "px a 1080", "height": "alto de la tira en px a 1080",
+    "tilt": "grados de inclinación", "teeth": "picos del rasgado", "jag": "profundidad del rasgado en %",
+    "paper": "color del papel", "ink": "texto", "top_pct": "posición vertical %",
+    "font": "familia tipográfica", "seed": "semilla"
+  },
+  "defaults": {
+    "text": "Error #1: cobrar barato", "size": 74, "height": 170, "tilt": -3,
+    "teeth": 60, "jag": 9, "paper": "#F4EFE6", "ink": "#151515", "top_pct": 12,
+    "font": "Inter, Helvetica, Arial, sans-serif", "seed": 5
+  }
+}

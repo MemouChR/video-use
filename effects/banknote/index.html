@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .wrap { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center;
+        gap: calc(18 * var(--u)); }
+      .pile { position: relative; }
+      .bill { position: absolute; left: 0; top: 0; border-radius: calc(14 * var(--u)); overflow: hidden;
+        box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(0,0,0,.35); }
+      .bill svg { display: block; }
+      .total { font-weight: 900; line-height: .95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .label { font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        padding: calc(10 * var(--u)) calc(22 * var(--u)); border-radius: calc(12 * var(--u)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="wrap" class="wrap clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="pile" class="pile"></div>
+        <div id="total" class="total"></div>
+        <div id="label" class="label"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, H = __H__;
+      function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rand = rng(FX.seed);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const wrap = document.getElementById("wrap");
+      wrap.style.top = (FX.top_pct * H / 100) + "px";
+      wrap.style.fontFamily = FX.font;
+      const fmt = v => FX.prefix + Math.round(v).toLocaleString("es-MX") + FX.suffix;
+
+      // one generic illustrated note (no country, no real design): frame, guilloche waves, medallion, value
+      const BW = FX.bill_width * U, BH = BW * 0.47;
+      const ink = FX.paper_ink;
+      let waves = "";
+      for (let k = 0; k < 7; k++) {
+        const y = 0.18 + k * 0.105;
+        let d = "M 0 " + (y * 470).toFixed(1);
+        for (let x = 0; x <= 1000; x += 25) d += " L " + x + " " + (y * 470 + Math.sin(x / 60 + k) * 9).toFixed(1);
+        waves += '<path d="' + d + '" fill="none" stroke="' + ink + '" stroke-opacity=".16" stroke-width="3"/>';
+      }
+      const val = esc(FX.prefix + Number(FX.value).toLocaleString("es-MX"));
+      const billSVG = '<svg viewBox="0 0 1000 470" width="' + BW + '" height="' + BH + '">' +
+        '<rect width="1000" height="470" fill="' + FX.paper + '"/>' + waves +
+        '<rect x="22" y="22" width="956" height="426" rx="18" fill="none" stroke="' + ink + '" stroke-opacity=".55" stroke-width="6"/>' +
+        '<rect x="40" y="40" width="920" height="390" rx="12" fill="none" stroke="' + ink + '" stroke-opacity=".3" stroke-width="2" stroke-dasharray="10 8"/>' +
+        '<circle cx="640" cy="235" r="135" fill="' + FX.paper + '" stroke="' + ink + '" stroke-opacity=".6" stroke-width="6"/>' +
+        '<circle cx="640" cy="235" r="112" fill="none" stroke="' + ink + '" stroke-opacity=".3" stroke-width="3" stroke-dasharray="4 7"/>' +
+        '<text x="640" y="282" text-anchor="middle" font-size="150" font-weight="900" fill="' + ink + '" fill-opacity=".75">' + esc(FX.prefix || "$") + '</text>' +
+        '<text x="70" y="128" font-size="92" font-weight="900" fill="' + ink + '">' + val + '</text>' +
+        '<text x="930" y="420" text-anchor="end" font-size="64" font-weight="900" fill="' + ink + '" fill-opacity=".8">' + val + '</text>' +
+        '<rect x="70" y="300" width="300" height="16" rx="8" fill="' + ink + '" fill-opacity=".25"/>' +
+        '<rect x="70" y="334" width="220" height="16" rx="8" fill="' + ink + '" fill-opacity=".18"/>' +
+        '<rect x="70" y="368" width="260" height="16" rx="8" fill="' + ink + '" fill-opacity=".18"/></svg>';
+
+      const pile = document.getElementById("pile");
+      const n = Math.max(1, Math.min(10, FX.count | 0));
+      pile.style.width = BW + "px"; pile.style.height = (BH + 40 * U) + "px";
+      const poses = [];
+      for (let i = 0; i < n; i++) {
+        const b = document.createElement("div"); b.className = "bill"; b.id = "b" + i;
+        b.style.fontFamily = FX.font;
+        b.innerHTML = billSVG;
+        // fan: each new note lands slightly higher with a small seeded twist
+        const p = { x: (rand() - 0.5) * 90 * U, y: (24 - i * (48 / n)) * U, r: (rand() - 0.5) * 14 + (i - (n - 1) / 2) * 3.2 };
+        poses.push(p);
+        b.style.transform = "translate(" + p.x + "px," + p.y + "px) rotate(" + p.r + "deg)";
+        pile.appendChild(b);
+      }
+      const total = document.getElementById("total");
+      total.style.fontSize = (FX.size * U) + "px"; total.style.color = FX.ink;
+      total.style.textShadow = "0 " + 6 * U + "px " + 24 * U + "px rgba(0,0,0,.5)";
+      total.textContent = fmt(FX.value * n);
+      const label = document.getElementById("label");
+      if (FX.label) {
+        label.textContent = FX.label; label.style.fontSize = (FX.size * 0.3 * U) + "px";
+        label.style.background = FX.accent; label.style.color = FX.label_ink;
+      } else label.style.display = "none";
+
+      const tl = gsap.timeline({ paused: true });
+      const t0 = 0.2, land = 0.32;
+      // total = landed notes × value, eased between landings; pure function of tl.time()
+      const paint = () => {
+        const k = (tl.time() - t0 - land) / FX.drop_gap;
+        const landed = Math.max(0, Math.min(n, k + 1));
+        total.textContent = fmt(FX.value * Math.floor(landed));
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.from("#total", { opacity: 0, y: 20 * U, duration: 0.3, ease: "power3.out" }, t0);
+      for (let i = 0; i < n; i++) {
+        const p = poses[i], at = t0 + i * FX.drop_gap;
+        tl.fromTo("#b" + i,
+          { x: p.x + (i % 2 ? 1 : -1) * 220 * U, y: p.y - 520 * U, rotation: p.r + (i % 2 ? 40 : -40), opacity: 0 },
+          { x: p.x, y: p.y, rotation: p.r, opacity: 1, duration: land, ease: "power3.out" }, at);
+        tl.fromTo("#total", { scale: 1.1 }, { scale: 1, duration: 0.2, ease: "power2.out" }, at + land);
+      }
+      tl.from("#label", { y: 24 * U, opacity: 0, duration: 0.35, ease: "power3.out" }, t0 + n * FX.drop_gap + 0.2);
+      tl.to("#wrap", { opacity: 0, y: 24 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .stage { position: absolute; left: 0; right: 0; }
+      .half, .reveal { position: absolute; left: 50%; top: 0; white-space: nowrap; font-weight: 900; line-height: 1;
+        letter-spacing: -0.02em; text-transform: uppercase; }
+      .half { padding: .22em .38em; border-radius: calc(16 * var(--u)); }
+      .reveal { padding: .2em .45em; border-radius: calc(14 * var(--u)); }
+      .blade { position: absolute; left: 50%; height: calc(10 * var(--u)); }
+      #blade { width: 100%; height: 100%; border-radius: calc(10 * var(--u)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="stage" class="stage clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="reveal" class="reveal"></div>
+        <div id="hA" class="half"></div>
+        <div id="hB" class="half"></div>
+        <div id="bladeRot" class="blade"><div id="blade"></div></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const stage = document.getElementById("stage");
+      stage.style.top = (FX.top_pct * H / 100) + "px";
+      stage.style.fontFamily = FX.font;
+      const halves = ["hA", "hB"].map(id => document.getElementById(id));
+      halves.forEach(h => {
+        h.textContent = FX.text; h.style.fontSize = (FX.size * U) + "px"; h.style.color = FX.ink;
+        if (FX.plate) h.style.background = FX.plate;
+        else h.style.textShadow = "0 " + 5 * U + "px " + 20 * U + "px rgba(0,0,0,.5)";
+      });
+      // shrink to fit the frame width (long phrases)
+      const maxW = W - 80 * U;
+      const fit = el => { const w0 = el.getBoundingClientRect().width;
+        if (w0 > maxW) el.style.fontSize = (parseFloat(el.style.fontSize) * maxW / w0) + "px"; };
+      halves.forEach(fit);
+      // two copies of the same block, each clipped to one side of a line through its centre
+      const r = halves[0].getBoundingClientRect();
+      const bw = r.width, bh = r.height;
+      const a = FX.angle * Math.PI / 180, dy = Math.tan(a) * bw / 2;
+      const yl = bh / 2 - dy, yr = bh / 2 + dy;  // line height at left / right edge
+      const big = 4000;
+      halves[0].style.clipPath = `polygon(-${big}px -${big}px, ${bw + big}px -${big}px, ${bw + big}px ${yr}px, ${bw}px ${yr}px, 0px ${yl}px, -${big}px ${yl}px)`;
+      halves[1].style.clipPath = `polygon(-${big}px ${yl}px, 0px ${yl}px, ${bw}px ${yr}px, ${bw + big}px ${yr}px, ${bw + big}px ${bh + big}px, -${big}px ${bh + big}px)`;
+      halves.forEach(h => { h.style.marginLeft = (-bw / 2) + "px"; });
+      stage.style.height = bh + "px";
+
+      const rev = document.getElementById("reveal");
+      if (FX.reveal) {
+        rev.textContent = FX.reveal; rev.style.fontSize = (FX.reveal_size * U) + "px";
+        rev.style.color = FX.reveal_ink; if (FX.reveal_plate) rev.style.background = FX.reveal_plate;
+        fit(rev);
+        const rr = rev.getBoundingClientRect();
+        rev.style.marginLeft = (-rr.width / 2) + "px"; rev.style.top = ((bh - rr.height) / 2) + "px";
+      } else rev.style.display = "none";
+
+      // blade: thin glowing bar along the cut line, longer than the block
+      // outer box rotates about its centre (the block centre); inner bar grows from its left end
+      const bladeRot = document.getElementById("bladeRot"), blade = document.getElementById("blade");
+      const bl = Math.hypot(bw, 2 * dy) + 260 * U;
+      bladeRot.style.width = bl + "px"; bladeRot.style.marginLeft = (-bl / 2) + "px";
+      bladeRot.style.top = (bh / 2 - 5 * U) + "px";
+      bladeRot.style.transform = "rotate(" + FX.angle + "deg)";
+      blade.style.background = FX.blade;
+      blade.style.boxShadow = "0 0 " + 18 * U + "px " + 6 * U + "px " + FX.blade + ", 0 0 " + 60 * U + "px " + 20 * U + "px rgba(255,255,255,.35)";
+      gsap.set(blade, { scaleX: 0, opacity: 0, transformOrigin: "0% 50%" });
+
+      // halves move apart perpendicular to the cut
+      const nx = -Math.sin(a), ny = Math.cos(a);   // unit normal pointing to lower half
+      // open the gap wide enough for the new phrase plus the slant of the cut
+      const revH = FX.reveal ? rev.getBoundingClientRect().height : 0;
+      const g = Math.max(FX.gap * U, revH + Math.abs(2 * dy) * 0.5 + 40 * U) / 2;
+      const s = FX.slice_at;
+      const tl = gsap.timeline({ paused: true });
+      tl.from(halves, { scale: 0.7, opacity: 0, duration: 0.4, ease: "back.out(2)" }, 0.12);
+      tl.set("#blade", { opacity: 1 }, s - 0.16);
+      tl.to("#blade", { scaleX: 1, duration: 0.16, ease: "power3.in" }, s - 0.16);
+      tl.to("#blade", { opacity: 0, scaleY: 0.3, duration: 0.3, ease: "power2.in" }, s + 0.08);
+      // slice: small jolt, then drift apart with a twist
+      tl.to("#hA", { x: -nx * g + 14 * U, y: -ny * g, rotation: -3, duration: 0.5, ease: "expo.out" }, s);
+      tl.to("#hB", { x: nx * g - 14 * U, y: ny * g, rotation: 3, duration: 0.5, ease: "expo.out" }, s);
+      tl.to("#hA", { x: -nx * g * 1.2 - 40 * U, y: -ny * g * 1.2 - 30 * U, rotation: -6, opacity: 0.0, duration: 0.6, ease: "power2.in" }, s + 0.9);
+      tl.to("#hB", { x: nx * g * 1.2 + 40 * U, y: ny * g * 1.2 + 60 * U, rotation: 7, opacity: 0.0, duration: 0.6, ease: "power2.in" }, s + 0.9);
+      if (FX.reveal) {
+        tl.fromTo("#reveal", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2.4)" }, s + 0.12);
+      }
+      tl.to("#stage", { opacity: 0, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

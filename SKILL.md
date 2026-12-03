@@ -77,6 +77,8 @@ Helpers (`helpers/transcribe.py`, `helpers/render.py`, etc.) live alongside this
 - **`timeline_view.py <video> <start> <end>`** — filmstrip + waveform PNG. On-demand visual drill-down. **Not a scan tool** — use it at decision points, not constantly.
 - **`render.py <edl.json> -o <out>`** — per-segment extract → concat → overlays (PTS-shifted) → subtitles LAST. `--preview` for 720p fast. `--build-subtitles` to generate master.srt inline.
 - **`grade.py <in> -o <out>`** — ffmpeg filter chain grade. Presets + `--filter '<raw>'` for custom.
+- **`effect.py list | show <id> | build <id> --slot <dir>`** — talking-head overlay effects catalog (`effects/`), rendered as transparent WebM via HyperFrames. `--font-file <ttf>` loads a brand font.
+- **`matte.py matte | cutout | rack-focus | clone-row <base.mp4> --start --duration`** — approximate person matte (OpenCV) and layers built on it: person cutout to stack over an effect (text behind the head), background rack focus, clone row. Prototype; pass `--matte` with a cleaner matte when available.
 
 For animations, create `<edit>/animations/slot_<id>/` with `Bash` and spawn a sub-agent via the `Agent` tool.
 
@@ -216,6 +218,8 @@ For HyperFrames slots, scaffold the slot inside `edit/animations/slot_<id>/` wit
 For Remotion slots, keep the Remotion project isolated inside the same slot directory, scaffold with `npx create-video@latest` or install Remotion locally there, render the composition to `render.mp4` with the project-local `remotion render` command, and verify duration and dimensions with `ffprobe`.
 
 None is mandatory. Invent hybrids if useful (e.g., PIL background with a HyperFrames or Remotion layer on top).
+
+**Effects catalog (talking-head overlays).** Before building an overlay from scratch, check `effects/` (`python helpers/effect.py list`): ready HyperFrames templates such as comment cards, counter punch, notification stack, voice note, live cursor, code panel, sketch words, impact frame, paper tear, progress dial, activity wall, orbit ring, search autocomplete (predict keys), banknote stack, blade slice, blow away, newspaper front page and letter dive (a word behind the head, stacked under a `matte.py cutout` layer). `effect.py build <id> --slot <edit>/animations/slot_<id> --size <WxH> --duration <s> --set key=value` writes the composition and renders a transparent `render.webm`; point the EDL overlay at it. Restyle with the confirmed brand palette and font via `--set`/`--params` (defaults are placeholders). Still verify each slot like any other animation. Catalog, params and how to add an effect: `effects/README.md`.
 
 **Duration rules of thumb, context-dependent:**
 

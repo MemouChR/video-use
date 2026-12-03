@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .panel {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        display: flex; flex-direction: column; gap: calc(16 * var(--u));
+        padding: calc(28 * var(--u)); border-radius: calc(22 * var(--u));
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace;
+      }
+      .head { display: flex; justify-content: space-between; align-items: flex-end; }
+      .day { font-size: calc(24 * var(--u)); letter-spacing: .12em; opacity: .7; }
+      .count { font-size: calc(64 * var(--u)); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+      .count small { font-size: calc(22 * var(--u)); font-weight: 500; opacity: .6; margin-left: calc(8 * var(--u)); letter-spacing: .1em; }
+      .grid { display: grid; gap: calc(6 * var(--u)); }
+      .cell { border-radius: calc(3 * var(--u)); }
+      .foot { font-size: calc(20 * var(--u)); opacity: .5; letter-spacing: .1em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="panel" class="panel clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div class="head">
+          <div id="day" class="day"></div>
+          <div class="count"><span id="num">0</span><small id="unit"></small></div>
+        </div>
+        <div id="grid" class="grid"></div>
+        <div id="foot" class="foot"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, H = __H__;
+      // mulberry32: deterministic "random" fill pattern
+      function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rand = rng(FX.seed);
+
+      const panel = document.getElementById("panel");
+      panel.style.top = (FX.top_pct * H / 100) + "px";
+      panel.style.background = FX.panel;
+      panel.style.color = FX.ink;
+      document.getElementById("day").textContent = FX.day_label;
+      document.getElementById("unit").textContent = FX.unit;
+      document.getElementById("foot").textContent = FX.footer;
+
+      const grid = document.getElementById("grid");
+      const cell = FX.cell * U;
+      grid.style.gridTemplateColumns = "repeat(" + FX.cols + "," + cell + "px)";
+      const total = FX.cols * FX.rows;
+      const filled = Math.round(total * FX.fill);
+      const order = [];
+      for (let i = 0; i < total; i++) {
+        const d = document.createElement("div");
+        d.className = "cell"; d.id = "k" + i;
+        d.style.width = d.style.height = cell + "px";
+        d.style.background = FX.empty;
+        grid.appendChild(d);
+        // fill column by column (time flows left→right), shade by intensity
+        const col = i % FX.cols, row = Math.floor(i / FX.cols);
+        order.push({ i, key: col * FX.rows + row });
+      }
+      order.sort((a, b) => a.key - b.key);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#panel", { y: -60 * U, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+      const fillStart = 0.45, fillDur = Math.max(0.8, DUR - 1.4);
+      let n = 0;
+      order.forEach(({ i }, j) => {
+        if (n >= filled) return;
+        if (rand() > FX.fill * 1.15) return;
+        n++;
+        const shade = FX.shades[Math.floor(rand() * FX.shades.length)];
+        tl.to("#k" + i, { backgroundColor: shade, duration: 0.12, ease: "power1.out" },
+              fillStart + (j / total) * fillDur);
+      });
+      const ease = gsap.parseEase("power2.out");
+      const paint = () => {
+        const p = Math.min(1, Math.max(0, (tl.time() - fillStart) / fillDur));
+        document.getElementById("num").textContent = Math.round(FX.count_to * ease(p)).toLocaleString("es-MX");
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.to("#panel", { opacity: 0, y: -30 * U, duration: 0.35, ease: "power2.in" }, DUR - 0.4);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

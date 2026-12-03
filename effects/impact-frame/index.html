@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #flash { position: absolute; inset: 0; opacity: 0; }
+      #lines { position: absolute; inset: 0; opacity: 0; }
+      .word { position: absolute; left: 0; right: 0; text-align: center; font-weight: 900; line-height: .9;
+        letter-spacing: -0.02em; text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="flash" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+      <svg id="lines" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1"></svg>
+      <div id="word" class="word clip" data-start="0" data-duration="__DUR__" data-track-index="2"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rand = rng(FX.seed);
+      document.getElementById("flash").style.background = FX.flash;
+      // radial speed lines: thin wedges pointing at the focus point, empty centre
+      const svg = document.getElementById("lines");
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+      const cx = W * FX.focus_x, cy = H * FX.focus_y, R = Math.hypot(W, H);
+      let d = "";
+      for (let i = 0; i < FX.line_count; i++) {
+        const a = (i / FX.line_count) * Math.PI * 2 + rand() * 0.05;
+        const spread = 0.004 + rand() * 0.01;
+        const r0 = R * (FX.clear_radius + rand() * 0.08);
+        const p = (ang, r) => (cx + Math.cos(ang) * r).toFixed(1) + " " + (cy + Math.sin(ang) * r).toFixed(1);
+        d += "M " + p(a, r0) + " L " + p(a - spread, R) + " L " + p(a + spread, R) + " Z ";
+      }
+      svg.innerHTML = '<path d="' + d + '" fill="' + FX.line_color + '"/>';
+      const word = document.getElementById("word");
+      word.textContent = FX.text;
+      word.style.top = (FX.text_top_pct * H / 100) + "px";
+      word.style.fontSize = (FX.size * U) + "px";
+      word.style.fontFamily = FX.font; word.style.color = FX.ink;
+      word.style.webkitTextStroke = (FX.outline * U) + "px " + FX.outline_color;
+      word.style.paintOrder = "stroke fill";
+
+      const tl = gsap.timeline({ paused: true });
+      const hit = FX.hit_at;
+      tl.to("#flash", { opacity: FX.flash_opacity, duration: 0.04 }, hit);
+      tl.to("#flash", { opacity: 0, duration: 0.22, ease: "power2.out" }, hit + 0.06);
+      tl.to("#lines", { opacity: 1, duration: 0.05 }, hit);
+      tl.fromTo("#lines", { scale: 1.15 }, { scale: 1, duration: 0.6, ease: "power3.out", transformOrigin: cx + "px " + cy + "px" }, hit);
+      tl.to("#lines", { opacity: 0, duration: 0.4, ease: "power1.in" }, hit + 0.5);
+      tl.fromTo("#word", { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.18, ease: "power4.in" }, hit - 0.12);
+      // shake after the slam
+      [8, -7, 5, -3, 0].forEach((x, i) => tl.to("#word", { x: x * U, y: -x * 0.5 * U, duration: 0.04, ease: "none" }, hit + 0.06 + i * 0.04));
+      tl.to("#word", { opacity: 0, scale: 0.94, duration: 0.25, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "id": "banknote",
+  "name": "Billetes que se apilan",
+  "summary": "Billetes ilustrados (genéricos, de ningún país) caen uno por uno y se apilan en abanico mientras un total cuenta debajo.",
+  "use_when": "Dinero que entra o se pierde: ingreso por alumno, lo que cuesta un error, ahorro mensual, precio de un paquete.",
+  "avoid_when": "El dato es un porcentaje o no es dinero (usa counter-punch); tono serio de finanzas personales delicadas.",
+  "placement": "Sobre el pecho (top_pct 58–64) o arriba de la cabeza (top_pct 8–12).",
+  "default_duration": 3.5,
+  "params_doc": {
+    "value": "valor de cada billete", "count": "número de billetes (1–10)", "prefix": "símbolo antes del número",
+    "suffix": "texto después del total (MXN, /mes)", "label": "etiqueta bajo el total (vacía = sin etiqueta)",
+    "drop_gap": "segundos entre billetes", "bill_width": "ancho del billete en px a 1080", "size": "tamaño del total en px a 1080",
+    "top_pct": "posición vertical %", "paper": "color del billete", "paper_ink": "tinta del billete",
+    "ink": "color del total", "accent": "fondo de la etiqueta", "label_ink": "texto de la etiqueta",
+    "font": "familia tipográfica", "seed": "semilla del abanico"
+  },
+  "defaults": {
+    "value": 500, "count": 6, "prefix": "$", "suffix": "", "label": "extra cada mes",
+    "drop_gap": 0.17, "bill_width": 540, "size": 120, "top_pct": 60,
+    "paper": "#7BC47F", "paper_ink": "#1F5130", "ink": "#FFFFFF", "accent": "#FFD400", "label_ink": "#111111",
+    "font": "Inter, Helvetica, Arial, sans-serif", "seed": 11
+  }
+}

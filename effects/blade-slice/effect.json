@@ -1,0 +1,24 @@
+{
+  "id": "blade-slice",
+  "name": "Corte de navaja",
+  "summary": "Una frase aparece, un destello la cruza en diagonal y la parte en dos mitades que se separan; en el hueco entra la frase nueva.",
+  "use_when": "Romper un mito o una costumbre (\"cobrar en efectivo\" → \"cobro automático\"), antes/después, \"deja de hacer X\".",
+  "avoid_when": "La frase es larga (más de ~22 caracteres por línea) o el tono es suave.",
+  "placement": "Tercio superior (top_pct 10–16) o sobre el pecho.",
+  "default_duration": 3.2,
+  "params_doc": {
+    "text": "frase que se corta", "reveal": "frase que aparece en el hueco (vacía = ninguna)",
+    "angle": "grados del corte (negativo sube a la derecha)", "slice_at": "segundo del corte", "gap": "separación de las mitades en px a 1080",
+    "size": "tamaño del texto en px a 1080", "reveal_size": "tamaño de la frase nueva", "top_pct": "posición vertical %",
+    "ink": "color de la frase cortada", "plate": "fondo de la frase cortada (vacío = sin fondo)",
+    "blade": "color del destello", "reveal_ink": "color de la frase nueva", "reveal_plate": "fondo de la frase nueva",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "text": "Cobrar en efectivo", "reveal": "Cobro automático",
+    "angle": -12, "slice_at": 0.9, "gap": 150,
+    "size": 104, "reveal_size": 78, "top_pct": 12,
+    "ink": "#FFFFFF", "plate": "#111111", "blade": "#FFFFFF", "reveal_ink": "#111111", "reveal_plate": "#FFD400",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

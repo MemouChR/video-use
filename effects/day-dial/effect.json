@@ -1,0 +1,22 @@
+{
+  "id": "day-dial",
+  "name": "Carátula de avance",
+  "summary": "Carátula redonda con marcas; el arco avanza y el número cuenta (días, kilos, % de meta).",
+  "use_when": "Progreso hacia una meta: 'día 30 de 90', '72% del cupo lleno'.",
+  "avoid_when": "No hay un máximo claro (usa counter-punch).",
+  "placement": "Arriba a un lado de la cabeza (x_pct 22 u 78) o centrado arriba.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "from": "valor inicial", "to": "valor final", "max": "valor que llena el círculo",
+    "label": "texto bajo el número", "count_seconds": "duración del avance",
+    "diameter": "px a 1080", "thickness": "grosor del arco", "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %", "face": "fondo de la carátula", "tick": "marcas",
+    "track": "pista", "accent": "arco", "ink": "texto", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "from": 0, "to": 30, "max": 90, "label": "de 90 días", "count_seconds": 1.8,
+    "diameter": 360, "thickness": 22, "x_pct": 76, "top_pct": 6,
+    "face": "rgba(12,12,14,0.82)", "tick": "rgba(255,255,255,0.35)", "track": "rgba(255,255,255,0.12)",
+    "accent": "#7CFF6B", "ink": "#FFFFFF", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

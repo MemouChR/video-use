@@ -1,0 +1,24 @@
+{
+  "id": "blow-away",
+  "name": "Frase que se lleva el viento",
+  "summary": "La frase aparece entera y, de un lado al otro, se deshace en partículas que el viento se lleva; opcionalmente queda una frase nueva en su lugar.",
+  "use_when": "Una excusa, un miedo o una creencia que se va (\"lo dejo para el lunes\" → \"empieza hoy\"), cerrar un tema, \"olvídate de...\".",
+  "avoid_when": "Más de 2 líneas, o fondos muy claros con texto claro (las partículas se pierden).",
+  "placement": "Tercio superior (top_pct 10–16) o sobre el pecho.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "lines": "lista de líneas que se deshacen (1–2)", "after": "frase que queda al final (vacía = ninguna)",
+    "blow_at": "segundo en que empieza a deshacerse", "sweep": "segundos que tarda el frente en cruzar la frase",
+    "direction": "1 = viento a la derecha, -1 = a la izquierda", "wind": "distancia que viajan las partículas en px a 1080",
+    "grain": "tamaño de partícula en px a 1080", "size": "tamaño del texto en px a 1080", "after_size": "tamaño de la frase final",
+    "top_pct": "posición vertical %", "ink": "color del texto", "dust": "color de parte de las partículas",
+    "after_ink": "color de la frase final", "font": "familia tipográfica", "weight": "grosor (800–900)", "seed": "semilla"
+  },
+  "defaults": {
+    "lines": ["Lo dejo", "para el lunes"], "after": "Empieza hoy",
+    "blow_at": 1.0, "sweep": 0.7, "direction": 1, "wind": 520, "grain": 5,
+    "size": 110, "after_size": 96, "top_pct": 11,
+    "ink": "#FFFFFF", "dust": "#FFD400", "after_ink": "#FFD400",
+    "font": "Inter, Helvetica, Arial, sans-serif", "weight": 900, "seed": 3
+  }
+}

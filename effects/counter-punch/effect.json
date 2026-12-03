@@ -1,0 +1,23 @@
+{
+  "id": "counter-punch",
+  "name": "Cifra que golpea",
+  "summary": "Número grande que cuenta de 'from' a 'to', rebota al llegar y aparece una etiqueta debajo.",
+  "use_when": "La persona dice un dato que sostiene la idea (precio, ahorro, porcentaje, seguidores).",
+  "avoid_when": "Hay dos cifras compitiendo; mejor una por efecto.",
+  "placement": "Arriba de la cabeza (top_pct 10–14) o sobre el pecho (top_pct 58–64).",
+  "default_duration": 3.5,
+  "params_doc": {
+    "from": "valor inicial", "to": "valor final", "decimals": "decimales",
+    "prefix": "texto antes ($)", "suffix": "texto después (%, k)",
+    "label": "etiqueta debajo", "count_seconds": "duración del conteo",
+    "size": "tamaño del número en px a 1080", "top_pct": "posición vertical %",
+    "ink": "color del número", "accent": "fondo de la etiqueta", "label_ink": "texto de la etiqueta",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "from": 0, "to": 48000, "decimals": 0, "prefix": "$", "suffix": "",
+    "label": "ahorro al año", "count_seconds": 1.6, "size": 190, "top_pct": 11,
+    "ink": "#FFFFFF", "accent": "#FFD400", "label_ink": "#111111",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

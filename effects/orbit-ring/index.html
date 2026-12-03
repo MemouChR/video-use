@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #ring { position: absolute; border-radius: 50%; }
+      .chip { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 800;
+        padding: calc(14 * var(--u)) calc(24 * var(--u)); border-radius: calc(40 * var(--u));
+        box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.35); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="ring" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+      <div id="chips" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const cx = W * FX.center_x, cy = H * FX.center_y, rx = FX.radius_x * U, ry = FX.radius_y * U;
+      const ring = document.getElementById("ring");
+      Object.assign(ring.style, { left: (cx - rx) + "px", top: (cy - ry) + "px", width: 2 * rx + "px", height: 2 * ry + "px",
+        border: (3 * U) + "px dashed " + FX.ring });
+      const chips = document.getElementById("chips");
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const els = FX.items.map((t, i) => {
+        const d = document.createElement("div"); d.className = "chip"; d.id = "o" + i;
+        d.innerHTML = esc(t);
+        Object.assign(d.style, { background: i % 2 ? FX.chip_alt : FX.chip, color: i % 2 ? FX.ink_alt : FX.ink,
+          fontFamily: FX.font, fontSize: (FX.size * U) + "px" });
+        chips.appendChild(d); return d;
+      });
+      const sizes = els.map(e => [e.offsetWidth, e.offsetHeight]);
+      // position = pure function of time: angle advances, chips behind the head (upper arc) dim and shrink
+      const tl = gsap.timeline({ paused: true });
+      const spin = FX.turns * Math.PI * 2;
+      const paint = () => {
+        const t = tl.time();
+        els.forEach((e, i) => {
+          const a = (i / els.length) * Math.PI * 2 + (t / DUR) * spin + FX.phase;
+          const x = cx + Math.cos(a) * rx - sizes[i][0] / 2, y = cy + Math.sin(a) * ry - sizes[i][1] / 2;
+          const front = Math.sin(a) > 0;               // lower half of the ellipse = in front of the face
+          const depth = 0.78 + 0.22 * (Math.sin(a) + 1) / 2;
+          e.style.transform = `translate(${x}px, ${y}px) scale(${depth})`;
+          e.style.zIndex = front ? 2 : 0;
+          e.style.filter = front ? "none" : "brightness(.75)";
+        });
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.from("#ring", { scale: 0.4, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+      tl.from(".chip", { opacity: 0, duration: 0.3, stagger: 0.12, ease: "power1.out" }, 0.25);
+      tl.to(["#ring", "#chips"], { opacity: 0, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

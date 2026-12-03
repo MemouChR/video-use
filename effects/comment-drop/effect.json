@@ -1,0 +1,34 @@
+{
+  "id": "comment-drop",
+  "name": "Comentarios que caen",
+  "summary": "Tarjetas de comentario estilo red social caen y se apilan; sirve para CTA 'comenta X' o para mostrar reacciones.",
+  "use_when": "El que habla pide un comentario, cita lo que le escriben o responde a alguien.",
+  "avoid_when": "Más de 4 comentarios; el texto no se lee en el tiempo que dura.",
+  "placement": "Tercio superior, sobre el fondo; no tapa la cara si top_pct <= 8 y la cara está al centro.",
+  "default_duration": 4,
+  "params_doc": {
+    "comments": "lista de {user, text, likes?, when?, reply?, color?}; *palabra* se pinta con accent",
+    "stagger": "segundos entre cada tarjeta",
+    "top_pct": "posición vertical del bloque, % de la altura",
+    "accent": "color de avatar, corazón y palabras *marcadas*",
+    "card": "fondo de tarjeta",
+    "ink": "color del texto",
+    "reply_avatar": "color de avatar de las respuestas",
+    "when": "texto de tiempo por defecto",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "comments": [
+      {"user": "tu_marca", "text": "Comenta *EDITAR* y te mando la plantilla", "likes": 128},
+      {"user": "cliente", "text": "EDITAR", "likes": 3, "reply": true}
+    ],
+    "stagger": 0.7,
+    "top_pct": 7,
+    "accent": "#FF3B5C",
+    "card": "#FFFFFF",
+    "ink": "#111111",
+    "reply_avatar": "#8A8A8A",
+    "when": "ahora",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

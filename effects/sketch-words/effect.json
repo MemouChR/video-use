@@ -1,0 +1,23 @@
+{
+  "id": "sketch-words",
+  "name": "Palabras con trazo a mano",
+  "summary": "Frase que entra palabra por palabra; la línea clave crece, cambia de color y se le dibuja un círculo o subrayado a mano.",
+  "use_when": "Hay una frase gancho o una palabra decisiva que quieres que se quede.",
+  "avoid_when": "La frase tiene más de 3 líneas o ya hay subtítulos grandes en la misma zona.",
+  "placement": "Arriba (top_pct 8–14) para no chocar con subtítulos abajo.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "lines": "lista de líneas (cada una se revela palabra por palabra)",
+    "mark_line": "índice de la línea que lleva el trazo",
+    "mark": "circle | underline", "mark_scale": "escala de la línea marcada",
+    "word_gap": "segundos entre palabras", "size": "px a 1080",
+    "ink": "texto normal", "accent": "texto de la línea marcada", "mark_color": "color del trazo",
+    "stroke": "grosor del trazo", "top_pct": "posición vertical %", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "lines": ["Esto no es", "suerte", "es sistema"],
+    "mark_line": 1, "mark": "circle", "mark_scale": 1.5, "word_gap": 0.18, "size": 92,
+    "ink": "#FFFFFF", "accent": "#FFFFFF", "mark_color": "#FF5A00", "stroke": 10,
+    "top_pct": 10, "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

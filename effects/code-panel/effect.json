@@ -1,0 +1,30 @@
+{
+  "id": "code-panel",
+  "name": "Código que se escribe",
+  "summary": "Ventana de editor con resaltado básico; el código aparece carácter por carácter.",
+  "use_when": "La persona habla de un prompt, un script, una automatización o 'esto es lo que le pedí a la IA'.",
+  "avoid_when": "Más de 8 líneas o líneas de más de 40 caracteres (no se leen en vertical).",
+  "placement": "Arriba al centro, ventana de 900 px a 1080.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "lines": "líneas de código", "filename": "nombre en la barra", "type_seconds": "tiempo de tecleo",
+    "keywords": "palabras clave a resaltar", "comment": "marcador de comentario",
+    "bg": "fondo", "bar": "barra superior", "ink": "texto base",
+    "c_keyword": "color palabra clave", "c_string": "color cadenas", "c_comment": "color comentarios",
+    "top_pct": "posición vertical %"
+  },
+  "defaults": {
+    "lines": [
+      "# cada lunes a las 9",
+      "leads = buscar(\"gimnasios\", zona=\"CDMX\")",
+      "for lead in leads:",
+      "    enviar(lead, plantilla=\"hola\")"
+    ],
+    "filename": "agenda.py", "type_seconds": 2.6,
+    "keywords": ["for", "in", "def", "return", "if", "import", "await", "const"],
+    "comment": "#",
+    "bg": "#0F1117", "bar": "#1A1D27", "ink": "#E6E6E6",
+    "c_keyword": "#C792EA", "c_string": "#C3E88D", "c_comment": "#6B7280",
+    "top_pct": 8
+  }
+}

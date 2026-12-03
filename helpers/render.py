@@ -652,6 +652,10 @@ def build_final_composite(
     inputs: list[str] = ["-i", str(base_path)]
     for ov in overlays:
         ov_path = resolve_path(ov["file"], edit_dir)
+        # ffmpeg's native VP9 decoder drops the alpha plane; libvpx keeps it,
+        # so transparent WebM overlays (helpers/effect.py) composite correctly.
+        if ov_path.suffix.lower() == ".webm":
+            inputs += ["-c:v", "libvpx-vp9"]
         inputs += ["-i", str(ov_path)]
 
     filter_parts: list[str] = []

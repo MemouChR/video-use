@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .stack {
+        position: absolute; left: 0; right: 0;
+        display: flex; flex-direction: column; gap: calc(18 * var(--u));
+        padding: 0 calc(60 * var(--u));
+      }
+      .card {
+        display: flex; align-items: center; gap: calc(22 * var(--u));
+        width: fit-content; max-width: calc(860 * var(--u));
+        padding: calc(22 * var(--u)) calc(30 * var(--u));
+        border-radius: calc(26 * var(--u));
+        box-shadow: 0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(0,0,0,.35);
+        will-change: transform, opacity;
+      }
+      .card.reply { margin-left: calc(70 * var(--u)); }
+      .avatar {
+        flex: none; width: calc(72 * var(--u)); height: calc(72 * var(--u)); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: calc(34 * var(--u)); color: #fff;
+      }
+      .body { display: flex; flex-direction: column; gap: calc(4 * var(--u)); min-width: 0; }
+      .meta { font-size: calc(24 * var(--u)); opacity: .6; }
+      .meta b { opacity: 1; font-weight: 700; }
+      .text { font-size: calc(38 * var(--u)); font-weight: 700; line-height: 1.15; }
+      .text em { font-style: normal; }
+      .likes {
+        flex: none; display: flex; flex-direction: column; align-items: center;
+        font-size: calc(22 * var(--u)); opacity: .8; margin-left: calc(10 * var(--u));
+      }
+      .heart { font-size: calc(34 * var(--u)); line-height: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="stack" class="stack clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__;
+      const H = __H__;
+
+      // --- build DOM (synchronous, deterministic) ---
+      const stack = document.getElementById("stack");
+      stack.style.top = (FX.top_pct * H / 100) + "px";
+      stack.style.fontFamily = FX.font;
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const hilite = s => esc(s).replace(/\*(.+?)\*/g, '<em style="color:' + FX.accent + '">$1</em>');
+
+      FX.comments.forEach((c, i) => {
+        const card = document.createElement("div");
+        card.className = "card" + (c.reply ? " reply" : "");
+        card.id = "c" + i;
+        card.style.background = FX.card;
+        card.style.color = FX.ink;
+        const color = c.color || (c.reply ? FX.reply_avatar : FX.accent);
+        card.innerHTML =
+          '<div class="avatar" style="background:' + color + '">' + esc((c.user || "?")[0].toUpperCase()) + '</div>' +
+          '<div class="body"><div class="meta"><b>' + esc(c.user) + '</b> · ' + esc(c.when || FX.when) + '</div>' +
+          '<div class="text">' + hilite(c.text) + '</div></div>' +
+          (c.likes != null ? '<div class="likes"><span class="heart" style="color:' + FX.accent + '">♥</span>' + esc(c.likes) + '</div>' : '');
+        stack.appendChild(card);
+      });
+
+      // --- timeline ---
+      const tl = gsap.timeline({ paused: true });
+      const t0 = 0.15;
+      FX.comments.forEach((c, i) => {
+        const at = t0 + i * FX.stagger;
+        tl.from("#c" + i, { y: -120 * __U__, opacity: 0, scale: 0.9, rotation: i % 2 ? 2 : -2,
+                            duration: 0.55, ease: "back.out(1.8)" }, at);
+        tl.to("#c" + i, { rotation: 0, duration: 0.3, ease: "power2.out" }, at + 0.55);
+      });
+      // exit: whole stack lifts and fades in the last 0.35s
+      tl.to("#stack", { y: -40 * __U__, opacity: 0, duration: 0.35, ease: "power2.in" }, DUR - 0.4);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

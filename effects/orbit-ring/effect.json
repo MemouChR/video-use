@@ -1,0 +1,23 @@
+{
+  "id": "orbit-ring",
+  "name": "Anillo en órbita",
+  "summary": "Etiquetas que giran en una elipse alrededor de la cabeza; las de atrás se ven más chicas y oscuras.",
+  "use_when": "La persona enumera herramientas, temas o servicios que 'giran alrededor' de una idea.",
+  "avoid_when": "Más de 6 etiquetas o etiquetas largas.",
+  "placement": "center_x/center_y sobre la cabeza; radio más ancho que la cabeza. No tapa la cara si las etiquetas son cortas.",
+  "default_duration": 4,
+  "params_doc": {
+    "items": "etiquetas (2–6)", "center_x": "0–1 centro horizontal", "center_y": "0–1 centro vertical",
+    "radius_x": "radio horizontal px a 1080", "radius_y": "radio vertical px a 1080",
+    "turns": "vueltas en toda la duración", "phase": "ángulo inicial en radianes",
+    "size": "tamaño de letra", "ring": "color del anillo", "chip": "fondo etiqueta", "ink": "texto etiqueta",
+    "chip_alt": "fondo alterno", "ink_alt": "texto alterno", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "items": ["Ventas", "Agenda", "Pagos", "WhatsApp", "Reportes"],
+    "center_x": 0.5, "center_y": 0.33, "radius_x": 430, "radius_y": 120,
+    "turns": 0.6, "phase": 0.3, "size": 34,
+    "ring": "rgba(255,255,255,0.35)", "chip": "#FFFFFF", "ink": "#111111",
+    "chip_alt": "#111111", "ink_alt": "#FFFFFF", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

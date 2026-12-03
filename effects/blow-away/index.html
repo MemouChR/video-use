@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #cv { position: absolute; left: 0; top: 0; }
+      .after { position: absolute; left: 0; right: 0; text-align: center; line-height: 1; letter-spacing: -0.02em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <canvas id="cv" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></canvas>
+      <div id="after" class="after clip" data-start="0" data-duration="__DUR__" data-track-index="1"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const cv = document.getElementById("cv");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      const lines = (Array.isArray(FX.lines) ? FX.lines : [FX.lines]).slice(0, 3);
+      let fs, lh, y0, P, xMin, xMax, g;
+      const font = px => FX.weight + " " + px + "px " + FX.font;
+      const dir = FX.direction < 0 ? -1 : 1;
+      // measure + sample the text into particles; re-run when a brand webfont finishes loading
+      function layout() {
+      const rand = rng(FX.seed);
+      fs = FX.size * U;
+      ctx.font = font(fs);
+      const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+      if (widest > W - 90 * U) fs *= (W - 90 * U) / widest;
+      lh = fs * 1.05; y0 = FX.top_pct * H / 100;
+      const off = document.createElement("canvas"); off.width = W; off.height = H;
+      const oc = off.getContext("2d");
+      oc.font = font(fs); oc.textAlign = "center"; oc.textBaseline = "top"; oc.fillStyle = "#fff";
+      lines.forEach((l, i) => oc.fillText(l, W / 2, y0 + i * lh));
+      g = Math.max(2, FX.grain * U);
+      const yTop = Math.floor(y0 - 10 * U), yBot = Math.ceil(y0 + lines.length * lh + 20 * U);
+      const img = oc.getImageData(0, yTop, W, yBot - yTop).data;
+      P = []; xMin = W; xMax = 0;
+      for (let y = 0; y < yBot - yTop; y += g) for (let x = 0; x < W; x += g) {
+        if (img[((y | 0) * W + (x | 0)) * 4 + 3] > 110) { P.push({ x, y: y + yTop }); xMin = Math.min(xMin, x); xMax = Math.max(xMax, x); }
+      }
+      P.forEach(p => {
+        const u = (p.x - xMin) / Math.max(1, xMax - xMin);
+        p.d = FX.blow_at + (dir > 0 ? u : 1 - u) * FX.sweep + rand() * 0.12;   // start time
+        p.vx = dir * (0.45 + rand() * 0.75) * FX.wind * U;
+        p.vy = -(0.15 + rand() * 0.55) * FX.wind * U * 0.55;
+        p.sw = (rand() - 0.5) * 70 * U;   // sideways wobble amplitude
+        p.ph = rand() * 6.28;
+        p.life = 0.7 + rand() * 0.6;
+        p.c = rand() < 0.22 ? FX.dust : FX.ink;
+      });
+      }
+      layout();
+      const drawText = (c, alpha, scale) => {
+        c.save(); c.globalAlpha = alpha; c.font = font(fs); c.textAlign = "center"; c.textBaseline = "top";
+        c.fillStyle = FX.ink; c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 18 * U; c.shadowOffsetY = 5 * U;
+        const cx = W / 2, cy = y0 + lines.length * lh / 2;
+        c.translate(cx, cy); c.scale(scale, scale); c.translate(-cx, -cy);
+        lines.forEach((l, i) => c.fillText(l, cx, y0 + i * lh));
+        c.restore();
+      };
+      const front = t => {   // x of the sweep front (no jitter) at time t
+        const u = Math.min(1, Math.max(0, (t - FX.blow_at) / FX.sweep));
+        return dir > 0 ? xMin + u * (xMax - xMin) : xMax - u * (xMax - xMin);
+      };
+
+      const after = document.getElementById("after");
+      if (FX.after) {
+        after.textContent = FX.after; after.style.fontFamily = FX.font; after.style.fontWeight = FX.weight;
+        after.style.fontSize = (FX.after_size * U) + "px"; after.style.color = FX.after_ink;
+        after.style.top = (y0 + (lines.length * lh - FX.after_size * U) / 2) + "px";
+        after.style.textShadow = "0 " + 5 * U + "px " + 20 * U + "px rgba(0,0,0,.5)";
+      } else after.style.display = "none";
+
+      const tl = gsap.timeline({ paused: true });
+      // canvas is a pure function of tl.time()
+      const paint = () => {
+        const t = tl.time();
+        ctx.clearRect(0, 0, W, H);
+        const fade = Math.min(1, Math.max(0, (DUR - 0.3 - t) / 0.3));
+        if (t < FX.blow_at) {
+          const k = Math.min(1, Math.max(0, (t - 0.12) / 0.35));
+          drawText(ctx, k * fade, 0.85 + 0.15 * gsap.parseEase("back.out(2)")(k));
+          return;
+        }
+        // intact part: text clipped to the side the front has not reached yet
+        const fx = front(t) + (dir > 0 ? 1 : -1) * 0.06 * (xMax - xMin);
+        ctx.save(); ctx.beginPath();
+        if (dir > 0) ctx.rect(fx, 0, W - fx, H); else ctx.rect(0, 0, fx, H);
+        ctx.clip(); drawText(ctx, fade, 1); ctx.restore();
+        // released part: particles
+        for (const p of P) {
+          const behind = dir > 0 ? p.x < fx : p.x > fx;
+          if (!behind) continue;
+          const e = Math.max(0, t - p.d);
+          const k = e / p.life;
+          if (k >= 1) continue;
+          const ease = k * k * (1.6 - 0.6 * k);
+          const x = p.x + p.vx * ease + Math.sin(p.ph + e * 7) * p.sw * k;
+          const y = p.y + p.vy * ease + 40 * U * k * k;
+          const sz = g * (1 - 0.6 * k);
+          ctx.globalAlpha = (1 - k) * fade;
+          ctx.fillStyle = e > 0 ? p.c : FX.ink;
+          ctx.fillRect(x, y, sz, sz);
+        }
+        ctx.globalAlpha = 1;
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.to({}, { duration: DUR }, 0);
+      if (FX.after) {
+        const at = FX.blow_at + FX.sweep + 0.2;
+        tl.fromTo("#after", { opacity: 0, scale: 0.8, filter: "blur(" + 12 * U + "px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, at);
+        tl.to("#after", { opacity: 0, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      }
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+      if (document.fonts && document.fonts.status !== "loaded") {
+        document.fonts.ready.then(() => { layout(); after.style.top = (y0 + (lines.length * lh - FX.after_size * U) / 2) + "px"; paint(); });
+      }
+    </script>
+  </body>
+</html>

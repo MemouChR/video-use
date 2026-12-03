@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .word { position: absolute; left: 0; right: 0; display: flex; justify-content: center; white-space: nowrap;
+        font-weight: 900; line-height: .82; letter-spacing: -0.04em; text-transform: uppercase; }
+      .ch { display: inline-block; transform-origin: 50% 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="word" class="word clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rand = rng(FX.seed);
+      const word = document.getElementById("word");
+      word.style.top = (FX.top_pct * H / 100) + "px";
+      word.style.fontFamily = FX.font; word.style.color = FX.ink;
+      word.style.fontSize = (FX.size * U) + "px";
+      if (FX.outline > 0) { word.style.webkitTextStroke = (FX.outline * U) + "px " + FX.outline_color; word.style.paintOrder = "stroke fill"; }
+      if (FX.shadow) word.style.textShadow = "0 " + 14 * U + "px " + 40 * U + "px rgba(0,0,0,.45)";
+      const chars = Array.from(String(FX.text).toUpperCase());
+      chars.forEach((c, i) => {
+        const s = document.createElement("span"); s.className = "ch"; s.id = "c" + i;
+        s.textContent = c === " " ? " " : c; word.appendChild(s);
+      });
+      // shrink to fit the frame width
+      const ww = Array.from(word.children).reduce((a, el) => a + el.getBoundingClientRect().width, 0), maxW = W - 60 * U;
+      if (ww > maxW) word.style.fontSize = (FX.size * U * maxW / ww) + "px";
+
+      const tl = gsap.timeline({ paused: true });
+      // centre letters land last: the word closes in around the head
+      const n = chars.length, mid = (n - 1) / 2;
+      const order = chars.map((_, i) => i).sort((a, b) => Math.abs(b - mid) - Math.abs(a - mid) || a - b);
+      order.forEach((i, k) => {
+        const at = 0.12 + k * FX.stagger;
+        const twist = (rand() - 0.5) * 50;
+        tl.fromTo("#c" + i, { y: -1.4 * H * 0.35, rotation: twist, scaleY: 1.25, opacity: 0 },
+          { y: 0, rotation: 0, scaleY: 1, opacity: 1, duration: 0.38, ease: "power4.in" }, at);
+        // squash on impact, then settle
+        tl.to("#c" + i, { scaleY: 0.82, scaleX: 1.1, duration: 0.07, ease: "power2.out" }, at + 0.38);
+        tl.to("#c" + i, { scaleY: 1, scaleX: 1, duration: 0.35, ease: "elastic.out(1, 0.45)" }, at + 0.45);
+      });
+      // slow drift up while it holds, then exit
+      tl.to("#word", { y: -18 * U, duration: Math.max(0.4, DUR - 1.4), ease: "none" }, 1.0);
+      tl.to("#word", { opacity: 0, y: -60 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

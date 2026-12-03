@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .win { position: absolute; left: 50%; transform: translateX(-50%);
+        width: calc(900 * var(--u)); border-radius: calc(20 * var(--u)); overflow: hidden;
+        box-shadow: 0 calc(20 * var(--u)) calc(60 * var(--u)) rgba(0,0,0,.5);
+        font-family: "JetBrains Mono", Menlo, Consolas, monospace; }
+      .bar { display: flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(18 * var(--u)) calc(22 * var(--u)); }
+      .dot { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: 50%; }
+      .name { margin-left: calc(14 * var(--u)); font-size: calc(22 * var(--u)); opacity: .55; }
+      .code { padding: calc(10 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u)); font-size: calc(30 * var(--u)); line-height: 1.55; }
+      .ln { white-space: pre; display: flex; }
+      .no { width: calc(44 * var(--u)); opacity: .3; flex: none; }
+      .ch { opacity: 0; }
+      .caret { display: inline-block; width: calc(14 * var(--u)); height: calc(34 * var(--u)); vertical-align: middle; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="win" class="win clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="bar" class="bar">
+          <span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span>
+          <span class="dot" style="background:#28C840"></span><span id="name" class="name"></span>
+        </div>
+        <div id="code" class="code"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, H = __H__;
+      const win = document.getElementById("win");
+      win.style.top = (FX.top_pct * H / 100) + "px";
+      win.style.background = FX.bg; win.style.color = FX.ink;
+      document.getElementById("bar").style.background = FX.bar;
+      document.getElementById("name").textContent = FX.filename;
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      // minimal highlighting: strings, comments, keywords from FX.keywords
+      const kw = new RegExp("\\b(" + FX.keywords.join("|") + ")\\b", "g");
+      const colorOf = (line) => {
+        const out = []; // [char, color]
+        const commentAt = line.indexOf(FX.comment);
+        let inStr = false, q = "";
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (commentAt >= 0 && i >= commentAt) { out.push([c, FX.c_comment]); continue; }
+          if (!inStr && (c === '"' || c === "'")) { inStr = true; q = c; out.push([c, FX.c_string]); continue; }
+          if (inStr) { out.push([c, FX.c_string]); if (c === q) inStr = false; continue; }
+          out.push([c, null]);
+        }
+        // keywords on non-string, non-comment spans
+        let m; kw.lastIndex = 0;
+        while ((m = kw.exec(line))) for (let k = m.index; k < m.index + m[0].length; k++) if (out[k][1] === null) out[k][1] = FX.c_keyword;
+        return out;
+      };
+      const code = document.getElementById("code");
+      let n = 0;
+      FX.lines.forEach((line, li) => {
+        const row = document.createElement("div"); row.className = "ln";
+        let html = '<span class="no">' + (li + 1) + "</span><span>";
+        colorOf(line).forEach(([c, col]) => {
+          html += '<span class="ch" id="ch' + (n++) + '"' + (col ? ' style="color:' + col + '"' : "") + ">" + esc(c) + "</span>";
+        });
+        row.innerHTML = html + "</span>";
+        code.appendChild(row);
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#win", { y: 60 * U, opacity: 0, scale: 0.96, duration: 0.5, ease: "power3.out" }, 0.1);
+      const typeStart = 0.55, typeDur = Math.max(0.5, Math.min(FX.type_seconds, DUR - 1.2));
+      for (let i = 0; i < n; i++) tl.set("#ch" + i, { opacity: 1 }, typeStart + (i / n) * typeDur);
+      tl.to("#win", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

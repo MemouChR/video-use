@@ -1,0 +1,228 @@
+"""Overlay effects catalog for talking-head edits.
+
+Each effect lives in `effects/<id>/` next to this repo's SKILL.md:
+
+    effects/<id>/effect.json   metadata + default params
+    effects/<id>/index.html    HyperFrames composition with tokens:
+                               __W__, __H__, __DUR__, __U__, __FX_JSON__
+
+`build` copies the template into a slot directory, merges params
+(defaults <- --params file <- --set key=value), substitutes the tokens and
+renders a transparent WebM with HyperFrames. `render.py` composites that
+file like any other overlay (it decodes .webm with libvpx-vp9 to keep alpha).
+
+Usage:
+    python helpers/effect.py list
+    python helpers/effect.py show comment-drop
+    python helpers/effect.py build comment-drop --slot <edit>/animations/slot_1 \
+        --size 1080x1920 --duration 4 --params params.json --set accent=#FF5A00
+    python helpers/effect.py build comment-drop --slot ... --no-render   # only write HTML
+    python helpers/effect.py build counter-punch --slot ... --font-file brand/Brand-Black.ttf
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+# Windows consoles default to cp1252 and crash on non-ASCII output (arrows,
+# accented effect names); print UTF-8 and replace what the console can't show.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
+REPO = Path(__file__).resolve().parent.parent
+EFFECTS_DIR = REPO / "effects"
+HYPERFRAMES = "hyperframes@0.10.10"
+
+
+def load_effect(effect_id: str) -> tuple[dict, Path]:
+    d = EFFECTS_DIR / effect_id
+    meta_path = d / "effect.json"
+    if not meta_path.exists():
+        ids = ", ".join(sorted(p.name for p in EFFECTS_DIR.iterdir() if (p / "effect.json").exists()))
+        sys.exit(f"unknown effect '{effect_id}'. Available: {ids}")
+    return json.loads(meta_path.read_text(encoding="utf-8")), d
+
+
+def all_effects() -> list[dict]:
+    out = []
+    for d in sorted(EFFECTS_DIR.iterdir()):
+        meta = d / "effect.json"
+        if meta.exists():
+            out.append(json.loads(meta.read_text(encoding="utf-8")))
+    return out
+
+
+def coerce(value: str):
+    """--set values: JSON if it parses (numbers, lists, objects, true/false), else raw string."""
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return value
+
+
+def parse_size(size: str) -> tuple[int, int]:
+    try:
+        w, h = size.lower().split("x")
+        return int(w), int(h)
+    except ValueError:
+        sys.exit(f"bad --size '{size}', expected WxH like 1080x1920")
+
+
+def render_html(template: str, params: dict, w: int, h: int, dur: float) -> str:
+    unit = min(w, h) / 1080.0
+    fx_json = json.dumps(params, ensure_ascii=False).replace("</", "<\\/")
+    return (
+        template.replace("__FX_JSON__", fx_json)
+        .replace("__W__", str(w))
+        .replace("__H__", str(h))
+        .replace("__DUR__", f"{dur:g}")
+        .replace("__U__", f"{unit:.6f}")
+    )
+
+
+FONT_FORMATS = {".ttf": "truetype", ".otf": "opentype", ".woff": "woff", ".woff2": "woff2"}
+
+
+def install_fonts(files: list[str], family: str, slot: Path) -> str:
+    """Copy brand font files into <slot>/fonts/ and return the @font-face CSS.
+
+    Several files may share the family (e.g. Regular + Bold); the weight is
+    guessed from the file name so `font-weight: 900` picks the Black cut.
+    """
+    weights = [("thin", 100), ("extralight", 200), ("light", 300), ("medium", 500), ("semibold", 600),
+               ("extrabold", 800), ("black", 900), ("heavy", 900), ("bold", 700)]
+    (slot / "fonts").mkdir(parents=True, exist_ok=True)
+    css = []
+    for f in files:
+        src = Path(f).expanduser().resolve()
+        if not src.exists():
+            sys.exit(f"font file not found: {src}")
+        fmt = FONT_FORMATS.get(src.suffix.lower())
+        if not fmt:
+            sys.exit(f"unsupported font type '{src.suffix}' (use .ttf, .otf, .woff, .woff2)")
+        shutil.copy2(src, slot / "fonts" / src.name)
+        stem = src.stem.lower().replace("-", "").replace("_", "").replace(" ", "")
+        weight = next((w for k, w in weights if k in stem), None)
+        style = "italic" if "italic" in stem else "normal"
+        rng = f"font-weight: {weight};" if weight else "font-weight: 100 900;"
+        css.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{src.name}") format("{fmt}"); '
+                   f"{rng} font-style: {style}; font-display: block; }}")
+    return "\n".join(css)
+
+
+def cmd_list(_: argparse.Namespace) -> None:
+    for m in all_effects():
+        print(f"{m['id']:<18} {m.get('default_duration', '?'):>4}s  {m['name']} — {m['summary']}")
+
+
+def cmd_show(a: argparse.Namespace) -> None:
+    meta, _ = load_effect(a.effect)
+    print(json.dumps(meta, ensure_ascii=False, indent=2))
+
+
+def cmd_build(a: argparse.Namespace) -> None:
+    meta, src = load_effect(a.effect)
+    params = dict(meta.get("defaults", {}))
+    explicit: set[str] = set()
+    if a.params:
+        p_file = json.loads(Path(a.params).read_text(encoding="utf-8"))
+        params.update(p_file)
+        explicit.update(p_file)
+    for kv in a.set or []:
+        if "=" not in kv:
+            sys.exit(f"bad --set '{kv}', expected key=value")
+        k, v = kv.split("=", 1)
+        params[k] = coerce(v)
+        explicit.add(k)
+    # brand font: unless `font` was set explicitly, put the family first in it
+    if a.font_file and "font" in params and "font" not in explicit:
+        params["font"] = f'"{a.font_name}", {params["font"]}'
+
+    w, h = parse_size(a.size)
+    dur = float(a.duration or meta.get("default_duration", 4))
+
+    slot = Path(a.slot).resolve()
+    slot.mkdir(parents=True, exist_ok=True)
+    for f in src.iterdir():
+        if f.name in ("index.html", "effect.json"):
+            continue
+        dst = slot / f.name
+        if f.is_dir():
+            shutil.copytree(f, dst, dirs_exist_ok=True)
+        else:
+            shutil.copy2(f, dst)
+
+    template = (src / "index.html").read_text(encoding="utf-8")
+    html = render_html(template, params, w, h, dur)
+    if a.font_file:
+        css = install_fonts(a.font_file, a.font_name, slot)
+        html = html.replace("</head>", f"  <style>\n{css}\n    </style>\n  </head>", 1)
+        print(f"font: {a.font_name} <- {', '.join(Path(f).name for f in a.font_file)}")
+    (slot / "index.html").write_text(html, encoding="utf-8")
+    (slot / "params.used.json").write_text(
+        json.dumps({"effect": meta["id"], "size": [w, h], "duration": dur, "params": params},
+                   ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print(f"wrote {slot / 'index.html'}  ({meta['id']}, {w}x{h}, {dur:g}s)")
+
+    if a.no_render:
+        return
+
+    out = slot / ("render.webm" if not a.opaque else "render.mp4")
+    npx = shutil.which("npx") or shutil.which("npx.cmd")
+    if not npx:
+        sys.exit("npx not found on PATH (HyperFrames needs Node.js 22+)")
+    cmd = [npx, "--yes", HYPERFRAMES, "render", str(slot), "-o", str(out), "--quality", a.quality]
+    if not a.opaque:
+        cmd += ["--format", "webm"]
+    print("rendering:", " ".join(cmd[1:]))
+    try:
+        subprocess.run(cmd, check=True)
+    finally:
+        # HyperFrames leaves its working cache in the slot; it is not needed after the render
+        shutil.rmtree(slot / ".hyperframes", ignore_errors=True)
+    print(f"done -> {out}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Talking-head overlay effects (HyperFrames templates)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("list", help="list effects").set_defaults(fn=cmd_list)
+
+    p = sub.add_parser("show", help="print an effect's metadata and params")
+    p.add_argument("effect")
+    p.set_defaults(fn=cmd_show)
+
+    p = sub.add_parser("build", help="instantiate an effect into a slot and render it")
+    p.add_argument("effect")
+    p.add_argument("--slot", required=True, help="output dir, e.g. <edit>/animations/slot_1")
+    p.add_argument("--size", default="1080x1920", help="WxH, match the edit output (default 1080x1920)")
+    p.add_argument("--duration", type=float, help="seconds (default: effect's default_duration)")
+    p.add_argument("--params", help="JSON file with params to override")
+    p.add_argument("--set", action="append", help="key=value override (value parsed as JSON if possible)")
+    p.add_argument("--quality", default="standard", choices=["draft", "standard", "high"])
+    p.add_argument("--opaque", action="store_true", help="render MP4 instead of transparent WebM")
+    p.add_argument("--no-render", action="store_true", help="only write index.html")
+    p.add_argument("--font-file", action="append",
+                   help="brand font file (.ttf/.otf/.woff/.woff2), copied to the slot and declared with "
+                        "@font-face; repeat for several weights. Put first in `font` unless --set font=...")
+    p.add_argument("--font-name", default="Brand",
+                   help="family name for --font-file (default 'Brand'); use it in --set font=... or serif=...")
+    p.set_defaults(fn=cmd_build)
+
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

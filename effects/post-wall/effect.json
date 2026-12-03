@@ -1,0 +1,35 @@
+{
+  "id": "post-wall",
+  "name": "Muro de constancia",
+  "summary": "Cuadrícula tipo calendario de actividad que se va llenando mientras sube un contador (publicaciones, días, clientes).",
+  "use_when": "La persona habla de constancia, racha, volumen acumulado ('llevo 330 publicaciones').",
+  "avoid_when": "El dato no es acumulativo; hay otra gráfica en pantalla.",
+  "placement": "Arriba al centro; ancho = cols * (cell + 6) aprox.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "cols": "columnas (semanas)",
+    "rows": "filas (días)",
+    "cell": "tamaño de cada cuadro en px a 1080",
+    "fill": "fracción 0–1 de cuadros encendidos",
+    "count_to": "número final del contador",
+    "unit": "texto junto al número",
+    "day_label": "texto arriba a la izquierda",
+    "footer": "texto pequeño abajo",
+    "shades": "lista de colores para cuadros encendidos",
+    "empty": "color de cuadro vacío",
+    "panel": "fondo del panel",
+    "ink": "color del texto",
+    "top_pct": "posición vertical %",
+    "seed": "semilla del patrón"
+  },
+  "defaults": {
+    "cols": 26, "rows": 7, "cell": 26, "fill": 0.72,
+    "count_to": 330, "unit": "PUBLICACIONES", "day_label": "DÍA 162", "footer": "UNA AL DÍA · SIN FALTAR",
+    "shades": ["#9BE9A8", "#40C463", "#30A14E", "#216E39"],
+    "empty": "rgba(255,255,255,0.08)",
+    "panel": "rgba(10,12,14,0.82)",
+    "ink": "#F2F2F2",
+    "top_pct": 6,
+    "seed": 7
+  }
+}

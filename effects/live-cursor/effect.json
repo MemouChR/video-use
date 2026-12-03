@@ -1,0 +1,23 @@
+{
+  "id": "live-cursor",
+  "name": "Cursor que da clic",
+  "summary": "Tarjeta con botón; un cursor entra, viaja al botón, da clic (onda) y el botón cambia a estado hecho.",
+  "use_when": "La persona dice 'solo das clic aquí', 'te inscribes en un minuto', 'compras desde el celular'.",
+  "avoid_when": "No hay acción concreta que mostrar.",
+  "placement": "Arriba al centro; tarjeta de 820 px de ancho a 1080.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "title": "título de la tarjeta", "subtitle": "línea secundaria",
+    "button": "texto del botón", "button_done": "texto tras el clic",
+    "click_at": "segundo del clic", "top_pct": "posición vertical %",
+    "card": "fondo", "ink": "texto", "accent": "botón", "button_ink": "texto del botón",
+    "done_color": "fondo del botón tras el clic", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Clase de prueba gratis", "subtitle": "Sábado 10:00 · cupo limitado",
+    "button": "Reservar lugar", "button_done": "✓ Reservado",
+    "click_at": 2.0, "top_pct": 8,
+    "card": "#FFFFFF", "ink": "#111111", "accent": "#4F46E5", "button_ink": "#FFFFFF",
+    "done_color": "#16A34A", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

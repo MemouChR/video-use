@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .page { position: absolute; left: 50%; padding: calc(34 * var(--u)) calc(38 * var(--u)) calc(30 * var(--u));
+        box-shadow: 0 calc(30 * var(--u)) calc(70 * var(--u)) rgba(0,0,0,.5); border-radius: calc(4 * var(--u)); }
+      .mast { text-align: center; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
+      .rule { border-top: calc(5 * var(--u)) solid currentColor; border-bottom: calc(1.5 * var(--u)) solid currentColor;
+        height: calc(10 * var(--u)); margin: calc(14 * var(--u)) 0 calc(8 * var(--u)); }
+      .date { display: flex; justify-content: space-between; font-size: calc(20 * var(--u)); letter-spacing: .04em; text-transform: uppercase;
+        padding-bottom: calc(8 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid currentColor; }
+      .kick { margin-top: calc(22 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+      .head { margin-top: calc(8 * var(--u)); font-weight: 700; line-height: 1.02; letter-spacing: -0.015em; }
+      .sub { margin-top: calc(14 * var(--u)); font-size: calc(27 * var(--u)); line-height: 1.3; font-style: italic; }
+      .body { display: flex; gap: calc(24 * var(--u)); margin-top: calc(22 * var(--u)); }
+      .photo { flex: 1.25; }
+      .ph { height: calc(270 * var(--u)); background-size: cover; background-position: center; }
+      .cap { font-size: calc(16 * var(--u)); margin-top: calc(6 * var(--u)); opacity: .7; }
+      .cols { flex: 1; display: flex; gap: calc(16 * var(--u)); }
+      .col { flex: 1; display: flex; flex-direction: column; gap: calc(9 * var(--u)); }
+      .ln { height: calc(7 * var(--u)); border-radius: calc(2 * var(--u)); opacity: .28; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="page" class="page clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="mast" class="mast"></div>
+        <div class="rule"></div>
+        <div class="date"><span id="date"></span><span id="price"></span></div>
+        <div id="kick" class="kick"></div>
+        <div id="head" class="head"></div>
+        <div id="sub" class="sub"></div>
+        <div class="body">
+          <div class="photo"><div id="ph" class="ph"></div><div id="cap" class="cap"></div></div>
+          <div id="cols" class="cols"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rand = rng(FX.seed);
+      const page = document.getElementById("page");
+      const pw = FX.width * U;
+      page.style.width = pw + "px"; page.style.marginLeft = (-pw / 2) + "px";
+      page.style.top = (FX.top_pct * H / 100) + "px";
+      page.style.background = "linear-gradient(160deg, " + FX.paper + " 0%, " + FX.paper + " 60%, rgba(0,0,0,.06) 100%), " + FX.paper;
+      page.style.color = FX.ink; page.style.fontFamily = FX.font;
+      const mast = document.getElementById("mast");
+      mast.textContent = FX.masthead; mast.style.fontFamily = FX.serif;
+      mast.style.fontSize = (84 * U) + "px";
+      mast.style.whiteSpace = "nowrap"; mast.style.display = "inline-block"; mast.style.width = "auto";
+      // fit masthead to one line
+      const inner = pw - 76 * U;
+      const mw = mast.getBoundingClientRect().width;
+      if (mw > inner) mast.style.fontSize = (84 * U * inner / mw) + "px";
+      mast.style.display = "block";
+      document.getElementById("date").textContent = FX.date;
+      document.getElementById("price").textContent = "Año I · No. 1";
+      const kick = document.getElementById("kick");
+      kick.textContent = FX.kicker; kick.style.color = FX.accent;
+      if (!FX.kicker) kick.style.display = "none";
+      const head = document.getElementById("head");
+      head.textContent = FX.headline; head.style.fontFamily = FX.serif;
+      head.style.fontSize = (FX.headline_size * U) + "px";
+      const sub = document.getElementById("sub");
+      sub.textContent = FX.sub; sub.style.fontFamily = FX.serif;
+      if (!FX.sub) sub.style.display = "none";
+      const ph = document.getElementById("ph");
+      if (FX.photo) ph.style.backgroundImage = "url('" + String(FX.photo).replace(/'/g, "%27") + "')";
+      else ph.style.background = "repeating-linear-gradient(135deg, rgba(0,0,0,.18) 0 " + 3 * U + "px, rgba(0,0,0,.08) " + 3 * U + "px " + 9 * U + "px)";
+      document.getElementById("cap").textContent = FX.caption;
+      // filler text columns: grey bars of seeded length
+      const cols = document.getElementById("cols");
+      for (let c = 0; c < 2; c++) {
+        const col = document.createElement("div"); col.className = "col";
+        for (let i = 0; i < 17; i++) {
+          const ln = document.createElement("div"); ln.className = "ln"; ln.style.background = FX.ink;
+          ln.style.width = (i % 6 === 5 ? 40 + rand() * 30 : 88 + rand() * 12) + "%";
+          col.appendChild(ln);
+        }
+        cols.appendChild(col);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      // spin in from far away, overshoot, settle, then a slow push-in while it is read
+      tl.fromTo("#page", { scale: 0.04, rotation: -360 * FX.spin, opacity: 0 },
+        { scale: 1.06, rotation: 4, opacity: 1, duration: 0.75, ease: "power3.out" }, 0.1);
+      tl.to("#page", { scale: 1, rotation: -2, duration: 0.35, ease: "back.out(2)" }, 0.85);
+      tl.to("#page", { scale: 1.05, rotation: -1, duration: Math.max(0.5, DUR - 1.6), ease: "none" }, 1.2);
+      tl.to("#page", { opacity: 0, y: 60 * U, rotation: 6, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

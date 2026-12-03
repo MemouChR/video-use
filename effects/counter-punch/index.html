@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .wrap {
+        position: absolute; left: 0; right: 0;
+        display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u));
+      }
+      .num {
+        font-weight: 900; line-height: .9; letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .label {
+        font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        padding: calc(10 * var(--u)) calc(22 * var(--u)); border-radius: calc(12 * var(--u));
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="wrap" class="wrap clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="num" class="num"></div>
+        <div id="label" class="label"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, H = __H__;
+      const wrap = document.getElementById("wrap");
+      wrap.style.top = (FX.top_pct * H / 100) + "px";
+      wrap.style.fontFamily = FX.font;
+      const num = document.getElementById("num");
+      num.style.fontSize = (FX.size * U) + "px";
+      num.style.color = FX.ink;
+      num.style.textShadow = "0 " + 8 * U + "px " + 30 * U + "px rgba(0,0,0,.45)";
+      const label = document.getElementById("label");
+      label.textContent = FX.label;
+      label.style.fontSize = (FX.size * 0.24 * U) + "px";
+      label.style.background = FX.accent;
+      label.style.color = FX.label_ink;
+      const fmt = v => FX.prefix + Number(v.toFixed(FX.decimals)).toLocaleString("es-MX",
+        { minimumFractionDigits: FX.decimals, maximumFractionDigits: FX.decimals }) + FX.suffix;
+      num.textContent = fmt(FX.to);   // layout at final width
+
+      const tl = gsap.timeline({ paused: true });
+      const countDur = Math.min(FX.count_seconds, DUR - 1.2);
+      const ease = gsap.parseEase("expo.out");
+      // value is a pure function of timeline time → correct on any seek order
+      const paint = () => {
+        const p = Math.min(1, Math.max(0, (tl.time() - 0.2) / countDur));
+        num.textContent = fmt(FX.from + (FX.to - FX.from) * ease(p));
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.from("#num", { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2)" }, 0.15);
+      tl.to("#num", { scale: 1.12, duration: 0.12, ease: "power2.out" }, 0.2 + countDur * 0.85);
+      tl.to("#num", { scale: 1, duration: 0.35, ease: "elastic.out(1, 0.5)" }, 0.32 + countDur * 0.85);
+      tl.from("#label", { y: 30 * U, opacity: 0, duration: 0.4, ease: "power3.out" }, 0.35 + countDur * 0.6);
+      tl.to("#wrap", { opacity: 0, scale: 0.92, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>
