@@ -9,36 +9,37 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(30 * var(--u)) calc(34 * var(--u)) calc(32 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .ttl { display: flex; align-items: center; gap: calc(14 * var(--u)); font-weight: 800; font-size: calc(36 * var(--u));
-        letter-spacing: -.01em; margin-bottom: calc(22 * var(--u)); }
-      .ttl svg { flex: none; width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
-      .days, .times { display: flex; gap: calc(12 * var(--u)); }
-      .times { margin-top: calc(14 * var(--u)); }
-      .chip { position: relative; flex: 1; border-radius: calc(20 * var(--u)); overflow: hidden; text-align: center; }
+      .card { position: absolute; padding: calc(40 * var(--u)) calc(44 * var(--u)) calc(40 * var(--u)); }
+      .ttl { display: flex; align-items: center; gap: calc(14 * var(--u)); font-size: calc(46 * var(--u));
+        padding-bottom: calc(16 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid var(--rule); margin-bottom: calc(22 * var(--u)); }
+      .ttl svg { flex: none; width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+      .days, .times { display: flex; gap: calc(10 * var(--u)); }
+      .times { margin-top: calc(10 * var(--u)); }
+      .chip { position: relative; flex: 1; border-radius: calc(2 * var(--u)); overflow: hidden; text-align: center; }
       .chip div { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
       .chip .f { position: absolute; inset: 0; }
-      .days .chip { height: calc(104 * var(--u)); }
-      .times .chip { height: calc(64 * var(--u)); }
-      .dl { font-weight: 700; font-size: calc(22 * var(--u)); text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
-      .dn { font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.05; font-variant-numeric: tabular-nums; }
-      .tm { font-weight: 700; font-size: calc(28 * var(--u)); font-variant-numeric: tabular-nums; }
-      .btn { position: relative; margin-top: calc(20 * var(--u)); height: calc(84 * var(--u)); border-radius: calc(42 * var(--u));
-        overflow: hidden; font-weight: 800; font-size: calc(34 * var(--u)); }
+      .days .chip { height: calc(108 * var(--u)); }
+      .times .chip { height: calc(62 * var(--u)); }
+      .dl { font-weight: 800; font-stretch: 112%; font-size: calc(17 * var(--u)); text-transform: uppercase; letter-spacing: .2em; opacity: .75; }
+      .dn { font-family: var(--fd); font-weight: 600; font-variation-settings: "opsz" 11; font-size: calc(50 * var(--u)); line-height: 1.02;
+        font-variant-numeric: lining-nums; }
+      .tm { font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11; font-size: calc(28 * var(--u)); font-variant-numeric: lining-nums; }
+      .btn { position: relative; margin-top: calc(22 * var(--u)); height: calc(80 * var(--u)); border-radius: calc(2 * var(--u));
+        overflow: hidden; font-weight: 800; font-stretch: 112%; letter-spacing: .14em; text-transform: uppercase; font-size: calc(25 * var(--u)); }
       .btn > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(12 * var(--u));
         white-space: nowrap; }
-      .btn svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); flex: none; }
+      .btn svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); flex: none; }
       .ripple { position: absolute; width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; }
       .cur { position: absolute; left: 0; top: 0; width: calc(54 * var(--u)); height: calc(54 * var(--u)); transform-origin: 10% 8%;
         filter: drop-shadow(0 calc(4 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.45)); }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
-        <div id="ttl" class="ttl"></div>
+      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="ttl" class="ttl ed-ttl"></div>
         <div id="days" class="days"></div>
         <div id="times" class="times"></div>
         <div id="btn" class="btn"><span id="bl"></span><span id="bd"></span><div id="rip" class="ripple"></div></div>
@@ -51,15 +52,22 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
-      const calIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="' + FX.accent + '" stroke-width="2.2" stroke-linecap="round">' +
-        '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>' +
+      edVars(card);
+      const calIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="' + FX.accent + '" stroke-width="1.5" stroke-linecap="round">' +
+        '<rect x="3.5" y="5" width="17" height="15.5" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>' +
         '<circle cx="15.5" cy="15" r="1.6" fill="' + FX.accent + '" stroke="none"/></svg>';
       if (FX.title) $("ttl").innerHTML = calIcon + "<span>" + esc(FX.title) + "</span>"; else $("ttl").style.display = "none";
 

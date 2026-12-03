@@ -9,33 +9,34 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(34 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .top { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); margin-bottom: calc(14 * var(--u)); }
-      .lbl { display: flex; align-items: center; gap: calc(10 * var(--u)); font-weight: 800; font-size: calc(22 * var(--u));
-        letter-spacing: .05em; text-transform: uppercase; }
-      .ico { display: flex; align-items: flex-end; gap: calc(4 * var(--u)); height: calc(24 * var(--u)); }
-      .ico i { display: block; width: calc(6 * var(--u)); border-radius: calc(2 * var(--u)); }
-      .vt { font-weight: 600; font-size: calc(24 * var(--u)); opacity: .55; font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .q { font-weight: 800; font-size: calc(42 * var(--u)); line-height: 1.18; letter-spacing: -.01em; margin-bottom: calc(10 * var(--u));
+      .card { position: absolute; padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(38 * var(--u)); }
+      .top { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); margin-bottom: calc(16 * var(--u)); }
+      .lbl { display: flex; align-items: center; gap: calc(12 * var(--u)); font-weight: 800; font-stretch: 112%; font-size: calc(19 * var(--u));
+        letter-spacing: .22em; text-transform: uppercase; }
+      .ico { display: flex; align-items: flex-end; gap: calc(3 * var(--u)); height: calc(20 * var(--u)); }
+      .ico i { display: block; width: calc(4 * var(--u)); }
+      .vt { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(26 * var(--u)); color: var(--soft);
+        font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+      .q { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(48 * var(--u)); line-height: 1.08; letter-spacing: -.01em;
+        padding-bottom: calc(18 * var(--u)); margin-bottom: calc(4 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid var(--rule);
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       .opt { margin-top: calc(18 * var(--u)); }
-      .ln { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-bottom: calc(8 * var(--u)); }
+      .ln { display: flex; align-items: baseline; gap: calc(12 * var(--u)); margin-bottom: calc(8 * var(--u)); }
       .ol { flex: 1; min-width: 0; font-weight: 600; font-size: calc(30 * var(--u)); line-height: 1.15;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .win .ol { font-weight: 800; }
-      .ck { flex: none; width: calc(34 * var(--u)); height: calc(34 * var(--u)); border-radius: 50%;
+      .ck { flex: none; align-self: center; width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: 50%;
         display: flex; align-items: center; justify-content: center; }
-      .ck svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
-      .pc { flex: none; font-weight: 800; font-size: calc(32 * var(--u)); font-variant-numeric: tabular-nums; min-width: calc(80 * var(--u)); text-align: right; }
-      .trk { position: relative; height: calc(20 * var(--u)); border-radius: calc(10 * var(--u)); overflow: hidden; }
-      .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: calc(10 * var(--u)); }
+      .ck svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+      .pc { flex: none; font-size: calc(36 * var(--u)); font-variant-numeric: lining-nums tabular-nums; min-width: calc(84 * var(--u)); text-align: right; }
+      .trk { position: relative; height: calc(10 * var(--u)); overflow: hidden; }
+      .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
         <div id="top" class="top"><div id="lbl" class="lbl"></div><div id="vt" class="vt"></div></div>
         <div id="q" class="q"></div>
         <div id="opts"></div>
@@ -45,13 +46,20 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       if (FX.label) {
         $("lbl").innerHTML = '<span class="ico">' + [12, 22, 16].map(h => '<i style="height:' + h * U + 'px;background:' + FX.accent + '"></i>').join("") + '</span>' + esc(FX.label);
         $("lbl").style.color = FX.accent;
@@ -70,11 +78,11 @@
       let win = FX.highlight;
       if (win === -1) { let b = -1; opts.forEach((o, i) => { if (b < 0 || o.pct > opts[b].pct) b = i; }); win = b; }
       if (typeof win !== "number" || win < 0 || win >= opts.length) win = null;
-      const check = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="' + FX.label_ink + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const check = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="' + FX.label_ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       $("opts").innerHTML = opts.map((o, i) =>
         '<div id="o' + i + '" class="opt' + (i === win ? ' win' : '') + '"><div class="ln">' +
         (i === win ? '<div id="ck" class="ck" style="background:' + FX.accent + '">' + check + '</div>' : '') +
-        '<div class="ol">' + esc(o.label) + '</div><div id="p' + i + '" class="pc"' + (i === win ? ' style="color:' + FX.accent + '"' : '') + '>0%</div></div>' +
+        '<div class="ol">' + esc(o.label) + '</div><div id="p' + i + '" class="pc ed-sm"' + (i === win ? ' style="color:' + FX.accent + '"' : '') + '>0%</div></div>' +
         '<div class="trk" style="background:' + FX.track + '"><div id="f' + i + '" class="fill" style="background:' + FX.accent + ';opacity:' + (i === win || win === null ? 1 : 0.42) + '"></div></div></div>').join("");
 
       // fill times; squeezed if needed so the finished poll stays ≥1.2 s before the exit

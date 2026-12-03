@@ -16,7 +16,8 @@
     "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
     "x_pct": "centro horizontal %", "top_pct": "borde superior %",
     "card": "fondo", "ink": "texto", "accent": "casillas, palomitas y contador", "label_ink": "palomita sobre accent",
-    "font": "familia tipográfica"
+    "font": "sans negra: palabras clave y texto corrido (la marca la reemplaza)",
+    "font_display": "serif de display: cifras y títulos grandes", "font_accent": "serif itálica: títulos cortos y acentos"
   },
   "defaults": {
     "title": "Para tu primera clase",
@@ -28,7 +29,8 @@
     ],
     "reveal": "list", "first_at": 0.9, "gap": 0.55, "counter": true, "strike": false,
     "width": 790, "x_pct": 44.5, "top_pct": 12.5,
-    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
-    "font": "Inter, Helvetica, Arial, sans-serif"
+    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "accent": "#D9773F", "label_ink": "#1C1F1A",
+    "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
+    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
   }
 }

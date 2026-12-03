@@ -9,31 +9,30 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(16 * var(--u)) calc(16 * var(--u)) calc(26 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .map { position: relative; border-radius: calc(20 * var(--u)); overflow: hidden; }
+      .card { position: absolute; padding: calc(16 * var(--u)) calc(16 * var(--u)) calc(30 * var(--u)); }
+      .map { position: relative; border-radius: calc(2 * var(--u)); overflow: hidden; }
       .map svg { position: absolute; inset: 0; }
-      .pin { position: absolute; width: calc(64 * var(--u)); height: calc(84 * var(--u)); margin-left: calc(-32 * var(--u));
-        margin-top: calc(-84 * var(--u)); filter: drop-shadow(0 calc(5 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.35)); }
+      .pin { position: absolute; width: calc(58 * var(--u)); height: calc(76 * var(--u)); margin-left: calc(-29 * var(--u));
+        margin-top: calc(-76 * var(--u)); filter: drop-shadow(0 calc(4 * var(--u)) calc(5 * var(--u)) rgba(0,0,0,.3)); }
       .shadow, .ring { position: absolute; border-radius: 50%; }
-      .shadow { width: calc(40 * var(--u)); height: calc(12 * var(--u)); margin: calc(-6 * var(--u)) 0 0 calc(-20 * var(--u));
+      .shadow { width: calc(36 * var(--u)); height: calc(10 * var(--u)); margin: calc(-5 * var(--u)) 0 0 calc(-18 * var(--u));
         background: rgba(0,0,0,.3); }
       .ring { width: calc(36 * var(--u)); height: calc(36 * var(--u)); margin: calc(-18 * var(--u)) 0 0 calc(-18 * var(--u));
-        border: calc(4 * var(--u)) solid currentColor; }
-      .info { padding: calc(20 * var(--u)) calc(18 * var(--u)) 0; }
-      .r1 { display: flex; align-items: center; gap: calc(16 * var(--u)); }
-      .place { flex: 1; min-width: 0; font-weight: 800; font-size: calc(36 * var(--u)); line-height: 1.12; letter-spacing: -.01em;
+        border: calc(2 * var(--u)) solid currentColor; }
+      .info { padding: calc(24 * var(--u)) calc(30 * var(--u)) 0; }
+      .r1 { display: flex; align-items: baseline; gap: calc(16 * var(--u)); }
+      .place { flex: 1; min-width: 0; font-size: calc(48 * var(--u)); line-height: 1.04;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      .note { flex: none; font-weight: 700; font-size: calc(22 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u));
-        border-radius: calc(999 * var(--u)); border: calc(3 * var(--u)) solid currentColor; white-space: nowrap; }
-      .addr { margin-top: calc(6 * var(--u)); font-weight: 600; font-size: calc(26 * var(--u)); opacity: .65;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .note { flex: none; font-weight: 800; font-stretch: 112%; letter-spacing: .2em; text-transform: uppercase; font-size: calc(18 * var(--u)); white-space: nowrap; }
+      .addr { margin-top: calc(10 * var(--u)); padding-top: calc(12 * var(--u)); border-top: calc(1.5 * var(--u)) solid var(--rule);
+        font-weight: 600; font-size: calc(26 * var(--u)); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+      <div id="card" class="card ed nofr clip" data-start="0" data-duration="__DUR__" data-track-index="0">
         <div id="map" class="map">
           <svg id="plan"></svg>
           <div id="rings"></div>
@@ -41,7 +40,7 @@
           <svg id="pin" class="pin" viewBox="0 0 64 84"></svg>
         </div>
         <div id="info" class="info">
-          <div class="r1"><div id="place" class="place"></div><div id="note" class="note"></div></div>
+          <div class="r1"><div id="place" class="place ed-ttl"></div><div id="note" class="note"></div></div>
           <div id="addr" class="addr"></div>
         </div>
       </div>
@@ -50,12 +49,19 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       $("place").textContent = FX.place;
       if (FX.note) { $("note").textContent = FX.note; $("note").style.color = FX.accent; } else $("note").style.display = "none";
       if (FX.address) $("addr").textContent = FX.address; else $("addr").style.display = "none";
@@ -84,15 +90,15 @@
         '" fill="' + FX.accent + '" opacity=".2"/>';
       const line = (x1, y1, x2, y2, w) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + FX.card +
         '" stroke-width="' + w + '" stroke-linecap="square"/>';
-      xs.forEach(x => svg += line(x, -10, x, mh + 10, (x === majX ? 22 : 11) * U));
-      ys.forEach(y => svg += line(-10, y, mw + 10, y, (y === majY ? 22 : 11) * U));
+      xs.forEach(x => svg += line(x, -10, x, mh + 10, (x === majX ? 16 : 7) * U));
+      ys.forEach(y => svg += line(-10, y, mw + 10, y, (y === majY ? 16 : 7) * U));
       const dy0 = rnd() * mh * 0.4;
-      svg += line(-10, dy0, mw + 10, dy0 + mw * 0.32, 18 * U);
+      svg += line(-10, dy0, mw + 10, dy0 + mw * 0.32, 13 * U);
       // route along the streets: up from the start, then across to the pin
       const rlen = Math.abs(py - sy) + Math.abs(px - sx);
       if (FX.route) svg += '<path id="route" d="M' + sx + ' ' + sy + ' L' + sx + ' ' + py + ' L' + px + ' ' + py + '" fill="none" stroke="' + FX.accent +
-        '" stroke-width="' + 8 * U + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + rlen + '" stroke-dashoffset="' + rlen + '"/>' +
-        '<circle id="from" cx="' + sx + '" cy="' + sy + '" r="' + 11 * U + '" fill="' + FX.card + '" stroke="' + FX.ink + '" stroke-width="' + 5 * U + '"/>';
+        '" stroke-width="' + 6 * U + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + rlen + '" stroke-dashoffset="' + rlen + '"/>' +
+        '<circle id="from" cx="' + sx + '" cy="' + sy + '" r="' + 11 * U + '" fill="' + FX.card + '" stroke="' + FX.ink + '" stroke-width="' + 3.5 * U + '"/>';
       const plan = $("plan"); plan.setAttribute("width", mw); plan.setAttribute("height", mh);
       plan.setAttribute("viewBox", "0 0 " + mw + " " + mh); plan.innerHTML = svg;
       $("pin").innerHTML = '<path d="M32 82 C32 82 6 52 6 31 A26 26 0 0 1 58 31 C58 52 32 82 32 82 Z" fill="' + FX.accent + '"/>' +

@@ -9,28 +9,28 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(26 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .top { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); margin-bottom: calc(10 * var(--u)); }
-      .ttl { font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.15; letter-spacing: -.01em; min-width: 0; }
-      .cnt { flex: none; font-weight: 800; font-size: calc(28 * var(--u)); font-variant-numeric: tabular-nums;
-        padding: calc(6 * var(--u)) calc(16 * var(--u)); border-radius: calc(999 * var(--u)); }
-      .row { display: flex; align-items: center; gap: calc(20 * var(--u)); padding: calc(11 * var(--u)) 0; }
-      .row + .row { border-top: calc(2 * var(--u)) solid rgba(127,127,127,.16); }
-      .box { position: relative; flex: none; width: calc(50 * var(--u)); height: calc(50 * var(--u)); }
-      .box > div { position: absolute; inset: 0; border-radius: calc(14 * var(--u)); }
-      .box .o { border: calc(4 * var(--u)) solid currentColor; opacity: .55; }
-      .box svg { position: absolute; inset: calc(7 * var(--u)); width: calc(36 * var(--u)); height: calc(36 * var(--u)); overflow: visible; }
-      .tx { position: relative; flex: 1; min-width: 0; font-weight: 600; font-size: calc(36 * var(--u)); line-height: 1.2;
+      .card { position: absolute; padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(30 * var(--u)); }
+      .top { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(16 * var(--u));
+        padding-bottom: calc(14 * var(--u)); margin-bottom: calc(6 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid var(--rule); }
+      .ttl { font-size: calc(48 * var(--u)); min-width: 0; }
+      .cnt { flex: none; font-size: calc(58 * var(--u)); font-variant-numeric: lining-nums tabular-nums; transform-origin: 100% 100%; }
+      .row { display: flex; align-items: center; gap: calc(22 * var(--u)); padding: calc(13 * var(--u)) 0; }
+      .row + .row { border-top: calc(1.5 * var(--u)) solid var(--rule); }
+      .box { position: relative; flex: none; width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+      .box > div { position: absolute; inset: 0; border-radius: calc(2 * var(--u)); }
+      .box .o { border: calc(2 * var(--u)) solid currentColor; opacity: .6; }
+      .box svg { position: absolute; inset: calc(6 * var(--u)); width: calc(32 * var(--u)); height: calc(32 * var(--u)); overflow: visible; }
+      .tx { position: relative; flex: 1; min-width: 0; font-weight: 600; font-size: calc(35 * var(--u)); line-height: 1.2;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .tx span { background-repeat: no-repeat; background-position: 0 56%; background-size: 0% calc(4 * var(--u)); }
+      .tx span { background-repeat: no-repeat; background-position: 0 56%; background-size: 0% calc(3 * var(--u)); }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
-        <div id="top" class="top"><div id="ttl" class="ttl"></div><div id="cnt" class="cnt"></div></div>
+      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="top" class="top"><div id="ttl" class="ttl ed-ttl"></div><div id="cnt" class="cnt ed-num"></div></div>
         <div id="rows"></div>
       </div>
     </div>
@@ -38,16 +38,23 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       $("ttl").textContent = FX.title || "";
       const cnt = $("cnt");
-      cnt.style.color = FX.accent; cnt.style.border = (3 * U) + "px solid " + FX.accent;
+      cnt.style.color = FX.accent;
       if (!FX.counter) cnt.style.display = "none";
       if (!FX.title && !FX.counter) $("top").style.display = "none";
 
@@ -56,7 +63,7 @@
       const n = items.length;
       // check path length ≈ 23 user units; drawn with stroke-dashoffset from the clock
       const tick = i => '<svg viewBox="0 0 24 24"><path id="p' + i + '" d="M4.5 12.5l5 5L20 6.5" fill="none" stroke="' + FX.label_ink +
-        '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24" stroke-dashoffset="24"/></svg>';
+        '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24" stroke-dashoffset="24"/></svg>';
       $("rows").innerHTML = items.map((s, i) =>
         '<div id="r' + i + '" class="row"><div class="box">' +
         '<div class="o" style="color:' + FX.ink + '"></div>' +
@@ -92,7 +99,7 @@
           $("p" + i).setAttribute("stroke-dashoffset", 24 * (1 - ease(cl((c - 0.2) / 0.8))));
           if (FX.strike) {
             const sp = ease(cl((t - starts[i] - 0.15) / 0.3));
-            $("s" + i).style.backgroundSize = (100 * sp) + "% " + (4 * U) + "px";
+            $("s" + i).style.backgroundSize = (100 * sp) + "% " + (3 * U) + "px";
             $("t" + i).style.opacity = 1 - 0.45 * sp;
           }
         });

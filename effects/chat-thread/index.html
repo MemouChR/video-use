@@ -10,29 +10,31 @@
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
       .wrap { position: absolute; display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
-      .head { display: flex; align-items: center; gap: calc(18 * var(--u)); padding: calc(16 * var(--u)) calc(26 * var(--u));
-        border-radius: calc(28 * var(--u)); box-shadow: 0 calc(12 * var(--u)) calc(34 * var(--u)) rgba(0,0,0,.3);
-        margin-bottom: calc(6 * var(--u)); }
-      .av { flex: none; width: calc(64 * var(--u)); height: calc(64 * var(--u)); border-radius: 50%;
-        display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(26 * var(--u)); }
-      .nm { font-weight: 800; font-size: calc(32 * var(--u)); line-height: 1.1; }
-      .stt { display: flex; align-items: center; gap: calc(8 * var(--u)); font-weight: 500; font-size: calc(22 * var(--u)); opacity: .65; margin-top: calc(2 * var(--u)); }
-      .dot { width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; }
+      .head { display: flex; align-items: center; gap: calc(18 * var(--u)); padding: calc(18 * var(--u)) calc(28 * var(--u));
+        margin-bottom: calc(6 * var(--u)); position: relative; }
+      .av { flex: none; width: calc(60 * var(--u)); height: calc(60 * var(--u)); border-radius: 50%;
+        border: calc(1.5 * var(--u)) solid var(--accent); color: var(--accent) !important; background: transparent !important;
+        display: flex; align-items: center; justify-content: center; font-family: var(--fa); font-style: italic; font-weight: 600; font-size: calc(28 * var(--u)); }
+      .nm { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(38 * var(--u)); line-height: 1.05; }
+      .stt { display: flex; align-items: center; gap: calc(10 * var(--u)); font-weight: 800; font-stretch: 112%; letter-spacing: .2em; text-transform: uppercase;
+        font-size: calc(16 * var(--u)); color: var(--soft); margin-top: calc(6 * var(--u)); }
+      .dot { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; }
       .row { position: relative; display: flex; }
       .row.me { justify-content: flex-end; }
-      .bub { max-width: 86%; padding: calc(14 * var(--u)) calc(22 * var(--u)) calc(12 * var(--u));
-        border-radius: calc(30 * var(--u)); box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(0,0,0,.28);
+      .bub { max-width: 86%; padding: calc(16 * var(--u)) calc(24 * var(--u)) calc(14 * var(--u));
+        border-radius: calc(6 * var(--u)); box-shadow: 0 calc(6 * var(--u)) calc(20 * var(--u)) rgba(0,0,0,.18);
         font-weight: 600; font-size: calc(32 * var(--u)); line-height: 1.28; }
-      .them .bub { border-top-left-radius: calc(8 * var(--u)); transform-origin: 0% 0%; }
-      .me .bub { border-top-right-radius: calc(8 * var(--u)); transform-origin: 100% 0%; }
+      .them .bub { border: calc(1.5 * var(--u)) solid color-mix(in srgb, var(--ink) 22%, transparent); transform-origin: 0% 0%; }
+      .me .bub { transform-origin: 100% 0%; }
       .meta { float: right; display: flex; align-items: center; gap: calc(6 * var(--u)); margin: calc(14 * var(--u)) 0 0 calc(16 * var(--u));
-        font-weight: 500; font-size: calc(19 * var(--u)); line-height: 1; opacity: .62; }
+        font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(21 * var(--u)); line-height: 1; opacity: .7; }
       .meta svg { width: calc(30 * var(--u)); height: calc(18 * var(--u)); }
       .typ { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(9 * var(--u));
-        padding: calc(24 * var(--u)) calc(26 * var(--u)); border-radius: calc(30 * var(--u)); border-top-left-radius: calc(8 * var(--u));
-        box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(0,0,0,.28); transform-origin: 0% 0%; }
-      .td { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; }
+        padding: calc(24 * var(--u)) calc(26 * var(--u)); border-radius: calc(6 * var(--u));
+        border: calc(1.5 * var(--u)) solid color-mix(in srgb, var(--ink) 22%, transparent); transform-origin: 0% 0%; }
+      .td { width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
@@ -43,13 +45,20 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const wrap = $("wrap");
       wrap.style.width = cw + "px";
       wrap.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       wrap.style.top = (FX.top_pct * H / 100) + "px";
-      wrap.style.fontFamily = FX.font;
+      edVars(wrap); wrap.style.fontFamily = FX.font;
 
       const msgs = (FX.messages || []).slice(0, 6).map(m => ({ from: m.from === "me" ? "me" : "them", text: String(m.text || ""),
         at: typeof m.at === "number" ? m.at : null, time: m.time !== undefined ? m.time : FX.time }));
@@ -57,7 +66,7 @@
       if (FX.contact) {
         const ws = String(FX.contact).split(/\s+/).filter(Boolean), caps = ws.filter(w => /^[A-ZÁÉÍÓÚÑ]/.test(w));
         const ini = FX.initials || (caps.length ? caps : ws).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-        html += '<div id="head" class="head" style="background:' + FX.card + ';color:' + FX.ink + '">' +
+        html += '<div id="head" class="head ed nofr">' +
           '<div class="av" style="background:' + FX.accent + ';color:' + FX.label_ink + '">' + esc(ini) + '</div>' +
           '<div><div class="nm">' + esc(FX.contact) + '</div>' +
           (FX.status ? '<div class="stt"><div class="dot" style="background:' + FX.accent + '"></div>' + esc(FX.status) + '</div>' : '') +

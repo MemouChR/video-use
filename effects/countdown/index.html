@@ -9,31 +9,32 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(28 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .ttl { font-weight: 800; font-size: calc(36 * var(--u)); line-height: 1.15; letter-spacing: -.01em; margin-bottom: calc(6 * var(--u));
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .stage { position: relative; height: calc(210 * var(--u)); overflow: hidden; }
-      .it { position: absolute; inset: 0; display: flex; align-items: center; gap: calc(28 * var(--u)); }
+      .card { position: absolute; padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(36 * var(--u)); }
+      .ttl { font-size: calc(46 * var(--u)); padding-bottom: calc(14 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid var(--rule);
+        margin-bottom: calc(4 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .stage { position: relative; height: calc(220 * var(--u)); overflow: hidden; }
+      .it { position: absolute; inset: 0; display: flex; align-items: center; gap: calc(30 * var(--u)); }
       .solo { justify-content: center; }
-      .nb { flex: none; font-weight: 900; font-size: calc(190 * var(--u)); line-height: 1; letter-spacing: -.04em;
-        font-variant-numeric: tabular-nums; min-width: calc(170 * var(--u)); text-align: center; }
-      .solo .nb { font-size: calc(200 * var(--u)); }
-      .nb small { font-size: .42em; font-weight: 800; vertical-align: .95em; margin-right: .04em; letter-spacing: 0; }
-      .lb { flex: 1; min-width: 0; font-weight: 800; font-size: calc(44 * var(--u)); line-height: 1.14; letter-spacing: -.01em;
+      .nb { flex: none; font-family: var(--fd); font-weight: 600; font-variation-settings: "opsz" 11; font-size: calc(210 * var(--u)); line-height: 1;
+        letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; min-width: calc(170 * var(--u)); text-align: center; }
+      .solo .nb { font-size: calc(220 * var(--u)); }
+      .nb small { font-family: var(--fa); font-style: italic; font-size: .36em; font-weight: 500; vertical-align: 1.2em; margin-right: .06em; letter-spacing: 0; }
+      .lb { flex: 1; min-width: 0; font-weight: 850; font-stretch: 90%; font-size: calc(46 * var(--u)); line-height: 1.08; letter-spacing: -.01em;
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-      .pips { display: flex; gap: calc(12 * var(--u)); margin-top: calc(10 * var(--u)); }
-      .pip { flex: 1 1 0; height: calc(44 * var(--u)); border-radius: calc(12 * var(--u)); display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: calc(24 * var(--u)); font-variant-numeric: tabular-nums; position: relative; overflow: hidden; }
+      .pips { display: flex; gap: calc(10 * var(--u)); margin-top: calc(8 * var(--u)); padding-top: calc(16 * var(--u)); border-top: calc(1.5 * var(--u)) solid var(--rule); }
+      .pip { flex: 1 1 0; height: calc(40 * var(--u)); border-radius: calc(2 * var(--u)); display: flex; align-items: center; justify-content: center;
+        font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11; font-size: calc(24 * var(--u)); font-variant-numeric: lining-nums;
+        position: relative; overflow: hidden; }
       .pip b { position: absolute; inset: 0; }
       .pip span { position: relative; }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
-        <div id="ttl" class="ttl"></div>
+      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="ttl" class="ttl ed-ttl"></div>
         <div id="stage" class="stage"></div>
         <div id="pips" class="pips"></div>
       </div>
@@ -42,13 +43,20 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       if (FX.title) $("ttl").textContent = FX.title; else $("ttl").style.display = "none";
 
       const items = (FX.items || []).slice(0, 5).map(s => typeof s === "string" ? { label: s, at: null }

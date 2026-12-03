@@ -11,21 +11,22 @@
       #root { position: relative; width: 100%; height: 100%; }
       .table { position: absolute; display: flex; gap: calc(16 * var(--u)); align-items: stretch; }
       .plan { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
-        padding: calc(30 * var(--u)) calc(20 * var(--u)) calc(24 * var(--u));
-        border-radius: calc(26 * var(--u)); border: calc(4 * var(--u)) solid transparent;
-        box-shadow: 0 calc(12 * var(--u)) calc(32 * var(--u)) rgba(0,0,0,.35); transform-origin: 50% 60%; }
-      .pn { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: calc(26 * var(--u)); opacity: .75;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .pp { display: flex; flex-direction: column; margin: calc(6 * var(--u)) 0 calc(16 * var(--u)); white-space: nowrap; }
-      .pv { font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-size: calc(70 * var(--u)); }
-      .pd { font-weight: 700; font-size: calc(24 * var(--u)); opacity: .65; margin-top: calc(2 * var(--u)); }
-      .ft { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
-      .f { display: flex; gap: calc(8 * var(--u)); align-items: flex-start; font-weight: 600; font-size: calc(25 * var(--u)); line-height: 1.2; }
-      .f svg { flex: none; width: calc(26 * var(--u)); height: calc(26 * var(--u)); margin-top: calc(1 * var(--u)); }
-      .badge { position: absolute; left: 50%; top: calc(-22 * var(--u)); transform: translateX(-50%);
-        font-weight: 900; letter-spacing: .1em; text-transform: uppercase; font-size: calc(19 * var(--u)); white-space: nowrap;
-        padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: calc(999 * var(--u)); }
+        padding: calc(34 * var(--u)) calc(26 * var(--u)) calc(30 * var(--u));
+        border: calc(2 * var(--u)) solid transparent; transform-origin: 50% 60%; }
+      .pn { font-weight: 800; font-stretch: 112%; letter-spacing: .2em; text-transform: uppercase; font-size: calc(18 * var(--u));
+        color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pp { display: flex; flex-direction: column; margin: calc(12 * var(--u)) 0 calc(16 * var(--u)); padding-bottom: calc(14 * var(--u));
+        border-bottom: calc(1.5 * var(--u)) solid var(--rule); white-space: nowrap; }
+      .pv { line-height: 1; font-size: calc(76 * var(--u)); }
+      .pd { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(26 * var(--u)); color: var(--soft); margin-top: calc(4 * var(--u)); }
+      .ft { display: flex; flex-direction: column; gap: calc(9 * var(--u)); }
+      .f { display: flex; gap: calc(8 * var(--u)); align-items: flex-start; font-weight: 600; font-size: calc(24 * var(--u)); line-height: 1.2; }
+      .f svg { flex: none; width: calc(24 * var(--u)); height: calc(24 * var(--u)); margin-top: calc(2 * var(--u)); }
+      .badge { position: absolute; left: 50%; top: calc(-18 * var(--u)); transform: translateX(-50%); z-index: 3;
+        font-weight: 800; font-stretch: 112%; letter-spacing: .2em; text-transform: uppercase; font-size: calc(17 * var(--u)); white-space: nowrap;
+        padding: calc(9 * var(--u)) calc(16 * var(--u)); border-radius: calc(2 * var(--u)); }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
@@ -36,9 +37,16 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const check = col => '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="' + col +
-        '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const plans = (FX.plans || []).slice(0, 4);
       const rec = FX.recommended < 0 ? -1 : Math.min(FX.recommended, plans.length - 1);
       const tw = FX.width * U;
@@ -46,14 +54,13 @@
       table.style.width = tw + "px";
       table.style.left = (FX.x_pct * W / 100 - tw / 2) + "px";
       table.style.top = (FX.top_pct * H / 100) + "px";
-      table.style.fontFamily = FX.font;
+      edVars(table);
       plans.forEach((p, i) => {
-        const d = document.createElement("div"); d.className = "plan"; d.id = "p" + i;
-        d.style.background = FX.card; d.style.color = FX.ink;
+        const d = document.createElement("div"); d.className = "plan ed"; d.id = "p" + i;
         const tick = check(i === rec ? FX.accent : FX.ink);
         d.innerHTML = (i === rec && FX.badge ? '<div class="badge" id="badge">' + esc(FX.badge) + '</div>' : "") +
           '<div class="pn">' + esc(p.name) + '</div>' +
-          '<div class="pp"><span class="pv">' + esc(p.price) + '</span><span class="pd">' + esc(p.period || "") + '</span></div>' +
+          '<div class="pp"><span class="pv ed-num">' + esc(p.price) + '</span><span class="pd">' + esc(p.period || "") + '</span></div>' +
           '<div class="ft">' + (p.features || []).slice(0, 4).map(f => '<div class="f">' + tick + '<span>' + esc(f) + '</span></div>').join("") + '</div>';
         table.appendChild(d);
       });
@@ -61,7 +68,7 @@
       if (badge) { badge.style.background = FX.accent; badge.style.color = FX.label_ink; }
       // prices share one size: shrink all until the widest fits its column
       const pvs = [...document.querySelectorAll(".pv")];
-      let fs = 70 * U;
+      let fs = 76 * U;
       const over = () => pvs.some(el => el.parentElement.scrollWidth > el.parentElement.clientWidth + 1);
       while (over() && fs > 30 * U) { fs -= 2 * U; pvs.forEach(el => { el.style.fontSize = fs + "px"; }); }
 
@@ -78,7 +85,7 @@
         tl.from("#p" + i + " .f", { x: -14 * U, opacity: 0, duration: 0.3, stagger: 0.07, ease: "power2.out" }, ats[i] + 0.2);
       });
       if (rec >= 0) {
-        plans.forEach((p, i) => { if (i !== rec) tl.to("#p" + i, { opacity: 0.82, scale: 0.96, duration: 0.4, ease: "power2.out" }, hAt); });
+        plans.forEach((p, i) => { if (i !== rec) tl.to("#p" + i, { opacity: 0.78, scale: 0.96, duration: 0.4, ease: "power2.out" }, hAt); });
         tl.to("#p" + rec, { scale: 1.08, borderColor: FX.accent, zIndex: 2, duration: 0.45, ease: "back.out(2.2)" }, hAt);
         if (badge) tl.from("#badge", { y: -16 * U, opacity: 0, scale: 0.6, duration: 0.4, ease: "back.out(2.5)" }, hAt + 0.15);
       }

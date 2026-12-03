@@ -9,28 +9,28 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(28 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .ttl { display: flex; align-items: center; gap: calc(14 * var(--u)); font-weight: 800; font-size: calc(36 * var(--u));
-        letter-spacing: -.01em; margin-bottom: calc(12 * var(--u)); }
-      .ttl svg { flex: none; width: calc(42 * var(--u)); height: calc(42 * var(--u)); }
-      .row { position: relative; display: flex; align-items: center; gap: calc(16 * var(--u)); padding: calc(16 * var(--u)) 0; }
-      .row + .row { border-top: calc(2 * var(--u)) solid var(--line); }
-      .hl { position: absolute; left: calc(-20 * var(--u)); right: calc(-20 * var(--u)); top: 0; bottom: 0; border-radius: calc(16 * var(--u)); }
-      .bar { position: absolute; left: calc(-36 * var(--u)); top: calc(12 * var(--u)); bottom: calc(12 * var(--u)); width: calc(8 * var(--u));
-        border-radius: 0 calc(6 * var(--u)) calc(6 * var(--u)) 0; }
-      .day { position: relative; min-width: 0; font-weight: 700; font-size: calc(34 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .badge { position: relative; flex: none; font-weight: 800; font-size: calc(20 * var(--u)); letter-spacing: .04em; text-transform: uppercase;
-        padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); transform-origin: left center; }
-      .hrs { position: relative; margin-left: auto; flex: none; font-weight: 800; font-size: calc(34 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .note { margin-top: calc(10 * var(--u)); font-weight: 600; font-size: calc(24 * var(--u)); opacity: .65; }
+      .card { position: absolute; padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(34 * var(--u)); }
+      .ttl { display: flex; align-items: center; gap: calc(14 * var(--u)); font-size: calc(46 * var(--u));
+        padding-bottom: calc(16 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid var(--rule); margin-bottom: calc(4 * var(--u)); }
+      .ttl svg { flex: none; width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+      .row { position: relative; display: flex; align-items: baseline; gap: calc(16 * var(--u)); padding: calc(15 * var(--u)) 0; }
+      .row + .row { border-top: calc(1.5 * var(--u)) solid var(--rule); }
+      .hl { position: absolute; left: calc(-20 * var(--u)); right: calc(-20 * var(--u)); top: 0; bottom: 0; }
+      .bar { position: absolute; left: calc(-48 * var(--u)); top: calc(12 * var(--u)); bottom: calc(12 * var(--u)); width: calc(5 * var(--u)); }
+      .day { position: relative; min-width: 0; font-weight: 700; font-size: calc(33 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .badge { position: relative; flex: none; align-self: center; font-weight: 800; font-stretch: 112%; font-size: calc(16 * var(--u)); letter-spacing: .2em;
+        text-transform: uppercase; padding: calc(7 * var(--u)) calc(11 * var(--u)); border-radius: calc(2 * var(--u)); transform-origin: left center; }
+      .hrs { position: relative; margin-left: auto; flex: none; font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11;
+        font-size: calc(34 * var(--u)); font-variant-numeric: lining-nums; white-space: nowrap; }
+      .note { margin-top: calc(12 * var(--u)); font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(27 * var(--u)); }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
-        <div id="ttl" class="ttl"></div>
+      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="ttl" class="ttl ed-ttl"></div>
         <div id="rows"></div>
         <div id="note" class="note"></div>
       </div>
@@ -39,15 +39,22 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       card.style.setProperty("--line", FX.track);
-      const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="' + FX.accent + '" stroke-width="2.2" stroke-linecap="round">' +
+      const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="' + FX.accent + '" stroke-width="1.5" stroke-linecap="round">' +
         '<circle cx="12" cy="12" r="9"/><path id="hh" d="M12 12V7.5"/><path id="mh" d="M12 12V5"/></svg>';
       if (FX.title) $("ttl").innerHTML = clock + "<span>" + esc(FX.title) + "</span>"; else $("ttl").style.display = "none";
       if (FX.note) $("note").textContent = FX.note; else $("note").style.display = "none";

@@ -16,7 +16,8 @@
     "width": "ancho del panel en px a 1080 (≤790 deja libre la columna de botones)", "chart_height": "alto del área de barras en px a 1080",
     "x_pct": "centro horizontal %", "top_pct": "borde superior %",
     "card": "fondo del panel", "ink": "texto", "track": "barras no resaltadas", "accent": "barra resaltada, línea y cifra grande",
-    "font": "familia tipográfica"
+    "font": "sans negra: palabras clave y texto corrido (la marca la reemplaza)",
+    "font_display": "serif de display: cifras y títulos grandes", "font_accent": "serif itálica: títulos cortos y acentos"
   },
   "defaults": {
     "title": "Alumnos inscritos", "headline": "+167%",
@@ -26,7 +27,8 @@
     ],
     "kind": "bars", "stagger": 0.16, "highlight": -1, "show_values": true, "value_prefix": "", "value_suffix": "",
     "width": 790, "chart_height": 250, "x_pct": 44.5, "top_pct": 12.5,
-    "card": "rgba(14,14,18,0.86)", "ink": "#FFFFFF", "track": "rgba(255,255,255,0.26)", "accent": "#7CFF6B",
-    "font": "Inter, Helvetica, Arial, sans-serif"
+    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "track": "rgba(240,231,212,0.16)", "accent": "#D9773F",
+    "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
+    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
   }
 }

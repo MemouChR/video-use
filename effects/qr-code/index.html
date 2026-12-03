@@ -9,33 +9,40 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; display: flex; align-items: center; gap: calc(30 * var(--u)); padding: calc(26 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .qr { position: relative; flex: none; border-radius: calc(14 * var(--u)); }
-      .qr canvas { display: block; border-radius: calc(14 * var(--u)); }
-      .scan { position: absolute; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: 0; height: calc(6 * var(--u));
-        border-radius: calc(3 * var(--u)); }
-      .corner { position: absolute; width: calc(46 * var(--u)); height: calc(46 * var(--u)); border: 0 solid currentColor; }
+      .card { position: absolute; display: flex; align-items: center; gap: calc(34 * var(--u)); padding: calc(34 * var(--u)); }
+      .qr { position: relative; flex: none; border-radius: calc(2 * var(--u)); }
+      .qr canvas { display: block; border-radius: calc(2 * var(--u)); }
+      .scan { position: absolute; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: 0; height: calc(4 * var(--u)); }
+      .corner { position: absolute; width: calc(40 * var(--u)); height: calc(40 * var(--u)); border: 0 solid currentColor; }
       .side { flex: 1; min-width: 0; }
-      .ttl { font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.12; letter-spacing: -.01em;
+      .ttl { font-size: calc(48 * var(--u)); line-height: 1.04;
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-      .cap { margin-top: calc(10 * var(--u)); font-weight: 600; font-size: calc(24 * var(--u)); line-height: 1.25; opacity: .65; }
-      .url { display: inline-block; max-width: 100%; margin-top: calc(18 * var(--u)); font-weight: 700; font-size: calc(23 * var(--u));
-        padding: calc(9 * var(--u)) calc(16 * var(--u)); border-radius: calc(999 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cap { margin-top: calc(14 * var(--u)); padding-top: calc(14 * var(--u)); border-top: calc(1.5 * var(--u)) solid var(--rule);
+        font-weight: 600; font-size: calc(24 * var(--u)); line-height: 1.25; color: var(--soft); }
+      .url { display: inline-block; max-width: 100%; margin-top: calc(16 * var(--u)); font-weight: 800; font-stretch: 105%; font-size: calc(23 * var(--u));
+        padding-bottom: calc(5 * var(--u)); border-bottom: calc(2 * var(--u)) solid currentColor; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+      <div id="card" class="card ed nofr clip" data-start="0" data-duration="__DUR__" data-track-index="0">
         <div id="qr" class="qr"><canvas id="cv"></canvas><div id="scan" class="scan"></div><div id="corners"></div></div>
-        <div id="side" class="side"><div id="ttl" class="ttl"></div><div id="cap" class="cap"></div><div><span id="url" class="url"></span></div></div>
+        <div id="side" class="side"><div id="ttl" class="ttl ed-ttl"></div><div id="cap" class="cap"></div><div><span id="url" class="url"></span></div></div>
       </div>
     </div>
     <script>
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
 
       // ---- QR encoder (byte mode, versions 1–10, ISO/IEC 18004), no external service ----
       const QR = (() => {
@@ -149,12 +156,12 @@
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       $("ttl").textContent = FX.title || "";
       if (FX.caption) $("cap").textContent = FX.caption; else $("cap").style.display = "none";
       const urlText = FX.url_text === null || FX.url_text === undefined ? String(FX.data).replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "") : String(FX.url_text);
       const url = $("url");
-      if (urlText) { url.textContent = urlText; url.style.background = FX.accent; url.style.color = FX.label_ink; } else url.style.display = "none";
+      if (urlText) { url.textContent = urlText; url.style.color = FX.accent; } else url.style.display = "none";
 
       const code = QR(String(FX.data), String(FX.ecc || "M").toUpperCase());
       const n = code ? code.size : 21, cells = n + 8;
@@ -163,11 +170,11 @@
       const qr = $("qr"); qr.style.width = side + "px"; qr.style.height = side + "px";
       const ctx = cv.getContext("2d");
       $("scan").style.background = FX.accent;
-      $("scan").style.boxShadow = "0 0 " + 18 * U + "px " + 4 * U + "px " + FX.accent;
-      const cs = 46 * U, bw = 6 * U, off = -10 * U;
+      $("scan").style.boxShadow = "0 0 " + 12 * U + "px " + 2 * U + "px " + FX.accent;
+      const cs = 40 * U, bw = 3 * U, off = -10 * U;
       $("corners").innerHTML = [["left", "top"], ["right", "top"], ["left", "bottom"], ["right", "bottom"]].map(([hx, vy], i) =>
         '<div id="c' + i + '" class="corner" style="color:' + FX.accent + ';' + hx + ':' + off + 'px;' + vy + ':' + off + 'px;border-' + hx + '-width:' + bw +
-        'px;border-' + vy + '-width:' + bw + 'px;border-' + vy + '-' + hx + '-radius:' + 16 * U + 'px"></div>').join("");
+        'px;border-' + vy + '-width:' + bw + 'px;border-' + vy + '-' + hx + '-radius:' + 2 * U + 'px"></div>').join("");
 
       // build order: finders first, then from the centre outward with a seeded jitter
       function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);

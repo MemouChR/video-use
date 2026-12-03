@@ -14,7 +14,8 @@
     "width": "ancho total en px a 1080 (≤790 deja libre la columna de botones)",
     "x_pct": "centro horizontal %", "top_pct": "borde superior % (la etiqueta sobresale ~22 px hacia arriba)",
     "card": "fondo de las columnas", "ink": "texto", "accent": "borde, etiqueta y palomitas del recomendado",
-    "label_ink": "texto sobre accent", "font": "familia tipográfica"
+    "label_ink": "texto sobre accent", "font": "sans negra: palabras clave y texto corrido (la marca la reemplaza)",
+    "font_display": "serif de display: cifras y títulos grandes", "font_accent": "serif itálica: títulos cortos y acentos"
   },
   "defaults": {
     "plans": [
@@ -24,7 +25,8 @@
     ],
     "recommended": 1, "badge": "Más elegido", "highlight_at": "", "stagger": 0.22,
     "width": 790, "x_pct": 44.5, "top_pct": 13.5,
-    "card": "rgba(14,14,18,0.88)", "ink": "#FFFFFF", "accent": "#FFD400", "label_ink": "#111111",
-    "font": "Inter, Helvetica, Arial, sans-serif"
+    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "accent": "#D9773F", "label_ink": "#1C1F1A",
+    "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
+    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
   }
 }

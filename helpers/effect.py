@@ -118,6 +118,24 @@ def install_fonts(files: list[str], family: str, slot: Path) -> str:
     return "\n".join(css)
 
 
+EDITORIAL_DIR = EFFECTS_DIR / "_editorial"
+EDITORIAL_MARK = "<!-- fx:editorial -->"
+
+
+def install_editorial(slot: Path) -> str:
+    """Shared editorial style (fonts + base CSS) for templates with EDITORIAL_MARK.
+
+    The OFL fonts are copied into <slot>/fonts/ so the render never needs the
+    network or system fonts; returns the <style> block that replaces the mark.
+    """
+    (slot / "fonts").mkdir(parents=True, exist_ok=True)
+    for f in (EDITORIAL_DIR / "fonts").iterdir():
+        if f.suffix.lower() in FONT_FORMATS:
+            shutil.copy2(f, slot / "fonts" / f.name)
+    css = (EDITORIAL_DIR / "editorial.css").read_text(encoding="utf-8")
+    return f"<style>\n{css}\n    </style>"
+
+
 def needed_duration(effect_id: str, params: dict) -> float | None:
     """Seconds an effect needs to play out with these params (None = no rule)."""
     if effect_id == "sketch-words":
@@ -179,6 +197,8 @@ def cmd_build(a: argparse.Namespace) -> None:
 
     template = (src / "index.html").read_text(encoding="utf-8")
     html = render_html(template, params, w, h, dur)
+    if EDITORIAL_MARK in html:
+        html = html.replace(EDITORIAL_MARK, install_editorial(slot), 1)
     if a.font_file:
         css = install_fonts(a.font_file, a.font_name, slot)
         html = html.replace("</head>", f"  <style>\n{css}\n    </style>\n  </head>", 1)

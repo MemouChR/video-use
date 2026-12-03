@@ -17,7 +17,8 @@
     "size": "tamaño de las cifras en px a 1080 (se reduce si no cabe)",
     "card": "fondo de la columna de antes y del título", "ink": "texto sobre card",
     "accent": "fondo de la columna de después, flecha y tachado", "label_ink": "texto sobre accent",
-    "font": "familia tipográfica"
+    "font": "sans negra: palabras clave y texto corrido (la marca la reemplaza)",
+    "font_display": "serif de display: cifras y títulos grandes", "font_accent": "serif itálica: títulos cortos y acentos"
   },
   "defaults": {
     "title": "Inscripciones al mes",
@@ -25,7 +26,8 @@
     "after": {"label": "Después", "value": "38", "note": "con anuncios y seguimiento"},
     "count": true, "strike": true,
     "width": 790, "x_pct": 44.5, "top_pct": 12.5, "size": 150,
-    "card": "rgba(14,14,18,0.86)", "ink": "#FFFFFF", "accent": "#FFD400", "label_ink": "#111111",
-    "font": "Inter, Helvetica, Arial, sans-serif"
+    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "accent": "#D9773F", "label_ink": "#1C1F1A",
+    "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
+    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
   }
 }

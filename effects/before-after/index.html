@@ -9,43 +9,43 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .box { position: absolute; display: flex; flex-direction: column; gap: calc(14 * var(--u)); }
-      .title { align-self: flex-start; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-        font-size: calc(26 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u));
-        border-radius: calc(12 * var(--u)); }
-      .row { position: relative; display: flex; gap: calc(26 * var(--u)); align-items: stretch; }
-      .col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
-        gap: calc(4 * var(--u)); padding: calc(24 * var(--u)) calc(28 * var(--u)) calc(26 * var(--u));
-        border-radius: calc(30 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(36 * var(--u)) rgba(0,0,0,.35); }
-      .tag { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: calc(24 * var(--u)); opacity: .7; }
+      .box { position: absolute; display: flex; flex-direction: column; gap: calc(18 * var(--u));
+        padding: calc(40 * var(--u)) calc(46 * var(--u)) calc(36 * var(--u)); }
+      .title { font-size: calc(48 * var(--u)); padding-bottom: calc(16 * var(--u));
+        border-bottom: calc(1.5 * var(--u)) solid var(--rule); }
+      .row { position: relative; display: flex; gap: calc(96 * var(--u)); align-items: stretch; }
+      .row::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: calc(1.5 * var(--u)); background: var(--rule); }
+      .col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+      .tag { font-size: calc(19 * var(--u)); }
+      .tag::after { display: none; }
       .valwrap { position: relative; align-self: flex-start; max-width: 100%; }
-      .val { font-weight: 900; line-height: 1; letter-spacing: -0.03em; white-space: nowrap;
-        font-variant-numeric: tabular-nums; overflow: hidden; }
-      .note { font-weight: 600; font-size: calc(26 * var(--u)); line-height: 1.2; opacity: .85; }
-      .strike { position: absolute; left: -4%; right: -4%; top: 50%; height: calc(10 * var(--u));
-        border-radius: calc(6 * var(--u)); transform-origin: 0 50%; transform: rotate(-8deg); }
-      .arrow { position: absolute; left: 50%; top: 50%; width: calc(76 * var(--u)); height: calc(76 * var(--u));
-        margin: calc(-38 * var(--u)) 0 0 calc(-38 * var(--u)); border-radius: 50%; z-index: 2;
-        display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0,0,0,.4); }
+      .val { line-height: 1; white-space: nowrap; overflow: hidden; padding-top: calc(6 * var(--u)); }
+      .note { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(30 * var(--u)); line-height: 1.15; }
+      .strike { position: absolute; left: -4%; right: -4%; top: 54%; height: calc(5 * var(--u));
+        transform-origin: 0 50%; transform: rotate(-8deg); }
+      .arrow { position: absolute; left: 50%; top: 50%; width: calc(62 * var(--u)); height: calc(62 * var(--u));
+        margin: calc(-31 * var(--u)) 0 0 calc(-31 * var(--u)); border-radius: 50%; z-index: 2;
+        display: flex; align-items: center; justify-content: center; background: var(--card);
+        border: calc(1.5 * var(--u)) solid var(--accent); }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="box" class="box clip" data-start="0" data-duration="__DUR__" data-track-index="0">
-        <div id="title" class="title"></div>
+      <div id="box" class="box ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="title" class="title ed-ttl"></div>
         <div class="row">
           <div id="cb" class="col">
-            <div id="tb" class="tag"></div>
-            <div class="valwrap"><div id="vb" class="val"></div><div id="sk" class="strike"></div></div>
+            <div id="tb" class="tag ed-kick"></div>
+            <div class="valwrap"><div id="vb" class="val ed-num"></div><div id="sk" class="strike"></div></div>
             <div id="nb" class="note"></div>
           </div>
           <div id="ar" class="arrow"><svg viewBox="0 0 24 24" width="60%" height="60%"><path id="arp" d="M4 12h14M13 6l6 6-6 6"
             fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div id="ca" class="col">
-            <div id="ta" class="tag"></div>
-            <div class="valwrap"><div id="va" class="val"></div></div>
+            <div id="ta" class="tag ed-kick"></div>
+            <div class="valwrap"><div id="va" class="val ed-num"></div></div>
             <div id="na" class="note"></div>
           </div>
         </div>
@@ -55,6 +55,13 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       // "$4,500", "+38%", "12" → {pre, n, dec, suf}; null if there is no number
       const parseNum = s => {
         const m = String(s).match(/^([^\d-]*)(-?\d[\d,]*(?:\.\d+)?)(.*)$/s);
@@ -74,21 +81,19 @@
       box.style.width = bw + "px";
       box.style.left = (FX.x_pct * W / 100 - bw / 2) + "px";
       box.style.top = (FX.top_pct * H / 100) + "px";
-      box.style.fontFamily = FX.font;
+      edVars(box);
       const B = FX.before || {}, A = FX.after || {};
       const title = $("title");
-      if (FX.title) { title.textContent = FX.title; title.style.background = FX.card; title.style.color = FX.ink; }
+      if (FX.title) title.textContent = FX.title;
       else title.style.display = "none";
-      $("cb").style.background = FX.card; $("cb").style.color = FX.ink;
-      $("ca").style.background = FX.accent; $("ca").style.color = FX.label_ink;
+      $("tb").style.color = "var(--soft)"; $("va").style.color = FX.accent;
       $("tb").textContent = B.label || ""; $("ta").textContent = A.label || "";
       $("nb").textContent = B.note || ""; $("na").textContent = A.note || "";
       $("vb").textContent = B.value; $("va").textContent = A.value;
-      $("vb").style.opacity = 0.8;
+      $("vb").style.opacity = 0.75;
       $("sk").style.background = FX.accent;
       if (!FX.strike) $("sk").style.display = "none";
-      $("ar").style.background = FX.accent;
-      $("arp").setAttribute("stroke", FX.label_ink);
+      $("arp").setAttribute("stroke", FX.accent);
       // the value columns are as wide as the column; fit both at the same size so they read as a pair
       document.querySelectorAll(".valwrap").forEach(w => { w.style.width = "100%"; });
       fit($("vb")); fit($("va"));

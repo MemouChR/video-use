@@ -9,29 +9,28 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(30 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .chip { display: inline-block; font-weight: 800; font-size: calc(22 * var(--u)); letter-spacing: .06em; text-transform: uppercase;
-        padding: calc(6 * var(--u)) calc(14 * var(--u)); border-radius: calc(10 * var(--u)); margin-bottom: calc(12 * var(--u)); }
-      .mc { border: calc(3 * var(--u)) solid currentColor; }
-      .myth { position: relative; padding-right: calc(70 * var(--u)); }
-      .mt { font-weight: 700; font-size: calc(40 * var(--u)); line-height: 1.22; letter-spacing: -.01em; }
-      .mt span { background-repeat: no-repeat; background-position: 0 58%; background-size: 0% calc(6 * var(--u)); }
-      .x { position: absolute; right: 0; top: calc(-4 * var(--u)); width: calc(60 * var(--u)); height: calc(60 * var(--u));
-        border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-      .x svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+      .card { position: absolute; padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(36 * var(--u)); }
+      .chip { display: block; font-weight: 800; font-stretch: 112%; font-size: calc(19 * var(--u)); letter-spacing: .22em; text-transform: uppercase;
+        margin-bottom: calc(12 * var(--u)); }
+      .mc { color: var(--soft) !important; }
+      .myth { position: relative; padding-right: calc(76 * var(--u)); }
+      .mt { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(46 * var(--u)); line-height: 1.12; letter-spacing: -.01em; }
+      .mt span { background-repeat: no-repeat; background-position: 0 60%; background-size: 0% calc(3 * var(--u)); }
+      .x { position: absolute; right: 0; top: calc(-6 * var(--u)); width: calc(58 * var(--u)); height: calc(58 * var(--u));
+        border-radius: 50%; display: flex; align-items: center; justify-content: center; border: calc(1.5 * var(--u)) solid var(--ink); }
+      .x svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
       #fw { overflow: hidden; }
-      .fact { position: relative; margin-top: calc(22 * var(--u)); padding-top: calc(22 * var(--u)); padding-left: calc(26 * var(--u)); }
-      .rule { position: absolute; left: 0; right: 0; top: 0; height: calc(2 * var(--u)); opacity: .16; }
-      .bar { position: absolute; left: 0; top: calc(22 * var(--u)); bottom: calc(4 * var(--u)); width: calc(8 * var(--u));
-        border-radius: calc(4 * var(--u)); transform-origin: top; }
-      .ft { font-weight: 800; font-size: calc(42 * var(--u)); line-height: 1.2; letter-spacing: -.01em; }
+      .fact { position: relative; margin-top: calc(24 * var(--u)); padding-top: calc(24 * var(--u)); padding-left: calc(26 * var(--u)); }
+      .rule { position: absolute; left: 0; right: 0; top: 0; height: calc(1.5 * var(--u)); opacity: .3; }
+      .bar { position: absolute; left: 0; top: calc(24 * var(--u)); bottom: calc(6 * var(--u)); width: calc(4 * var(--u)); transform-origin: top; }
+      .ft { font-weight: 800; font-stretch: 92%; font-size: calc(42 * var(--u)); line-height: 1.16; letter-spacing: -.01em; }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
         <div id="myth" class="myth">
           <div id="ml" class="chip mc"></div>
           <div id="mt" class="mt"></div>
@@ -48,20 +47,27 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       if (FX.myth_label) { $("ml").textContent = FX.myth_label; $("ml").style.color = FX.ink; } else $("ml").style.display = "none";
-      if (FX.fact_label) { $("fl").textContent = FX.fact_label; $("fl").style.background = FX.accent; $("fl").style.color = FX.label_ink; }
+      if (FX.fact_label) { $("fl").textContent = FX.fact_label; $("fl").style.color = FX.accent; }
       else $("fl").style.display = "none";
       // the strike is a background on the inline span: it sweeps line by line across a wrapped myth
       $("mt").innerHTML = '<span id="ms" style="background-image:linear-gradient(' + FX.ink + ',' + FX.ink + ')">' + esc(FX.myth) + '</span>';
-      $("x").style.background = FX.ink;
-      $("x").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="' + FX.card + '" stroke-width="3.6" stroke-linecap="round"/></svg>';
+      
+      $("x").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="' + FX.ink + '" stroke-width="2.4" stroke-linecap="round"/></svg>';
       $("rule").style.background = FX.ink; $("bar").style.background = FX.accent;
       const fw = String(FX.fact || "").split(/\s+/).filter(Boolean);
       $("ft").innerHTML = fw.map((w, i) => '<span id="w' + i + '">' + esc(w) + '</span>').join(" ");
@@ -93,7 +99,7 @@
       const paint = () => {
         const t = tl.time();
         const p = ease(cl((t - sAt) / Math.max(0.05, ss)));
-        $("ms").style.backgroundSize = (100 * p) + "% " + (6 * U) + "px";
+        $("ms").style.backgroundSize = (100 * p) + "% " + (3 * U) + "px";
         $("mt").style.opacity = 1 - 0.5 * cl((t - sAt - ss) / 0.3);
       };
       tl.eventCallback("onUpdate", paint);

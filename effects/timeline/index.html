@@ -9,31 +9,31 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(28 * var(--u)) calc(28 * var(--u)) calc(30 * var(--u));
-        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
-      .ttl { font-weight: 800; font-size: calc(38 * var(--u)); line-height: 1.15; letter-spacing: -.01em; padding: 0 calc(8 * var(--u));
-        margin-bottom: calc(18 * var(--u)); }
+      .card { position: absolute; padding: calc(40 * var(--u)) calc(36 * var(--u)) calc(36 * var(--u)); }
+      .ttl { font-size: calc(46 * var(--u)); padding: 0 calc(10 * var(--u)) calc(16 * var(--u));
+        margin: 0 calc(10 * var(--u)) calc(20 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid var(--rule); }
       .lane { position: relative; }
       .dates, .texts { display: flex; }
       .dates > div, .texts > div { flex: 1 1 0; min-width: 0; text-align: center; padding: 0 calc(8 * var(--u)); }
-      .dt { font-weight: 800; font-size: calc(34 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.1;
-        transform-origin: center bottom; }
-      .tx { font-weight: 700; font-size: calc(27 * var(--u)); line-height: 1.18;
+      .dt { font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11; font-size: calc(36 * var(--u));
+        font-variant-numeric: lining-nums; white-space: nowrap; line-height: 1.1; transform-origin: center bottom; }
+      .tx { font-weight: 600; font-size: calc(26 * var(--u)); line-height: 1.18;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      .axis { position: relative; height: calc(56 * var(--u)); }
-      .trk, .fil { position: absolute; top: 50%; height: calc(8 * var(--u)); margin-top: calc(-4 * var(--u)); border-radius: calc(4 * var(--u)); }
-      .dot { position: absolute; top: 50%; width: calc(34 * var(--u)); height: calc(34 * var(--u)); margin: calc(-17 * var(--u)) 0 0 calc(-17 * var(--u));
+      .axis { position: relative; height: calc(52 * var(--u)); }
+      .trk, .fil { position: absolute; top: 50%; height: calc(3 * var(--u)); margin-top: calc(-1.5 * var(--u)); }
+      .dot { position: absolute; top: 50%; width: calc(24 * var(--u)); height: calc(24 * var(--u)); margin: calc(-12 * var(--u)) 0 0 calc(-12 * var(--u));
         border-radius: 50%; }
-      .dot i { position: absolute; inset: calc(9 * var(--u)); border-radius: 50%; }
-      .halo { position: absolute; top: 50%; width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin: calc(-28 * var(--u)) 0 0 calc(-28 * var(--u));
-        border-radius: 50%; opacity: .25; }
+      .dot i { position: absolute; inset: calc(7 * var(--u)); border-radius: 50%; }
+      .halo { position: absolute; top: 50%; width: calc(48 * var(--u)); height: calc(48 * var(--u)); margin: calc(-24 * var(--u)) 0 0 calc(-24 * var(--u));
+        border-radius: 50%; opacity: .9; background: transparent !important; border: calc(1.5 * var(--u)) solid var(--accent); }
     </style>
+    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
-        <div id="ttl" class="ttl"></div>
+      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="ttl" class="ttl ed-ttl"></div>
         <div class="lane">
           <div id="dates" class="dates"></div>
           <div id="axis" class="axis"><div id="trk" class="trk"></div><div id="fil" class="fil"></div></div>
@@ -45,13 +45,20 @@
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
+      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
+      const edVars = el => {
+        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
+          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
+        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
+      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      edVars(card);
       if (FX.title) $("ttl").textContent = FX.title; else $("ttl").style.display = "none";
 
       const ms = (FX.milestones || []).slice(0, 5).map(m => ({ date: String(m.date || ""), text: String(m.text || ""),
@@ -60,7 +67,7 @@
       $("dates").innerHTML = ms.map((m, i) => '<div><div id="d' + i + '" class="dt" style="color:' + FX.accent + '">' + esc(m.date) + '</div></div>').join("");
       $("texts").innerHTML = ms.map((m, i) => '<div><div id="x' + i + '" class="tx">' + esc(m.text) + '</div></div>').join("");
       // dot centers sit in the middle of equal columns, so dates and texts line up above and below them
-      const inner = cw - 2 * 28 * U;
+      const inner = cw - 2 * 36 * U;
       const cx = i => inner * (i + 0.5) / n;
       const trk = $("trk"), fil = $("fil");
       trk.style.left = fil.style.left = cx(0) + "px";

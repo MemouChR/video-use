@@ -16,14 +16,16 @@
     "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
     "x_pct": "centro horizontal %", "top_pct": "borde superior %",
     "card": "fondo", "ink": "texto", "accent": "avatar y comilla", "label_ink": "iniciales sobre accent",
-    "star": "estrella llena", "star_empty": "estrella vacía", "font": "familia tipográfica"
+    "star": "estrella llena", "star_empty": "estrella vacía", "font": "sans negra: palabras clave y texto corrido (la marca la reemplaza)",
+    "font_display": "serif de display: cifras y títulos grandes", "font_accent": "serif itálica: títulos cortos y acentos"
   },
   "defaults": {
     "name": "Mariana L.", "initials": "", "meta": "Mamá de alumna · hace 2 semanas", "rating": 5, "show_score": true,
     "text": "Mi hija pasó de no querer entrar al agua a nadar sola en dos meses. Los profes tienen una paciencia increíble.",
     "source": "", "stars_at": 0.55, "star_gap": 0.12, "text_at": "", "word_gap": 0.045,
     "width": 790, "x_pct": 44.5, "top_pct": 12.5,
-    "card": "rgba(250,250,252,0.96)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
-    "star": "#FFB800", "star_empty": "rgba(0,0,0,0.14)", "font": "Inter, Helvetica, Arial, sans-serif"
+    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "accent": "#D9773F", "label_ink": "#1C1F1A",
+    "star": "#E3A83E", "star_empty": "rgba(240,231,212,0.18)", "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
+    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
   }
 }

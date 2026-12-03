@@ -16,7 +16,8 @@
     "width": "ancho de la conversación en px a 1080 (≤790 deja libre la columna de botones)",
     "x_pct": "centro horizontal %", "top_pct": "borde superior %",
     "card": "burbuja del cliente y encabezado", "ink": "texto sobre card",
-    "accent": "burbuja del negocio y avatar", "label_ink": "texto sobre accent", "font": "familia tipográfica"
+    "accent": "burbuja del negocio y avatar", "label_ink": "texto sobre accent", "font": "sans negra: palabras clave y texto corrido (la marca la reemplaza)",
+    "font_display": "serif de display: cifras y títulos grandes", "font_accent": "serif itálica: títulos cortos y acentos"
   },
   "defaults": {
     "messages": [
@@ -28,7 +29,8 @@
     "contact": "Mamá de Sofi", "status": "en línea", "initials": "",
     "typing": 0.6, "gap": 0.7, "start_at": 0.3, "ticks": true, "time": "5:42 p. m.",
     "width": 790, "x_pct": 44.5, "top_pct": 12.5,
-    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
-    "font": "Inter, Helvetica, Arial, sans-serif"
+    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "accent": "#D9773F", "label_ink": "#1C1F1A",
+    "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
+    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
   }
 }
