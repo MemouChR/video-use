@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(30 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .head { display: flex; align-items: center; min-height: calc(44 * var(--u)); }
+      .ttl { flex: 1; min-width: 0; font-weight: 800; font-size: calc(24 * var(--u)); letter-spacing: .05em; text-transform: uppercase;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .badge { flex: none; font-weight: 800; font-size: calc(24 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u));
+        border-radius: calc(12 * var(--u)); transform-origin: right center; white-space: nowrap; }
+      .main { display: flex; align-items: center; gap: calc(24 * var(--u)); }
+      .num { position: relative; flex: none; font-weight: 900; font-size: calc(150 * var(--u)); line-height: 1; letter-spacing: -.04em;
+        font-variant-numeric: tabular-nums; transform-origin: 50% 60%; }
+      .lbl { font-weight: 800; font-size: calc(38 * var(--u)); line-height: 1.1; letter-spacing: -.01em; }
+      .of { margin-top: calc(4 * var(--u)); font-weight: 600; font-size: calc(26 * var(--u)); opacity: .6; }
+      .seats { display: grid; gap: calc(10 * var(--u)); margin-top: calc(16 * var(--u)); }
+      .seat { position: relative; aspect-ratio: 1 / 1; }
+      .seat > div { position: absolute; inset: 0; border-radius: 50% 50% calc(12 * var(--u)) calc(12 * var(--u)); }
+      .note { margin-top: calc(16 * var(--u)); font-weight: 600; font-size: calc(24 * var(--u)); opacity: .65; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="head" class="head"><div id="ttl" class="ttl"></div><div id="badge" class="badge"></div></div>
+        <div class="main"><div id="num" class="num"></div><div><div id="lbl" class="lbl"></div><div id="of" class="of"></div></div></div>
+        <div id="seats" class="seats"></div>
+        <div id="note" class="note"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      if (FX.title) { $("ttl").textContent = FX.title; $("ttl").style.color = FX.accent; } else $("ttl").textContent = "";
+      const badge = $("badge");
+      if (FX.badge) { badge.textContent = FX.badge; badge.style.background = FX.accent; badge.style.color = FX.label_ink; } else badge.style.display = "none";
+      if (!FX.title && !FX.badge) $("head").style.display = "none";
+      if (FX.note) $("note").textContent = FX.note; else $("note").style.display = "none";
+      $("num").style.color = FX.accent;
+
+      const total = Math.max(1, Math.min(20, Math.round(FX.total)));
+      const from = Math.max(0, Math.min(total, Math.round(FX.from)));
+      const left = Math.max(0, Math.min(from, Math.round(FX.left)));
+      $("of").textContent = "de " + total;
+      const perRow = total > 10 ? Math.ceil(total / 2) : Math.max(total, 8);
+      const seats = $("seats");
+      seats.style.gridTemplateColumns = "repeat(" + perRow + ", 1fr)";
+      seats.style.width = Math.min(100, perRow * 9.5) + "%";
+      seats.innerHTML = Array.from({ length: total }, (_, i) =>
+        '<div class="seat"><div style="background:' + FX.track + '"></div><div id="s' + i + '" style="background:' + FX.accent + '"></div></div>').join("");
+      // seats taken in order: the first (total - from) are taken from the start, the next (from - left) go during the count
+      const firstFree = total - from;
+
+      // count times; squeezed in proportion so the final number stays ≥1.2 s before the exit
+      let tS = Number(FX.start_at), dS = Math.max(0.2, Number(FX.count_seconds));
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / (tS + dS + 0.2));
+      tS *= k; dS *= k;
+      const steps = from - left;
+      const stepAt = i => tS + (steps <= 1 ? dS : dS * i / (steps - 1));  // i-th seat taken (0-based)
+      const tB = tS + dS + 0.15;
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+
+      const cl = v => Math.max(0, Math.min(1, v));
+      const back = p => { const c = 2.2; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+      const pop = (t, at, d) => { const x = t - at; return x < 0 || x > d ? 0 : Math.sin(Math.PI * x / d); };
+      const paint = () => {
+        const t = tl.time();
+        let taken = 0, last = -1;
+        for (let i = 0; i < steps; i++) if (t >= stepAt(i)) { taken++; last = stepAt(i); }
+        const n = from - taken;
+        $("num").textContent = n;
+        $("lbl").textContent = n === 1 && FX.label_one ? FX.label_one : FX.label;
+        $("num").style.transform = "scale(" + (1 + 0.12 * (last < 0 ? 0 : pop(t, last, 0.22))) + ")";
+        for (let i = 0; i < total; i++) {
+          const s = $("s" + i);
+          const j = i - firstFree;                       // index within the seats that get taken
+          if (i < firstFree) { s.style.opacity = 0; continue; }
+          if (j >= steps) { s.style.opacity = 1; s.style.transform = "scale(1)"; continue; }
+          const q = cl((t - stepAt(j)) / 0.25);
+          s.style.opacity = 1 - q;
+          s.style.transform = "scale(" + (1 + 0.25 * Math.sin(Math.PI * q)) + ")";
+        }
+        // seats pop in left to right during the entry
+        for (let i = 0; i < total; i++) {
+          const seat = $("s" + i).parentNode, q = cl((t - 0.25 - i * 0.025) / 0.3);
+          seat.style.opacity = q; seat.style.transform = "translateY(" + (10 * U * (1 - q)) + "px)";
+        }
+        if (FX.badge) {
+          const q = cl((t - tB) / 0.35);
+          badge.style.opacity = cl(q * 3);
+          const beat = t > tB + 0.35 ? 0.05 * Math.max(0, Math.sin((t - tB - 0.35) * Math.PI * 2 / 0.9)) : 0;
+          badge.style.transform = "scale(" + ((q > 0 ? back(q) : 0) + beat) + ")";
+        }
+      };
+      tl.eventCallback("onUpdate", paint);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

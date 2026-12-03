@@ -1,0 +1,32 @@
+{
+  "id": "spots-left",
+  "name": "Cupo limitado",
+  "summary": "Número grande de lugares disponibles que baja (de from a left) mientras los lugares de una fila se van ocupando uno por uno; al terminar aparece una etiqueta de urgencia que late.",
+  "use_when": "Llamado con urgencia real: \"quedan 3 lugares\", grupo que se llena, preventa con cupo.",
+  "avoid_when": "El cupo no es real o no se sabe (no inventes escasez) o se quiere mostrar avance hacia una meta (usa goal-bar).",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. total ≤ 20 lugares (2 filas de 10).",
+  "default_duration": 4,
+  "params_doc": {
+    "title": "texto chico arriba (vacío = sin título)",
+    "label": "texto junto al número",
+    "label_one": "texto junto al número cuando queda 1 (vacío = el mismo label)",
+    "total": "lugares en la fila (máximo 20)", "from": "lugares libres al empezar", "left": "lugares libres al final",
+    "start_at": "segundo en que empieza a bajar", "count_seconds": "duración de la bajada",
+    "badge": "etiqueta de urgencia al terminar (vacío = sin etiqueta)",
+    "note": "renglón chico al pie (vacío = sin nota)",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "número, lugares libres y etiqueta", "label_ink": "texto de la etiqueta sobre accent",
+    "track": "lugares ocupados", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Grupo de los sábados",
+    "label": "lugares disponibles", "label_one": "lugar disponible",
+    "total": 12, "from": 6, "left": 2,
+    "start_at": 0.7, "count_seconds": 1.4,
+    "badge": "¡Últimos lugares!", "note": "La inscripción cierra el viernes",
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "track": "rgba(17,17,17,0.12)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

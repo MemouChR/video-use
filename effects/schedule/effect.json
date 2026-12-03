@@ -1,0 +1,36 @@
+{
+  "id": "schedule",
+  "name": "Horario",
+  "summary": "Tabla de días y horas que entra renglón por renglón; los días cerrados quedan atenuados y el renglón elegido (hoy, o el grupo que se promociona) se resalta con barra, fondo y etiqueta.",
+  "use_when": "Decir cuándo se puede ir: horario de atención, días y horas de clases, \"abrimos de lunes a sábado\".",
+  "avoid_when": "Se quiere que la persona reserve un horario concreto (usa book-slot) o son más de 6 renglones (agrupa: \"Lun – Vie\").",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. 3–5 renglones.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "title": "título (vacío = sin título)",
+    "rows": "lista de {day, hours, at?}; at = segundo en que aparece el renglón; máximo 6",
+    "closed_word": "si hours contiene esta palabra (sin importar mayúsculas) el renglón se atenúa",
+    "highlight": "índice del renglón que se resalta (-1 = ninguno)", "highlight_at": "segundo del resaltado (null = 0.35 s después del último renglón)",
+    "badge": "etiqueta del renglón resaltado (vacío = sin etiqueta)",
+    "note": "renglón chico al pie (vacío = sin nota)",
+    "first_at": "segundo del primer renglón sin at", "gap": "segundos entre renglones sin at",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "reloj, resaltado y etiqueta", "label_ink": "texto de la etiqueta sobre accent",
+    "track": "líneas entre renglones (el fondo del resaltado es accent translúcido)", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Horario de clases",
+    "rows": [
+      {"day": "Lunes a viernes", "hours": "7:00 – 21:00"},
+      {"day": "Sábado", "hours": "8:00 – 14:00"},
+      {"day": "Domingo", "hours": "Cerrado"}
+    ],
+    "closed_word": "cerrado", "highlight": 1, "highlight_at": null, "badge": "Grupo nuevo",
+    "note": "Clase de prueba sin costo",
+    "first_at": 0.55, "gap": 0.4,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "track": "rgba(17,17,17,0.08)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

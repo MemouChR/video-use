@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(16 * var(--u)) calc(16 * var(--u)) calc(26 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .map { position: relative; border-radius: calc(20 * var(--u)); overflow: hidden; }
+      .map svg { position: absolute; inset: 0; }
+      .pin { position: absolute; width: calc(64 * var(--u)); height: calc(84 * var(--u)); margin-left: calc(-32 * var(--u));
+        margin-top: calc(-84 * var(--u)); filter: drop-shadow(0 calc(5 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.35)); }
+      .shadow, .ring { position: absolute; border-radius: 50%; }
+      .shadow { width: calc(40 * var(--u)); height: calc(12 * var(--u)); margin: calc(-6 * var(--u)) 0 0 calc(-20 * var(--u));
+        background: rgba(0,0,0,.3); }
+      .ring { width: calc(36 * var(--u)); height: calc(36 * var(--u)); margin: calc(-18 * var(--u)) 0 0 calc(-18 * var(--u));
+        border: calc(4 * var(--u)) solid currentColor; }
+      .info { padding: calc(20 * var(--u)) calc(18 * var(--u)) 0; }
+      .r1 { display: flex; align-items: center; gap: calc(16 * var(--u)); }
+      .place { flex: 1; min-width: 0; font-weight: 800; font-size: calc(36 * var(--u)); line-height: 1.12; letter-spacing: -.01em;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .note { flex: none; font-weight: 700; font-size: calc(22 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u));
+        border-radius: calc(999 * var(--u)); border: calc(3 * var(--u)) solid currentColor; white-space: nowrap; }
+      .addr { margin-top: calc(6 * var(--u)); font-weight: 600; font-size: calc(26 * var(--u)); opacity: .65;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="map" class="map">
+          <svg id="plan"></svg>
+          <div id="rings"></div>
+          <div id="shadow" class="shadow"></div>
+          <svg id="pin" class="pin" viewBox="0 0 64 84"></svg>
+        </div>
+        <div id="info" class="info">
+          <div class="r1"><div id="place" class="place"></div><div id="note" class="note"></div></div>
+          <div id="addr" class="addr"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      $("place").textContent = FX.place;
+      if (FX.note) { $("note").textContent = FX.note; $("note").style.color = FX.accent; } else $("note").style.display = "none";
+      if (FX.address) $("addr").textContent = FX.address; else $("addr").style.display = "none";
+
+      // generic street plan from a seed: blocks in `track`, streets in `card`, one park in `accent`
+      function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rnd = mulberry32((FX.seed | 0) || 1);
+      const mw = cw - 32 * U, mh = FX.map_height * U;
+      const map = $("map"); map.style.width = mw + "px"; map.style.height = mh + "px"; map.style.background = FX.card;
+      const xs = [], ys = [];
+      for (let x = -20 * U + rnd() * 40 * U; x < mw + 60 * U; x += (95 + rnd() * 50) * U) xs.push(x);
+      for (let y = -10 * U + rnd() * 30 * U; y < mh + 60 * U; y += (70 + rnd() * 40) * U) ys.push(y);
+      const near = (arr, v) => arr.reduce((b, a) => Math.abs(a - v) < Math.abs(b - v) ? a : b);
+      const px = near(xs.filter(x => x > 60 * U && x < mw - 60 * U), mw * 0.62);
+      const py = near(ys.filter(y => y > 95 * U && y < mh - 25 * U), mh * 0.55);
+      // the route starts on a street below the pin (or above if there is none), so it turns once
+      const left0 = xs.filter(x => x > 20 * U && x < px - 80 * U), sx = near(left0.length ? left0 : xs.filter(x => x > 20 * U), mw * 0.1);
+      const below = ys.filter(y => y > py + 40 * U && y < mh - 12 * U), above = ys.filter(y => y > 18 * U && y < py - 40 * U);
+      const sy = below.length ? below[below.length - 1] : (above.length ? above[0] : py);
+      const majX = xs[Math.min(xs.length - 1, 1 + Math.floor(rnd() * 2))], majY = ys[Math.min(ys.length - 1, 1 + Math.floor(rnd() * 2))];
+      let svg = '<rect width="' + mw + '" height="' + mh + '" fill="' + FX.track + '"/>';
+      // park: one block away from the pin
+      const pi = Math.max(1, xs.indexOf(px) - 2), pj = Math.max(0, ys.indexOf(py) - 1);
+      if (xs[pi + 1] && ys[pj + 1]) svg += '<rect x="' + xs[pi] + '" y="' + ys[pj] + '" width="' + (xs[pi + 1] - xs[pi]) + '" height="' + (ys[pj + 1] - ys[pj]) +
+        '" fill="' + FX.accent + '" opacity=".2"/>';
+      const line = (x1, y1, x2, y2, w) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + FX.card +
+        '" stroke-width="' + w + '" stroke-linecap="square"/>';
+      xs.forEach(x => svg += line(x, -10, x, mh + 10, (x === majX ? 22 : 11) * U));
+      ys.forEach(y => svg += line(-10, y, mw + 10, y, (y === majY ? 22 : 11) * U));
+      const dy0 = rnd() * mh * 0.4;
+      svg += line(-10, dy0, mw + 10, dy0 + mw * 0.32, 18 * U);
+      // route along the streets: up from the start, then across to the pin
+      const rlen = Math.abs(py - sy) + Math.abs(px - sx);
+      if (FX.route) svg += '<path id="route" d="M' + sx + ' ' + sy + ' L' + sx + ' ' + py + ' L' + px + ' ' + py + '" fill="none" stroke="' + FX.accent +
+        '" stroke-width="' + 8 * U + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + rlen + '" stroke-dashoffset="' + rlen + '"/>' +
+        '<circle id="from" cx="' + sx + '" cy="' + sy + '" r="' + 11 * U + '" fill="' + FX.card + '" stroke="' + FX.ink + '" stroke-width="' + 5 * U + '"/>';
+      const plan = $("plan"); plan.setAttribute("width", mw); plan.setAttribute("height", mh);
+      plan.setAttribute("viewBox", "0 0 " + mw + " " + mh); plan.innerHTML = svg;
+      $("pin").innerHTML = '<path d="M32 82 C32 82 6 52 6 31 A26 26 0 0 1 58 31 C58 52 32 82 32 82 Z" fill="' + FX.accent + '"/>' +
+        '<circle cx="32" cy="31" r="10.5" fill="' + FX.label_ink + '"/>';
+      ["pin", "shadow"].forEach(id => { $(id).style.left = px + "px"; $(id).style.top = py + "px"; });
+      $("rings").innerHTML = [0, 1].map(i => '<div id="g' + i + '" class="ring" style="left:' + px + 'px;top:' + py + 'px;color:' + FX.accent + '"></div>').join("");
+
+      // times; squeezed in proportion so everything is in place ≥1.2 s before the exit
+      let tP = Number(FX.pin_at), tL = Math.max(Number(FX.label_at), tP + 0.2);
+      const end = Math.max(tP + 0.5, tL + 0.35, FX.route ? tP + 1.05 : 0);
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      tP *= k; tL *= k;
+      const tR = Math.max(0.45, tP - 0.25), rDur = 0.75 * Math.max(0.6, k);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+
+      const cl = v => Math.max(0, Math.min(1, v));
+      const out3 = p => 1 - Math.pow(1 - p, 3);
+      const bounce = p => { const n = 7.5625, d = 2.75;
+        if (p < 1 / d) return n * p * p; if (p < 2 / d) return n * (p -= 1.5 / d) * p + .75;
+        if (p < 2.5 / d) return n * (p -= 2.25 / d) * p + .9375; return n * (p -= 2.625 / d) * p + .984375; };
+      const paint = () => {
+        const t = tl.time();
+        const rv = out3(cl((t - 0.25) / 0.6));
+        map.style.clipPath = "circle(" + (rv * 75) + "% at 50% 55%)";
+        if (FX.route) {
+          $("route").setAttribute("stroke-dashoffset", rlen * (1 - out3(cl((t - tR) / rDur))));
+          $("from").setAttribute("opacity", cl((t - tR + 0.15) / 0.15));
+        }
+        const pp = cl((t - tP) / 0.5);
+        const pin = $("pin");
+        pin.style.opacity = cl((t - tP) / 0.08);
+        pin.style.transform = "translateY(" + (-150 * U * (1 - bounce(pp))) + "px)";
+        const sh = $("shadow");
+        sh.style.opacity = cl((t - tP) / 0.08) * (0.4 + 0.6 * pp);
+        sh.style.transform = "scale(" + (0.4 + 0.6 * bounce(pp)) + ")";
+        [0, 1].forEach(i => {
+          const r = $("g" + i), lt = t - tP - 0.45 - i * 0.55;
+          const ph = lt < 0 ? -1 : (lt % 1.1) / 1.1;
+          r.style.opacity = ph < 0 ? 0 : 0.6 * (1 - ph);
+          r.style.transform = "scale(" + (ph < 0 ? 0 : 0.6 + 2.6 * ph) + ")";
+        });
+        const li = out3(cl((t - tL) / 0.35));
+        const info = $("info");
+        info.style.opacity = li;
+        info.style.transform = "translateY(" + (14 * U * (1 - li)) + "px)";
+      };
+      tl.eventCallback("onUpdate", paint);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

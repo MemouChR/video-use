@@ -1,0 +1,38 @@
+{
+  "id": "book-slot",
+  "name": "Agenda en un clic",
+  "summary": "Tarjeta de reserva: un cursor elige el día, después la hora y da clic en el botón; el botón cambia a la confirmación con el día y la hora elegidos.",
+  "use_when": "Llamado a reservar o agendar: \"aparta tu clase de prueba\", \"agenda tu cita\", y se quiere mostrar lo fácil que es (elige día, hora, listo).",
+  "avoid_when": "Solo hay un botón sin elegir nada (usa live-cursor) o se quiere enseñar el horario completo (usa schedule).",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. 4–6 días y 3–5 horas.",
+  "default_duration": 4,
+  "params_doc": {
+    "title": "título de la tarjeta (vacío = sin título)",
+    "days": "lista de {label, num} (Lun 8) o textos; máximo 6",
+    "times": "lista de horas (textos); máximo 5",
+    "day": "índice del día que se elige", "time": "índice de la hora que se elige",
+    "button": "texto del botón", "done_text": "texto tras el clic; vacío = '{día} {num} · {hora}'",
+    "done_prefix": "texto antes del día y la hora cuando done_text está vacío",
+    "day_at": "segundo en que se elige el día", "time_at": "segundo en que se elige la hora",
+    "click_at": "segundo del clic en el botón (los tres se comprimen para dejar ≥1.2 s la confirmación)",
+    "cursor": "true = se ve el cursor; false = los clics se marcan solos",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "selección y botón", "label_ink": "texto sobre accent",
+    "track": "fondo de los días y horas sin elegir", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Agenda tu clase de prueba",
+    "days": [
+      {"label": "Lun", "num": "8"}, {"label": "Mar", "num": "9"}, {"label": "Mié", "num": "10"},
+      {"label": "Jue", "num": "11"}, {"label": "Vie", "num": "12"}
+    ],
+    "times": ["7:00", "9:30", "17:00", "18:30"],
+    "day": 2, "time": 3,
+    "button": "Agendar", "done_text": "", "done_prefix": "Listo:",
+    "day_at": 1.0, "time_at": 1.6, "click_at": 2.2, "cursor": true,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "track": "rgba(17,17,17,0.07)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "qr-code",
+  "name": "Código QR",
+  "summary": "Tarjeta con un código QR real (se codifica dentro de la plantilla, sin servicios externos) que se arma desde el centro; una línea de escaneo lo recorre y quedan marcadas las esquinas. Al lado, título, indicación y la dirección en texto.",
+  "use_when": "Llamado a entrar a una liga: inscripción, menú, catálogo, formulario. Sirve sobre todo en pantalla grande o cuando el video se ve en otro dispositivo; en el celular, acompáñalo de \"liga en mi perfil\".",
+  "avoid_when": "La liga es larga (más de ~150 caracteres: el QR se vuelve denso y no se lee en video comprimido) o no se puede abrir sin sesión.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. El QR mide qr_size; con 260–300 se escanea en un celular frente a la pantalla.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "data": "texto que guarda el QR (normalmente una liga); se codifica en bytes UTF-8, versiones 1–10",
+    "ecc": "corrección de errores: L, M, Q o H (más alta = más denso)",
+    "title": "título junto al QR", "caption": "indicación chica (vacío = sin indicación)",
+    "url_text": "texto de la liga en la pastilla (null = data sin https:// ni www.; vacío = sin pastilla)",
+    "draw_at": "segundo en que empieza a armarse", "draw_seconds": "duración del armado",
+    "scan": "true = pasa una línea de escaneo y se marcan las esquinas", "scan_at": "segundo de la línea (null = al terminar el armado)",
+    "qr_size": "lado del QR en px a 1080 (incluye el margen blanco de 4 módulos)",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto y módulos del QR", "accent": "esquinas, línea de escaneo y pastilla", "label_ink": "texto sobre accent",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "data": "https://ejemplo.com/inscripcion",
+    "ecc": "M",
+    "title": "Escanea e inscríbete",
+    "caption": "Apunta la cámara de tu celular a la pantalla",
+    "url_text": null,
+    "draw_at": 0.45, "draw_seconds": 0.9, "scan": true, "scan_at": null, "qr_size": 290,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

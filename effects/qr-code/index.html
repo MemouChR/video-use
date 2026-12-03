@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; display: flex; align-items: center; gap: calc(30 * var(--u)); padding: calc(26 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .qr { position: relative; flex: none; border-radius: calc(14 * var(--u)); }
+      .qr canvas { display: block; border-radius: calc(14 * var(--u)); }
+      .scan { position: absolute; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: 0; height: calc(6 * var(--u));
+        border-radius: calc(3 * var(--u)); }
+      .corner { position: absolute; width: calc(46 * var(--u)); height: calc(46 * var(--u)); border: 0 solid currentColor; }
+      .side { flex: 1; min-width: 0; }
+      .ttl { font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.12; letter-spacing: -.01em;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .cap { margin-top: calc(10 * var(--u)); font-weight: 600; font-size: calc(24 * var(--u)); line-height: 1.25; opacity: .65; }
+      .url { display: inline-block; max-width: 100%; margin-top: calc(18 * var(--u)); font-weight: 700; font-size: calc(23 * var(--u));
+        padding: calc(9 * var(--u)) calc(16 * var(--u)); border-radius: calc(999 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="qr" class="qr"><canvas id="cv"></canvas><div id="scan" class="scan"></div><div id="corners"></div></div>
+        <div id="side" class="side"><div id="ttl" class="ttl"></div><div id="cap" class="cap"></div><div><span id="url" class="url"></span></div></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+
+      // ---- QR encoder (byte mode, versions 1–10, ISO/IEC 18004), no external service ----
+      const QR = (() => {
+        const ECC = { L: [1, [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18], [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4]],
+                      M: [0, [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5]],
+                      Q: [3, [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24], [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8]],
+                      H: [2, [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28], [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8]] };
+        const rawModules = v => { let r = (16 * v + 128) * v + 64;
+          if (v >= 2) { const na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if (v >= 7) r -= 36; } return r; };
+        const dataCw = (v, e) => Math.floor(rawModules(v) / 8) - ECC[e][1][v] * ECC[e][2][v];
+        const gmul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; };
+        const rsDiv = deg => { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
+          for (let i = 0; i < deg; i++) { for (let j = 0; j < deg; j++) { r[j] = gmul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = gmul(root, 2); } return r; };
+        const rsRem = (data, div) => { const r = div.map(() => 0);
+          for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= gmul(c, f)); } return r; };
+        const alignPos = (v, size) => { if (v === 1) return []; const na = Math.floor(v / 7) + 2;
+          const step = Math.ceil((v * 4 + 4) / (na * 2 - 2)) * 2; const r = [6];
+          for (let p = size - 7; r.length < na; p -= step) r.splice(1, 0, p); return r; };
+        return function encode(text, ecl) {
+          const e = ECC[ecl] ? ecl : "M";
+          const bytes = Array.from(new TextEncoder().encode(text));
+          let v = 1;
+          for (; v <= 10; v++) if (4 + (v < 10 ? 8 : 16) + 8 * bytes.length <= dataCw(v, e) * 8) break;
+          if (v > 10) return null;
+          const bits = [], put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+          put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+          const cap = dataCw(v, e) * 8;
+          put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
+          for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+          const data = []; for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
+          // split into blocks, add Reed–Solomon, interleave
+          const nb = ECC[e][2][v], el = ECC[e][1][v], raw = Math.floor(rawModules(v) / 8);
+          const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDiv(el), blocks = [];
+          for (let i = 0, k = 0; i < nb; i++) {
+            const d = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += d.length;
+            const ec = rsRem(d, div); if (i < nShort) d.push(0); blocks.push(d.concat(ec));
+          }
+          const cw = [];
+          for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) cw.push(b[i]); });
+          // modules
+          const size = v * 4 + 17;
+          const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+          const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+          const set = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+          for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+          [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => {
+            for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+              const x = cx + dx, y = cy + dy, dist = Math.max(Math.abs(dx), Math.abs(dy));
+              if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, dist !== 2 && dist !== 4);
+            } });
+          const ap = alignPos(v, size);
+          ap.forEach((ax, i) => ap.forEach((ay, j) => {
+            if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) return;
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+          }));
+          const drawFormat = mask => {
+            const d = ECC[e][0] << 3 | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+            const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+            for (let i = 0; i <= 5; i++) set(8, i, g(i));
+            set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+            for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+            for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+            for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+            set(8, size - 8, true);
+          };
+          drawFormat(0);
+          if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+            const b = v << 12 | r; for (let i = 0; i < 18; i++) { const bit = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bit); set(c, a, bit); } }
+          let i = 0;
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+              const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+              if (!fn[y][x] && i < cw.length * 8) { mod[y][x] = ((cw[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
+            }
+          }
+          const maskFn = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+            (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+            (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+          const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFn[m](x, y)) mod[y][x] = !mod[y][x]; };
+          const penalty = () => { let p = 0, dark = 0;
+            for (let a = 0; a < size; a++) { let rx = 1, ry = 1;
+              for (let b = 1; b < size; b++) {
+                if (mod[a][b] === mod[a][b - 1]) { rx++; if (rx === 5) p += 3; else if (rx > 5) p++; } else rx = 1;
+                if (mod[b][a] === mod[b - 1][a]) { ry++; if (ry === 5) p += 3; else if (ry > 5) p++; } else ry = 1;
+              } }
+            for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { if (mod[y][x]) dark++;
+              if (x < size - 1 && y < size - 1) { const c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3; } }
+            return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10; };
+          let best = 0, bestP = Infinity;
+          for (let m = 0; m < 8; m++) { applyMask(m); drawFormat(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } applyMask(m); }
+          applyMask(best); drawFormat(best);
+          return { size, mod, fn };
+        };
+      })();
+
+      // ---- colours: QR always dark modules on a light plate, whatever the brand order ----
+      const rgbOf = c => { const s = String(c).trim();
+        let m = s.match(/^#([0-9a-f]{3,8})$/i);
+        if (m) { let h = m[1]; if (h.length <= 4) h = h.split("").map(x => x + x).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+        m = s.match(/rgba?\(([^)]+)\)/i); if (m) return m[1].split(",").slice(0, 3).map(x => parseFloat(x));
+        return null; };
+      const lum = c => { const v = rgbOf(c); return v ? (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]) / 255 : null; };
+      const lc = lum(FX.card), li = lum(FX.ink);
+      const swap = lc !== null && li !== null && lc < li;
+      const solid = c => { const v = rgbOf(c); return v ? "rgb(" + v.join(",") + ")" : c; };
+      const plate = solid(swap ? FX.ink : FX.card), dot = solid(swap ? FX.card : FX.ink);
+
+      const card = $("card");
+      const cw = FX.width * U;
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      $("ttl").textContent = FX.title || "";
+      if (FX.caption) $("cap").textContent = FX.caption; else $("cap").style.display = "none";
+      const urlText = FX.url_text === null || FX.url_text === undefined ? String(FX.data).replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "") : String(FX.url_text);
+      const url = $("url");
+      if (urlText) { url.textContent = urlText; url.style.background = FX.accent; url.style.color = FX.label_ink; } else url.style.display = "none";
+
+      const code = QR(String(FX.data), String(FX.ecc || "M").toUpperCase());
+      const n = code ? code.size : 21, cells = n + 8;
+      const m = Math.max(2, Math.floor(FX.qr_size * U / cells)), side = m * cells;
+      const cv = $("cv"); cv.width = side; cv.height = side;
+      const qr = $("qr"); qr.style.width = side + "px"; qr.style.height = side + "px";
+      const ctx = cv.getContext("2d");
+      $("scan").style.background = FX.accent;
+      $("scan").style.boxShadow = "0 0 " + 18 * U + "px " + 4 * U + "px " + FX.accent;
+      const cs = 46 * U, bw = 6 * U, off = -10 * U;
+      $("corners").innerHTML = [["left", "top"], ["right", "top"], ["left", "bottom"], ["right", "bottom"]].map(([hx, vy], i) =>
+        '<div id="c' + i + '" class="corner" style="color:' + FX.accent + ';' + hx + ':' + off + 'px;' + vy + ':' + off + 'px;border-' + hx + '-width:' + bw +
+        'px;border-' + vy + '-width:' + bw + 'px;border-' + vy + '-' + hx + '-radius:' + 16 * U + 'px"></div>').join("");
+
+      // build order: finders first, then from the centre outward with a seeded jitter
+      function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rnd = mulberry32(1080);
+      const dots = [];
+      if (code) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const j = rnd();
+        if (!code.mod[y][x]) continue;
+        const finder = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7);
+        const d = Math.hypot(x - (n - 1) / 2, y - (n - 1) / 2) / (n * 0.71);
+        dots.push({ x, y, delay: finder ? 0 : 0.15 + 0.6 * d + 0.25 * j });
+      }
+
+      // times; squeezed in proportion so the full code stays ≥1.2 s before the exit
+      let tD = Number(FX.draw_at), dD = Math.max(0.3, Number(FX.draw_seconds));
+      let tS = typeof FX.scan_at === "number" ? FX.scan_at : tD + dD + 0.05;
+      const end = Math.max(tD + dD, FX.scan ? tS + 0.8 : 0);
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      tD *= k; dD *= k; tS *= k;
+      const sDur = 0.7 * Math.max(0.6, k);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      tl.from("#side", { opacity: 0, x: 18 * U, duration: 0.4, ease: "power2.out" }, 0.3);
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+
+      const cl = v => Math.max(0, Math.min(1, v));
+      const back = p => { const c = 1.8; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+      const paint = () => {
+        const t = tl.time();
+        ctx.fillStyle = plate; ctx.fillRect(0, 0, side, side);
+        ctx.fillStyle = dot;
+        const span = Math.max(0.05, dD - 0.22);
+        for (const d of dots) {
+          const p = cl((t - tD - d.delay * span) / 0.22);
+          if (p <= 0) continue;
+          const s = p >= 1 ? 1 : back(p);
+          const px = (d.x + 4) * m, py = (d.y + 4) * m, w = m * s;
+          // at full size the modules are drawn on the exact pixel grid so the code scans
+          if (p >= 1) ctx.fillRect(px, py, m, m); else ctx.fillRect(px + (m - w) / 2, py + (m - w) / 2, w, w);
+        }
+        const sc = $("scan");
+        const sp = cl((t - tS) / sDur);
+        sc.style.opacity = FX.scan && t >= tS && sp < 1 ? Math.sin(Math.PI * sp) : 0;
+        sc.style.transform = "translateY(" + (side * (0.04 + 0.92 * sp)) + "px)";
+        const cp = FX.scan ? cl((t - tS - sDur * 0.7) / 0.3) : 0;
+        for (let i = 0; i < 4; i++) { const c = $("c" + i); c.style.opacity = cp; c.style.transform = "scale(" + (1.25 - 0.25 * cp) + ")"; }
+      };
+      tl.eventCallback("onUpdate", paint);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

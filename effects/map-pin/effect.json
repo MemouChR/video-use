@@ -1,0 +1,29 @@
+{
+  "id": "map-pin",
+  "name": "Mapa con pin",
+  "summary": "Tarjeta con un plano de calles genérico (dibujado con semilla, sin estilo de ninguna app) que se abre desde el centro; cae un pin con rebote y pulso, opcionalmente se traza la ruta, y abajo aparecen el nombre del lugar, la dirección y una nota.",
+  "use_when": "Llamado a visitar el lugar: \"estamos en…\", \"a 5 minutos del metro\", una sede nueva o dónde es el evento.",
+  "avoid_when": "La dirección exacta importa más que el mapa (ponla en texto) o hay varias sedes (haz un efecto por sede). No es un mapa real: no lo uses para indicar cómo llegar calle por calle.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. map_height ≤ 280 para no bajar a los ojos.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "place": "nombre del lugar", "address": "dirección (1 renglón; vacío = sin dirección)",
+    "note": "nota en pastilla junto al nombre (vacío = sin nota)",
+    "pin_at": "segundo en que cae el pin", "label_at": "segundo en que aparecen nombre y dirección",
+    "route": "true = se traza una ruta hasta el pin", "seed": "semilla del plano (cambia la traza de calles)",
+    "map_height": "alto del plano en px a 1080",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo y calles", "ink": "texto", "accent": "pin, ruta y parque", "label_ink": "punto del pin sobre accent",
+    "track": "manzanas del plano", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "place": "Escuela de natación Delfines",
+    "address": "Av. del Lago 214, Col. Centro",
+    "note": "A 5 min del metro",
+    "pin_at": 0.8, "label_at": 1.25, "route": true, "seed": 7, "map_height": 260,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "track": "rgba(17,17,17,0.09)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

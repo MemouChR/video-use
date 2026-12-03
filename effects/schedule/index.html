@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(28 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .ttl { display: flex; align-items: center; gap: calc(14 * var(--u)); font-weight: 800; font-size: calc(36 * var(--u));
+        letter-spacing: -.01em; margin-bottom: calc(12 * var(--u)); }
+      .ttl svg { flex: none; width: calc(42 * var(--u)); height: calc(42 * var(--u)); }
+      .row { position: relative; display: flex; align-items: center; gap: calc(16 * var(--u)); padding: calc(16 * var(--u)) 0; }
+      .row + .row { border-top: calc(2 * var(--u)) solid var(--line); }
+      .hl { position: absolute; left: calc(-20 * var(--u)); right: calc(-20 * var(--u)); top: 0; bottom: 0; border-radius: calc(16 * var(--u)); }
+      .bar { position: absolute; left: calc(-36 * var(--u)); top: calc(12 * var(--u)); bottom: calc(12 * var(--u)); width: calc(8 * var(--u));
+        border-radius: 0 calc(6 * var(--u)) calc(6 * var(--u)) 0; }
+      .day { position: relative; min-width: 0; font-weight: 700; font-size: calc(34 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .badge { position: relative; flex: none; font-weight: 800; font-size: calc(20 * var(--u)); letter-spacing: .04em; text-transform: uppercase;
+        padding: calc(6 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); transform-origin: left center; }
+      .hrs { position: relative; margin-left: auto; flex: none; font-weight: 800; font-size: calc(34 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .note { margin-top: calc(10 * var(--u)); font-weight: 600; font-size: calc(24 * var(--u)); opacity: .65; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="ttl" class="ttl"></div>
+        <div id="rows"></div>
+        <div id="note" class="note"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      card.style.setProperty("--line", FX.track);
+      const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="' + FX.accent + '" stroke-width="2.2" stroke-linecap="round">' +
+        '<circle cx="12" cy="12" r="9"/><path id="hh" d="M12 12V7.5"/><path id="mh" d="M12 12V5"/></svg>';
+      if (FX.title) $("ttl").innerHTML = clock + "<span>" + esc(FX.title) + "</span>"; else $("ttl").style.display = "none";
+      if (FX.note) $("note").textContent = FX.note; else $("note").style.display = "none";
+
+      const rows = (FX.rows || []).slice(0, 6).map(r => ({ day: String(r.day || ""), hours: String(r.hours || ""),
+        at: typeof r.at === "number" ? r.at : null }));
+      const cw0 = String(FX.closed_word || "").toLowerCase();
+      const closed = rows.map(r => !!cw0 && r.hours.toLowerCase().includes(cw0));
+      const hi = Number.isInteger(FX.highlight) && FX.highlight >= 0 && FX.highlight < rows.length ? FX.highlight : -1;
+      $("rows").innerHTML = rows.map((r, i) =>
+        '<div id="r' + i + '" class="row">' +
+        (i === hi ? '<div id="hl" class="hl" style="background:' + FX.accent + '"></div><div id="bar" class="bar" style="background:' + FX.accent + '"></div>' : '') +
+        '<div class="day">' + esc(r.day) + '</div>' +
+        (i === hi && FX.badge ? '<div id="badge" class="badge" style="background:' + FX.accent + ';color:' + FX.label_ink + '">' + esc(FX.badge) + '</div>' : '') +
+        '<div class="hrs">' + esc(r.hours) + '</div></div>').join("");
+
+      // row times; squeezed in proportion so the highlight stays ≥1.2 s before the exit
+      const starts = rows.map((r, i) => r.at !== null ? r.at : FX.first_at + i * FX.gap);
+      for (let i = 1; i < starts.length; i++) starts[i] = Math.max(starts[i], starts[i - 1] + 0.2);
+      let tH = hi < 0 ? null : (typeof FX.highlight_at === "number" ? FX.highlight_at : (starts.length ? starts[starts.length - 1] : 0.5) + 0.35);
+      if (tH !== null) tH = Math.max(tH, starts[hi] + 0.2);
+      const end = Math.max(0.5, ...starts.map(s => s + 0.35), tH === null ? 0 : tH + 0.3);
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      starts.forEach((s, i) => starts[i] = s * k);
+      if (tH !== null) tH *= k;
+      const tN = (starts.length ? starts[starts.length - 1] : 0.5) + 0.2;
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+
+      const cl = v => Math.max(0, Math.min(1, v));
+      const out3 = p => 1 - Math.pow(1 - p, 3);
+      const back = p => { const c = 2.2; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+      const paint = () => {
+        const t = tl.time();
+        // clock hands sweep while the rows come in and settle at 10:10
+        const s = out3(cl((t - 0.2) / 1.4));
+        const mh = $("mh"), hh = $("hh");
+        if (mh) { mh.setAttribute("transform", "rotate(" + (60 + 720 * (s - 1)) + " 12 12)"); hh.setAttribute("transform", "rotate(" + (-60 + 60 * (s - 1)) + " 12 12)"); }
+        rows.forEach((r, i) => {
+          const p = out3(cl((t - starts[i]) / 0.35));
+          const row = $("r" + i);
+          row.style.opacity = p * (closed[i] ? 0.45 : 1);
+          row.style.transform = "translateX(" + (-24 * U * (1 - p)) + "px)";
+        });
+        if (tH !== null) {
+          const h = cl((t - tH) / 0.3);
+          $("hl").style.opacity = 0.12 * h;
+          $("bar").style.opacity = h;
+          $("bar").style.transform = "scaleY(" + out3(h) + ")";
+          const b = $("badge");
+          if (b) { const q = cl((t - tH - 0.08) / 0.35); b.style.opacity = cl(q * 3); b.style.transform = "scale(" + (q > 0 ? back(q) : 0) + ")"; }
+        }
+        const n = $("note"); n.style.opacity = 0.65 * cl((t - tN) / 0.3);
+      };
+      tl.eventCallback("onUpdate", paint);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>
