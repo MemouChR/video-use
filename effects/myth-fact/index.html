@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(30 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .chip { display: inline-block; font-weight: 800; font-size: calc(22 * var(--u)); letter-spacing: .06em; text-transform: uppercase;
+        padding: calc(6 * var(--u)) calc(14 * var(--u)); border-radius: calc(10 * var(--u)); margin-bottom: calc(12 * var(--u)); }
+      .mc { border: calc(3 * var(--u)) solid currentColor; }
+      .myth { position: relative; padding-right: calc(70 * var(--u)); }
+      .mt { font-weight: 700; font-size: calc(40 * var(--u)); line-height: 1.22; letter-spacing: -.01em; }
+      .mt span { background-repeat: no-repeat; background-position: 0 58%; background-size: 0% calc(6 * var(--u)); }
+      .x { position: absolute; right: 0; top: calc(-4 * var(--u)); width: calc(60 * var(--u)); height: calc(60 * var(--u));
+        border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+      .x svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); }
+      #fw { overflow: hidden; }
+      .fact { position: relative; margin-top: calc(22 * var(--u)); padding-top: calc(22 * var(--u)); padding-left: calc(26 * var(--u)); }
+      .rule { position: absolute; left: 0; right: 0; top: 0; height: calc(2 * var(--u)); opacity: .16; }
+      .bar { position: absolute; left: 0; top: calc(22 * var(--u)); bottom: calc(4 * var(--u)); width: calc(8 * var(--u));
+        border-radius: calc(4 * var(--u)); transform-origin: top; }
+      .ft { font-weight: 800; font-size: calc(42 * var(--u)); line-height: 1.2; letter-spacing: -.01em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="myth" class="myth">
+          <div id="ml" class="chip mc"></div>
+          <div id="mt" class="mt"></div>
+          <div id="x" class="x"></div>
+        </div>
+        <div id="fw"><div class="fact">
+          <div id="rule" class="rule"></div><div id="bar" class="bar"></div>
+          <div id="fl" class="chip"></div>
+          <div id="ft" class="ft"></div>
+        </div></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      if (FX.myth_label) { $("ml").textContent = FX.myth_label; $("ml").style.color = FX.ink; } else $("ml").style.display = "none";
+      if (FX.fact_label) { $("fl").textContent = FX.fact_label; $("fl").style.background = FX.accent; $("fl").style.color = FX.label_ink; }
+      else $("fl").style.display = "none";
+      // the strike is a background on the inline span: it sweeps line by line across a wrapped myth
+      $("mt").innerHTML = '<span id="ms" style="background-image:linear-gradient(' + FX.ink + ',' + FX.ink + ')">' + esc(FX.myth) + '</span>';
+      $("x").style.background = FX.ink;
+      $("x").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="' + FX.card + '" stroke-width="3.6" stroke-linecap="round"/></svg>';
+      $("rule").style.background = FX.ink; $("bar").style.background = FX.accent;
+      const fw = String(FX.fact || "").split(/\s+/).filter(Boolean);
+      $("ft").innerHTML = fw.map((w, i) => '<span id="w' + i + '">' + esc(w) + '</span>').join(" ");
+      const hasF = fw.length > 0;
+      if (!hasF) $("fw").style.display = "none";
+
+      // times; squeezed if needed so the finished card stays ≥1.2 s before the exit
+      let mAt = FX.myth_at, sAt = Math.max(FX.strike_at, FX.myth_at + 0.3), ss = FX.strike_seconds;
+      let fAt = Math.max(FX.fact_at, sAt + ss * 0.6), wg = Math.max(0, FX.word_gap);
+      const end = hasF ? fAt + 0.35 + fw.length * wg + 0.25 : sAt + ss + 0.4;
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      mAt *= k; sAt *= k; ss *= k; fAt *= k; wg *= k;
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, Math.min(0.12, mAt));
+      tl.from("#mt", { opacity: 0, y: 12 * U, duration: 0.35, ease: "power2.out" }, mAt);
+      if (FX.myth_label) tl.from("#ml", { opacity: 0, x: -14 * U, duration: 0.3, ease: "power2.out" }, mAt);
+      tl.from("#x", { scale: 0, rotation: -60, duration: 0.4, ease: "back.out(3)" }, sAt + ss * 0.85);
+      if (hasF) {
+        tl.fromTo("#fw", { height: 0 }, { height: "auto", duration: 0.45, ease: "power3.out" }, fAt);
+        tl.from("#bar", { scaleY: 0, duration: 0.4, ease: "power3.out" }, fAt + 0.1);
+        if (FX.fact_label) tl.from("#fl", { opacity: 0, x: -10 * U, duration: 0.25, ease: "power2.out" }, fAt + 0.12);
+        if (wg > 0) fw.forEach((w, i) => tl.from("#w" + i, { opacity: 0, y: 8 * U, duration: 0.25, ease: "power2.out" }, fAt + 0.35 + i * wg));
+        else tl.from("#ft", { opacity: 0, y: 10 * U, duration: 0.3, ease: "power2.out" }, fAt + 0.3);
+      }
+      // strike sweep and myth dimming from the timeline clock
+      const cl = v => Math.max(0, Math.min(1, v));
+      const ease = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const paint = () => {
+        const t = tl.time();
+        const p = ease(cl((t - sAt) / Math.max(0.05, ss)));
+        $("ms").style.backgroundSize = (100 * p) + "% " + (6 * U) + "px";
+        $("mt").style.opacity = 1 - 0.5 * cl((t - sAt - ss) / 0.3);
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

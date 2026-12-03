@@ -1,0 +1,29 @@
+{
+  "id": "myth-fact",
+  "name": "Mito vs realidad",
+  "summary": "Tarjeta con el mito; una línea lo tacha renglón por renglón, se atenúa con un sello ✕ y debajo se despliega la realidad palabra por palabra.",
+  "use_when": "La persona desmiente una creencia común (\"no necesitas saber nadar para empezar\") y después dice lo que sí es.",
+  "avoid_when": "No hay una frase concreta que desmentir; para un antes → después con cifras usa before-after; para un golpe sin texto largo usa blade-slice.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. Mito ≤ 2 renglones, realidad ≤ 3.",
+  "default_duration": 4.8,
+  "params_doc": {
+    "myth": "la frase falsa (≤ 2 renglones)", "fact": "lo que sí es (≤ 3 renglones)",
+    "myth_label": "etiqueta del mito", "fact_label": "etiqueta de la realidad",
+    "myth_at": "segundo en que entra el mito", "strike_at": "segundo en que empieza a tacharse",
+    "strike_seconds": "duración del tachado", "fact_at": "segundo en que se despliega la realidad",
+    "word_gap": "segundos entre palabras de la realidad (0 = entra completa)",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto, tachado y etiqueta del mito", "accent": "etiqueta y barra de la realidad",
+    "label_ink": "texto sobre accent", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "myth": "Para empezar a nadar ya tienes que saber flotar",
+    "fact": "En la primera clase aprendes a flotar, con el instructor dentro del agua contigo.",
+    "myth_label": "Mito", "fact_label": "Realidad",
+    "myth_at": 0.3, "strike_at": 1.1, "strike_seconds": 0.5, "fact_at": 1.8, "word_gap": 0.06,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

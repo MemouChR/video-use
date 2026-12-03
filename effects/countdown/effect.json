@@ -1,0 +1,33 @@
+{
+  "id": "countdown",
+  "name": "Cuenta regresiva / Top N",
+  "summary": "Número grande que baja de N a 1 con el nombre de cada puesto al lado; abajo una fila de marcadores muestra en cuál va. Sin nombres es una cuenta regresiva pura.",
+  "use_when": "La persona hace un top (\"3 errores al empezar a nadar\") y anuncia cada puesto, o cuenta hacia atrás antes de revelar algo.",
+  "avoid_when": "Son más de 5 puestos o el nombre de cada uno no cabe en 3 renglones cortos; para una lista sin orden usa checklist.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "title": "título arriba (vacío = sin título)",
+    "items": "lista en el orden en que se dicen: {label, at?}; el primero lleva el número más alto. label vacío = solo el número. at = segundo en que entra ese puesto",
+    "start": "número del primer puesto (null = cantidad de items)",
+    "prefix": "texto antes del número (\"#\", \"\" para nada)",
+    "first_at": "segundo del primer puesto sin at", "gap": "segundos entre puestos sin at",
+    "pips": "true = fila de marcadores con todos los números abajo",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "número grande y marcador actual", "label_ink": "texto sobre accent",
+    "track": "marcadores pendientes", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "3 errores al empezar a nadar",
+    "items": [
+      {"label": "Aguantar la respiración"},
+      {"label": "Mirar al frente"},
+      {"label": "Patear desde la rodilla"}
+    ],
+    "start": null, "prefix": "#", "first_at": 0.55, "gap": 0.85, "pips": true,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "track": "rgba(17,17,17,0.10)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

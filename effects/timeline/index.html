@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(28 * var(--u)) calc(28 * var(--u)) calc(30 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .ttl { font-weight: 800; font-size: calc(38 * var(--u)); line-height: 1.15; letter-spacing: -.01em; padding: 0 calc(8 * var(--u));
+        margin-bottom: calc(18 * var(--u)); }
+      .lane { position: relative; }
+      .dates, .texts { display: flex; }
+      .dates > div, .texts > div { flex: 1 1 0; min-width: 0; text-align: center; padding: 0 calc(8 * var(--u)); }
+      .dt { font-weight: 800; font-size: calc(34 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.1;
+        transform-origin: center bottom; }
+      .tx { font-weight: 700; font-size: calc(27 * var(--u)); line-height: 1.18;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .axis { position: relative; height: calc(56 * var(--u)); }
+      .trk, .fil { position: absolute; top: 50%; height: calc(8 * var(--u)); margin-top: calc(-4 * var(--u)); border-radius: calc(4 * var(--u)); }
+      .dot { position: absolute; top: 50%; width: calc(34 * var(--u)); height: calc(34 * var(--u)); margin: calc(-17 * var(--u)) 0 0 calc(-17 * var(--u));
+        border-radius: 50%; }
+      .dot i { position: absolute; inset: calc(9 * var(--u)); border-radius: 50%; }
+      .halo { position: absolute; top: 50%; width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin: calc(-28 * var(--u)) 0 0 calc(-28 * var(--u));
+        border-radius: 50%; opacity: .25; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="ttl" class="ttl"></div>
+        <div class="lane">
+          <div id="dates" class="dates"></div>
+          <div id="axis" class="axis"><div id="trk" class="trk"></div><div id="fil" class="fil"></div></div>
+          <div id="texts" class="texts"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      if (FX.title) $("ttl").textContent = FX.title; else $("ttl").style.display = "none";
+
+      const ms = (FX.milestones || []).slice(0, 5).map(m => ({ date: String(m.date || ""), text: String(m.text || ""),
+        at: typeof m.at === "number" ? m.at : null }));
+      const n = Math.max(1, ms.length);
+      $("dates").innerHTML = ms.map((m, i) => '<div><div id="d' + i + '" class="dt" style="color:' + FX.accent + '">' + esc(m.date) + '</div></div>').join("");
+      $("texts").innerHTML = ms.map((m, i) => '<div><div id="x' + i + '" class="tx">' + esc(m.text) + '</div></div>').join("");
+      // dot centers sit in the middle of equal columns, so dates and texts line up above and below them
+      const inner = cw - 2 * 28 * U;
+      const cx = i => inner * (i + 0.5) / n;
+      const trk = $("trk"), fil = $("fil");
+      trk.style.left = fil.style.left = cx(0) + "px";
+      trk.style.width = (cx(n - 1) - cx(0)) + "px";
+      trk.style.background = FX.track; fil.style.background = FX.accent;
+      $("axis").insertAdjacentHTML("beforeend", ms.map((m, i) =>
+        '<div id="h' + i + '" class="halo" style="left:' + cx(i) + 'px;background:' + FX.accent + '"></div>' +
+        '<div id="o' + i + '" class="dot" style="left:' + cx(i) + 'px;background:' + FX.accent + '"><i id="c' + i + '" style="background:' + FX.label_ink + '"></i></div>').join(""));
+
+      // arrival times; squeezed if needed so the full line stays ≥1.2 s before the exit
+      const arr = ms.map((m, i) => m.at !== null ? m.at : FX.first_at + i * FX.gap);
+      let tr = Math.max(0.1, FX.travel);
+      for (let i = 1; i < arr.length; i++) arr[i] = Math.max(arr[i], arr[i - 1] + 0.25);
+      const end = Math.max(0.5, ...arr.map(a => a + 0.35));
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      arr.forEach((a, i) => arr[i] = a * k); tr *= k;
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      if (FX.title) tl.from("#ttl", { opacity: 0, x: -14 * U, duration: 0.3, ease: "power2.out" }, 0.25);
+      tl.from("#trk", { scaleX: 0, transformOrigin: "left center", duration: 0.5, ease: "power2.out" }, 0.3);
+      const cl = v => Math.max(0, Math.min(1, v));
+      const ease = p => 1 - Math.pow(1 - p, 3);
+      const io = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const back = p => { const c = 2.4; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+      const dim = Math.max(0, Math.min(1, FX.dim));
+      // progress line, dots and highlight from the timeline clock, so any frame renders the same
+      const paint = () => {
+        const t = tl.time();
+        let x = 0;
+        for (let i = 1; i < ms.length; i++) {
+          const seg = Math.min(tr, arr[i] - arr[i - 1]);
+          x = Math.max(x, (cx(i - 1) - cx(0)) + (cx(i) - cx(i - 1)) * io(cl((t - (arr[i] - seg)) / seg)));
+        }
+        fil.style.width = x + "px";
+        ms.forEach((m, i) => {
+          const r = cl((t - arr[i]) / 0.35);
+          const nxt = i + 1 < ms.length ? cl((t - arr[i + 1]) / 0.25) : 0;
+          const a = cl((t - arr[i]) / 0.2) * (1 - nxt);
+          $("o" + i).style.transform = "scale(" + (r > 0 ? back(r) * (0.8 + 0.2 * a) : 0) + ")";
+          $("c" + i).style.opacity = a;
+          $("h" + i).style.transform = "scale(" + (a * (1 + 0.15 * Math.sin(Math.max(0, t - arr[i]) * 6))) + ")";
+          $("d" + i).style.opacity = ease(r);
+          $("d" + i).style.transform = "translateY(" + (12 * U * (1 - ease(r))) + "px) scale(" + (1 + 0.12 * a) + ")";
+          $("x" + i).style.opacity = ease(r) * (1 - (1 - dim) * nxt);
+          $("x" + i).style.transform = "translateY(" + (-10 * U * (1 - ease(r))) + "px)";
+        });
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

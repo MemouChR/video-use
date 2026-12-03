@@ -1,0 +1,34 @@
+{
+  "id": "checklist",
+  "name": "Checklist",
+  "summary": "Lista de pendientes: los renglones entran con su casilla vacía y se van palomeando uno por uno mientras el contador del encabezado sube.",
+  "use_when": "La persona repasa lo que hay que llevar, revisar o cumplir (\"lo que necesitas para tu primera clase\") y lo va nombrando.",
+  "avoid_when": "Los puntos van en orden y cada uno es una acción (usa step-list) o son más de 5.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. 3–5 renglones de un solo renglón.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "title": "título arriba (vacío = sin título)",
+    "items": "lista de {text, at?}; at = segundo en que se palomea ese renglón",
+    "reveal": "\"list\" = todos los renglones entran al inicio con la casilla vacía; \"each\" = cada renglón entra justo antes de palomearse",
+    "first_at": "segundo de la primera palomita sin at", "gap": "segundos entre palomitas sin at",
+    "counter": "true = contador \"2/4\" en el encabezado",
+    "strike": "true = el texto palomeado se tacha y se atenúa",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "casillas, palomitas y contador", "label_ink": "palomita sobre accent",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Para tu primera clase",
+    "items": [
+      {"text": "Traje de baño y gorra"},
+      {"text": "Goggles"},
+      {"text": "Toalla y sandalias"},
+      {"text": "Llegar 10 min antes"}
+    ],
+    "reveal": "list", "first_at": 0.9, "gap": 0.55, "counter": true, "strike": false,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

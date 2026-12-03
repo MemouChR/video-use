@@ -1,0 +1,33 @@
+{
+  "id": "timeline",
+  "name": "Línea de tiempo",
+  "summary": "Línea horizontal con hitos fechados: el avance corre de un punto al siguiente, cada hito aparece al llegar y el actual queda resaltado.",
+  "use_when": "La persona cuenta una historia o un plan en fechas (\"en 2019 abrimos, en 2022…\", \"semana 1, semana 4, semana 8\").",
+  "avoid_when": "Son más de 5 hitos o los textos son largos (≤ 3 palabras por hito); para pasos sin fecha usa step-list.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. 3–4 hitos.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "title": "título arriba (vacío = sin título)",
+    "milestones": "lista de {date, text, at?}; date = texto corto arriba del punto (año, mes, \"Semana 1\"); at = segundo en que la línea llega a ese hito",
+    "first_at": "segundo del primer hito sin at", "gap": "segundos entre hitos sin at",
+    "travel": "segundos que tarda la línea en ir de un hito al siguiente",
+    "dim": "opacidad del texto de los hitos ya pasados (0–1)",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "línea, puntos y fechas", "label_ink": "centro del punto actual",
+    "track": "línea pendiente", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Cómo creció la escuela",
+    "milestones": [
+      {"date": "2019", "text": "Una alberca, 12 alumnos"},
+      {"date": "2021", "text": "Clases para adultos"},
+      {"date": "2023", "text": "Segunda sede"},
+      {"date": "2025", "text": "300 alumnos"}
+    ],
+    "first_at": 0.6, "gap": 0.65, "travel": 0.4, "dim": 0.55,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "track": "rgba(17,17,17,0.12)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

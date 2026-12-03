@@ -1,0 +1,32 @@
+{
+  "id": "step-list",
+  "name": "Pasos numerados",
+  "summary": "Tarjeta con pasos 1-2-3 que se revelan uno por uno; el paso actual se resalta y los anteriores quedan atenuados con palomita.",
+  "use_when": "La persona explica un proceso en orden (cómo inscribirse, cómo reservar, la rutina) y nombra cada paso.",
+  "avoid_when": "Los puntos no tienen orden (usa checklist) o son más de 5; cada paso debe caber en 2 renglones.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. 3–4 pasos cortos.",
+  "default_duration": 4.5,
+  "params_doc": {
+    "title": "título chico arriba (vacío = sin título)",
+    "steps": "lista de {text, at?}; at = segundo en que aparece ese paso (se vuelve el actual)",
+    "first_at": "segundo del primer paso sin at", "gap": "segundos entre pasos sin at",
+    "dim": "opacidad de los pasos ya pasados (0–1)",
+    "check_done": "true = los pasos ya pasados cambian el número por palomita",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "círculos, título y resaltado", "label_ink": "número sobre accent",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "title": "Cómo inscribirte",
+    "steps": [
+      {"text": "Escríbenos por mensaje"},
+      {"text": "Elige tu horario"},
+      {"text": "Ven a tu clase de prueba gratis"}
+    ],
+    "first_at": 0.55, "gap": 0.75, "dim": 0.5, "check_done": true,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

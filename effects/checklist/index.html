@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(26 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .top { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); margin-bottom: calc(10 * var(--u)); }
+      .ttl { font-weight: 800; font-size: calc(40 * var(--u)); line-height: 1.15; letter-spacing: -.01em; min-width: 0; }
+      .cnt { flex: none; font-weight: 800; font-size: calc(28 * var(--u)); font-variant-numeric: tabular-nums;
+        padding: calc(6 * var(--u)) calc(16 * var(--u)); border-radius: calc(999 * var(--u)); }
+      .row { display: flex; align-items: center; gap: calc(20 * var(--u)); padding: calc(11 * var(--u)) 0; }
+      .row + .row { border-top: calc(2 * var(--u)) solid rgba(127,127,127,.16); }
+      .box { position: relative; flex: none; width: calc(50 * var(--u)); height: calc(50 * var(--u)); }
+      .box > div { position: absolute; inset: 0; border-radius: calc(14 * var(--u)); }
+      .box .o { border: calc(4 * var(--u)) solid currentColor; opacity: .55; }
+      .box svg { position: absolute; inset: calc(7 * var(--u)); width: calc(36 * var(--u)); height: calc(36 * var(--u)); overflow: visible; }
+      .tx { position: relative; flex: 1; min-width: 0; font-weight: 600; font-size: calc(36 * var(--u)); line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tx span { background-repeat: no-repeat; background-position: 0 56%; background-size: 0% calc(4 * var(--u)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="top" class="top"><div id="ttl" class="ttl"></div><div id="cnt" class="cnt"></div></div>
+        <div id="rows"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      $("ttl").textContent = FX.title || "";
+      const cnt = $("cnt");
+      cnt.style.color = FX.accent; cnt.style.border = (3 * U) + "px solid " + FX.accent;
+      if (!FX.counter) cnt.style.display = "none";
+      if (!FX.title && !FX.counter) $("top").style.display = "none";
+
+      const items = (FX.items || []).slice(0, 6).map(s => typeof s === "string" ? { text: s, at: null }
+        : { text: String(s.text || ""), at: typeof s.at === "number" ? s.at : null });
+      const n = items.length;
+      // check path length ≈ 23 user units; drawn with stroke-dashoffset from the clock
+      const tick = i => '<svg viewBox="0 0 24 24"><path id="p' + i + '" d="M4.5 12.5l5 5L20 6.5" fill="none" stroke="' + FX.label_ink +
+        '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="24" stroke-dashoffset="24"/></svg>';
+      $("rows").innerHTML = items.map((s, i) =>
+        '<div id="r' + i + '" class="row"><div class="box">' +
+        '<div class="o" style="color:' + FX.ink + '"></div>' +
+        '<div id="f' + i + '" style="background:' + FX.accent + '"></div>' + tick(i) +
+        '</div><div id="t' + i + '" class="tx"><span id="s' + i + '" style="background-image:linear-gradient(' + FX.ink + ',' + FX.ink + ')">' + esc(s.text) + '</span></div></div>').join("");
+
+      // check times; squeezed if needed so the full list stays ≥1.2 s before the exit
+      const starts = items.map((s, i) => s.at !== null ? s.at : FX.first_at + i * FX.gap);
+      for (let i = 1; i < n; i++) starts[i] = Math.max(starts[i], starts[i - 1] + 0.2);
+      const each = FX.reveal === "each";
+      const listIn = i => each ? Math.max(0.3, starts[i] - 0.45) : 0.3 + i * 0.08;
+      const end = Math.max(0.5 + n * 0.08, ...starts.map(s => s + 0.4));
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      starts.forEach((s, i) => starts[i] = s * k);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      const cl = v => Math.max(0, Math.min(1, v));
+      const ease = p => 1 - Math.pow(1 - p, 3);
+      const back = p => { const c = 2.2; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+      const paint = () => {
+        const t = tl.time();
+        let done = 0;
+        items.forEach((s, i) => {
+          const r = ease(cl((t - listIn(i)) / 0.35));
+          const c = cl((t - starts[i]) / 0.3);
+          if (t >= starts[i] + 0.15) done++;
+          const row = $("r" + i);
+          row.style.opacity = r;
+          row.style.transform = "translateX(" + (-20 * U * (1 - r)) + "px)";
+          $("f" + i).style.opacity = cl(c * 2.5);
+          $("f" + i).style.transform = "scale(" + (c > 0 ? back(cl(c * 1.6)) : 0.4) + ")";
+          $("p" + i).setAttribute("stroke-dashoffset", 24 * (1 - ease(cl((c - 0.2) / 0.8))));
+          if (FX.strike) {
+            const sp = ease(cl((t - starts[i] - 0.15) / 0.3));
+            $("s" + i).style.backgroundSize = (100 * sp) + "% " + (4 * U) + "px";
+            $("t" + i).style.opacity = 1 - 0.45 * sp;
+          }
+        });
+        cnt.textContent = done + "/" + n;
+      };
+      tl.eventCallback("onUpdate", paint);
+      // the counter pops on every check
+      starts.forEach(s => tl.fromTo("#cnt", { scale: 1.18 }, { scale: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, s + 0.15));
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>
