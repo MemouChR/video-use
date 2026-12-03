@@ -39,6 +39,14 @@ Después, en `edl.json`:
 | `blow-away` | La frase se deshace en partículas con el viento; queda otra | Una excusa o miedo que se va | 3.5 s |
 | `press-front` | Primera plana entra girando con titular y foto | Un logro contado como noticia (inserto, tapa a la persona) | 3.5 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
+| `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
+| `growth-chart` | Barras que suben una por una o línea que se traza (`kind`); cifra del encabezado cuenta (`at` por barra) | Crecimiento en el tiempo | 4.5 s |
+| `price-table` | Planes que entran uno por uno; el recomendado crece con etiqueta (`at` por plan) | Mensualidades, paquetes (2–3 planes) | 4.5 s |
+| `review-card` | Reseña: estrellas que se llenan y texto palabra por palabra (`stars_at`, `text_at`) | Citar a un cliente, la calificación del negocio | 4.5 s |
+| `goal-bar` | Barra de meta con % que cuenta, "X de Y" y sello al 100 % | Cupo, inscripciones, avance a una meta | 3.5 s |
+
+Los efectos desde `before-after` son del bloque 1 (datos y resultados); su hoja y
+hallazgos están en [bloques/bloque-1.md](bloques/bloque-1.md).
 
 Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 `defaults`). Los colores y la tipografía por defecto son de ejemplo: se cambian por
@@ -90,6 +98,31 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
    `ffmpeg -i fondo.mp4 -c:v libvpx-vp9 -i render.webm -filter_complex overlay ...`
    (el `-c:v libvpx-vp9` antes del `-i` es obligatorio: el decodificador nativo de
    VP9 pierde el alfa).
+
+## Crecer el repertorio por bloques
+
+Los efectos nuevos se agregan en bloques de 5–6, cada uno en su propia rama y
+probado sobre un reel real antes de empezar el siguiente. Orden acordado:
+1 datos y resultados (hecho), 2 conversación, 3 estructura del reel, 4 llamado a la
+acción, 5 efectos sobre la persona.
+
+Al cerrar cada bloque:
+
+1. `effects/bloques/bloque-N.md`: tabla del bloque, filas para la tabla de arriba,
+   veredicto de cada efecto sobre el clip real y hallazgos. `bloque-N.png`: hoja
+   con un cuadro de cada efecto **sobre fondo neutro**.
+2. **Resultado visual en local, fuera del repo:** un PNG por efecto en su momento
+   más completo sobre el clip real (`<id>.png`) y una hoja `hoja.png`, en
+   `C:\Users\Administrador\Proyectos\activos\Creation-vids\output\efectos-bloques\bloque-N\`
+   (carpeta ignorada por git). Este fork es público: ninguna imagen de la persona
+   entra al repo.
+3. Defaults según lo aprendido en reels reales: ancho útil ≤ 790 px a 1080 (a la
+   derecha van los botones de la plataforma), franja de ~230 px arriba, abajo van
+   los subtítulos; `at` opcional por elemento para sincronizar con palabras; ≥1.2 s
+   con el efecto completo antes de salir; nombres de color `accent`, `ink`, `card`,
+   `font` para que el tema de marca los llene.
+4. Integrar a `efectos-talking-head` (tabla de arriba, `SKILL.md`), push al fork y
+   en Creation-vids `npx tsx scripts/sync-efectos.ts --commit <sha>`.
 
 `hyperframes lint` marca `nested_structure_needs_subcomposition` en varios efectos.
 Solo afecta cómo se ven las capas en el editor de HyperFrames, no el render.
