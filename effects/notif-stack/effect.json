@@ -4,10 +4,11 @@
   "summary": "Notificaciones tipo celular que bajan una tras otra y se apilan (pedidos, inscripciones, mensajes).",
   "use_when": "La persona habla de resultados que llegan: ventas, citas, inscripciones, leads.",
   "avoid_when": "Las cifras son inventadas para presumir; úsalo con datos reales o claramente ilustrativos.",
-  "placement": "Arriba al centro, 900 px de ancho a 1080.",
+  "placement": "Arriba al centro; ancho con width (900 por defecto, 790 si algo ocupa un costado).",
   "default_duration": 4,
   "params_doc": {
-    "items": "lista de {title, body?, app?, when?, icon?, color?}; el primero queda arriba",
+    "items": "lista de {title, body?, app?, when?, icon?, color?, at?}; el primero queda arriba; at = segundo de entrada de esa tarjeta (si falta, usa stagger)",
+    "width": "ancho de las tarjetas en px a 1080 (790 deja libre un costado)",
     "max": "máximo de notificaciones", "stagger": "segundos entre cada una",
     "app": "nombre de app por defecto", "when": "tiempo por defecto", "icon": "emoji por defecto",
     "card": "fondo", "ink": "texto", "accent": "fondo del ícono", "top_pct": "posición vertical %",
@@ -19,7 +20,7 @@
       {"title": "Nueva inscripción", "body": "Luis M. · Clase de prueba"},
       {"title": "Pago recibido", "body": "$1,200 · Mensualidad", "icon": "💳", "color": "#16A34A"}
     ],
-    "max": 4, "stagger": 0.55, "app": "Tu academia", "when": "ahora", "icon": "🔔",
+    "max": 4, "stagger": 0.55, "width": 900, "app": "Tu academia", "when": "ahora", "icon": "🔔",
     "card": "rgba(245,245,247,0.94)", "ink": "#111111", "accent": "#4F46E5", "top_pct": 6,
     "font": "Inter, Helvetica, Arial, sans-serif"
   }

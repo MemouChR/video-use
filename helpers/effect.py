@@ -118,6 +118,15 @@ def install_fonts(files: list[str], family: str, slot: Path) -> str:
     return "\n".join(css)
 
 
+def needed_duration(effect_id: str, params: dict) -> float | None:
+    """Seconds an effect needs to play out with these params (None = no rule)."""
+    if effect_id == "sketch-words":
+        words = sum(len(str(line).split(" ")) for line in params.get("lines", []))
+        # entry + words + hand-drawn mark + hold + exit (matches the template's timeline)
+        return 0.2 + words * float(params.get("word_gap", 0.18)) + 0.55             + float(params.get("hold_after_mark", 1.2)) + 0.35
+    return None
+
+
 def cmd_list(_: argparse.Namespace) -> None:
     for m in all_effects():
         print(f"{m['id']:<18} {m.get('default_duration', '?'):>4}s  {m['name']} — {m['summary']}")
@@ -148,6 +157,14 @@ def cmd_build(a: argparse.Namespace) -> None:
 
     w, h = parse_size(a.size)
     dur = float(a.duration or meta.get("default_duration", 4))
+    need = needed_duration(meta["id"], params)
+    if need is not None:
+        if not a.duration and need > dur:
+            dur = round(need + 0.05, 2)
+            print(f"duration: {dur:g}s (computed from the params)")
+        elif a.duration and need > dur + 1e-6:
+            print(f"warning: {meta['id']} needs ~{need:.2f}s with these params; at {dur:g}s the "
+                  "template tightens the word gap to keep the hold", file=sys.stderr)
 
     slot = Path(a.slot).resolve()
     slot.mkdir(parents=True, exist_ok=True)

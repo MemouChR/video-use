@@ -17,7 +17,7 @@
   "defaults": {
     "text": "GRATIS", "hit_at": 0.25, "size": 210, "text_top_pct": 62,
     "focus_x": 0.5, "focus_y": 0.4, "clear_radius": 0.22, "line_count": 90,
-    "line_color": "rgba(255,255,255,0.85)", "flash": "#FFFFFF", "flash_opacity": 0.85,
+    "line_color": "rgba(255,255,255,0.85)", "flash": "#FFFFFF", "flash_opacity": 0.3,
     "ink": "#FFE600", "outline": 10, "outline_color": "#111111",
     "font": "Inter, Helvetica, Arial, sans-serif", "seed": 11
   }

@@ -32,6 +32,7 @@
       const DUR = __DUR__, U = __U__, H = __H__;
       const st = document.getElementById("stack");
       st.style.top = (FX.top_pct * H / 100) + "px"; st.style.fontFamily = FX.font;
+      if (FX.width) st.style.width = (FX.width * U) + "px";   // e.g. 790 to clear a side element
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       // newest on top: build in reverse so items[0] ends up at the top of the stack
       const items = FX.items.slice(0, FX.max);
@@ -45,7 +46,8 @@
       });
       const tl = gsap.timeline({ paused: true });
       items.forEach((it, i) => {
-        const at = 0.2 + i * FX.stagger;
+        // per-item entry time (seconds) if given, e.g. synced to the words; else evenly staggered
+        const at = typeof it.at === "number" ? it.at : 0.2 + i * FX.stagger;
         tl.from("#n" + i, { y: -140 * U, opacity: 0, scale: 0.94, duration: 0.5, ease: "back.out(1.6)" }, at);
       });
       tl.to("#stack", { opacity: 0, y: -40 * U, duration: 0.35, ease: "power2.in" }, DUR - 0.4);

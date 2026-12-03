@@ -12,12 +12,13 @@
     "mark": "circle | underline", "mark_scale": "escala de la línea marcada",
     "word_gap": "segundos entre palabras", "size": "px a 1080",
     "ink": "texto normal", "accent": "texto de la línea marcada", "mark_color": "color del trazo",
-    "stroke": "grosor del trazo", "top_pct": "posición vertical %", "font": "familia tipográfica"
+    "stroke": "grosor del trazo",
+    "hold_after_mark": "segundos que la frase queda quieta después del trazo, antes de salir (sin --duration, effect.py calcula la duración con esto)", "top_pct": "posición vertical %", "font": "familia tipográfica"
   },
   "defaults": {
     "lines": ["Esto no es", "suerte", "es sistema"],
     "mark_line": 1, "mark": "circle", "mark_scale": 1.5, "word_gap": 0.18, "size": 92,
     "ink": "#FFFFFF", "accent": "#FFFFFF", "mark_color": "#FF5A00", "stroke": 10,
-    "top_pct": 10, "font": "Inter, Helvetica, Arial, sans-serif"
+    "top_pct": 10, "hold_after_mark": 1.2, "font": "Inter, Helvetica, Arial, sans-serif"
   }
 }
