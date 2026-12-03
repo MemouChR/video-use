@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #layer { position: absolute; inset: 0; }
+      .em { position: absolute; left: 0; top: 0; line-height: 1; will-change: transform, opacity;
+        filter: drop-shadow(0 calc(6 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.3)); }
+      .pw { position: absolute; transform: translateX(-50%); }
+      .pill { display: flex; align-items: center; gap: calc(12 * var(--u)); white-space: nowrap;
+        padding: calc(16 * var(--u)) calc(30 * var(--u)); border-radius: calc(999 * var(--u));
+        font-weight: 800; font-size: calc(38 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(38 * var(--u)) rgba(0,0,0,.35); }
+      .pill .e { font-size: calc(44 * var(--u)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="layer" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rand = rng(FX.seed);
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const layer = $("layer");
+      const emojis = (FX.emojis && FX.emojis.length ? FX.emojis : ["🔥"]).map(String);
+      // columns the stream rises in: beside the head, never over the face
+      const cols = { left: [0.12], right: [0.72], both: [0.12, 0.74], center: [FX.x_pct / 100] }[FX.side] || [0.12];
+      const bursts = (Array.isArray(FX.at) ? FX.at : [FX.at]).map(Number).filter(t => isFinite(t));
+      const y0 = FX.start_pct * H / 100, rise = FX.rise_pct * H / 100;
+      const parts = [];
+      bursts.forEach(b => {
+        for (let i = 0; i < FX.count; i++) {
+          const col = cols[i % cols.length];
+          parts.push({
+            e: emojis[Math.floor(rand() * emojis.length)],
+            t0: Math.max(0.1, b) + rand() * FX.emit,
+            life: FX.life * (0.8 + rand() * 0.4),
+            x: col * W + (rand() - 0.5) * FX.spread * U,
+            amp: (12 + rand() * 22) * U, freq: 0.6 + rand() * 0.9, ph: rand() * Math.PI * 2,
+            sc: 0.7 + rand() * 0.6, rot: (rand() - 0.5) * 30, rise: rise * (0.8 + rand() * 0.3),
+          });
+        }
+      });
+      layer.style.fontFamily = FX.font;
+      layer.innerHTML = parts.map((p, i) => '<div class="em" id="e' + i + '" style="font-size:' + (FX.size * U) + 'px">' + esc(p.e) + '</div>').join("") +
+        (FX.label ? '<div id="pw" class="pw"><div id="pill" class="pill"></div></div>' : "");
+      const els = parts.map((p, i) => $("e" + i));
+      if (FX.label) {
+        const pill = $("pill");
+        pill.style.background = FX.card; pill.style.color = FX.ink; pill.style.fontFamily = FX.font;
+        pill.innerHTML = '<span class="e">' + esc(emojis[0]) + '</span><span>' + esc(FX.label) + '</span>';
+        $("pw").style.top = (FX.label_top_pct * H / 100) + "px";
+        $("pw").style.left = (FX.x_pct * W / 100) + "px";
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      if (FX.label) {
+        const la = Math.min(FX.label_at, DUR - 0.35 - 1.2 - 0.4);
+        tl.from("#pill", { opacity: 0, scale: 0.6, y: 20 * U, duration: 0.45, ease: "back.out(2.2)" }, Math.max(0.1, la));
+      }
+      // every emoji from the timeline clock, so any frame renders the same
+      const paint = () => {
+        const t = tl.time();
+        parts.forEach((p, i) => {
+          const q = (t - p.t0) / p.life, el = els[i];
+          if (q <= 0 || q >= 1) { el.style.opacity = 0; return; }
+          const y = y0 - p.rise * (1 - Math.pow(1 - q, 1.6));
+          const x = p.x + p.amp * Math.sin(p.ph + q * p.freq * Math.PI * 2);
+          const pop = q < 0.12 ? (q / 0.12) * 1.15 : q < 0.2 ? 1.15 - (q - 0.12) / 0.08 * 0.15 : 1;
+          const s = p.sc * pop;
+          const o = q < 0.08 ? q / 0.08 : q > 0.65 ? Math.max(0, (1 - q) / 0.35) : 1;
+          el.style.opacity = o;
+          el.style.transform = "translate(" + (x - FX.size * U / 2) + "px," + (y - FX.size * U / 2) + "px) scale(" + s + ") rotate(" + (p.rot * Math.sin(p.ph + q * 3)) + "deg)";
+        });
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.to("#layer", { opacity: 0, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

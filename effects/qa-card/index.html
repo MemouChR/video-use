@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(28 * var(--u)) calc(36 * var(--u)) calc(30 * var(--u));
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .top { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u));
+        margin-bottom: calc(18 * var(--u)); padding-right: calc(70 * var(--u)); }
+      .lbl { flex: none; padding: calc(8 * var(--u)) calc(18 * var(--u)); border-radius: calc(999 * var(--u));
+        font-weight: 800; font-size: calc(22 * var(--u)); letter-spacing: .04em; text-transform: uppercase; }
+      .hd { font-weight: 600; font-size: calc(24 * var(--u)); opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .qm { position: absolute; right: calc(28 * var(--u)); top: calc(4 * var(--u)); font-weight: 900;
+        font-size: calc(120 * var(--u)); line-height: 1; }
+      .q { font-weight: 800; font-size: calc(44 * var(--u)); line-height: 1.18; letter-spacing: -.01em; padding-right: calc(76 * var(--u));
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .ans { overflow: hidden; }
+      .ansin { display: flex; gap: calc(20 * var(--u)); padding-top: calc(22 * var(--u)); }
+      .bar { flex: none; width: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); transform-origin: 50% 0%; }
+      .al { font-weight: 800; font-size: calc(22 * var(--u)); letter-spacing: .04em; text-transform: uppercase; margin-bottom: calc(6 * var(--u)); }
+      .a { font-weight: 600; font-size: calc(34 * var(--u)); line-height: 1.3;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="qm" class="qm">?</div>
+        <div id="top" class="top"><div id="lbl" class="lbl"></div><div id="hd" class="hd"></div></div>
+        <div id="q" class="q"></div>
+        <div id="ans" class="ans"><div class="ansin"><div id="bar" class="bar"></div><div><div id="al" class="al"></div><div id="a" class="a"></div></div></div></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      $("qm").style.color = FX.accent;
+      if (FX.label) { $("lbl").textContent = FX.label; $("lbl").style.background = FX.accent; $("lbl").style.color = FX.label_ink; }
+      else $("lbl").style.display = "none";
+      if (FX.handle) $("hd").textContent = FX.handle; else $("hd").style.display = "none";
+      if (!FX.label && !FX.handle) $("top").style.display = "none";
+      const spans = txt => String(txt || "").split(/\s+/).filter(Boolean);
+      const qw = spans(FX.question), aw = spans(FX.answer);
+      $("q").innerHTML = qw.map((w, i) => '<span id="q' + i + '">' + esc(w) + '</span>').join(" ");
+      $("a").innerHTML = aw.map((w, i) => '<span id="a' + i + '">' + esc(w) + '</span>').join(" ");
+      $("bar").style.background = FX.accent;
+      if (FX.answer_label) { $("al").textContent = FX.answer_label; $("al").style.color = FX.accent; } else $("al").style.display = "none";
+      const hasA = aw.length > 0;
+      if (!hasA) $("ans").style.display = "none";
+
+      // reveal times; squeezed if needed so the finished card stays ≥1.2 s before the exit
+      let qAt = FX.question_at, qg = Math.max(0, FX.question_gap), aAt = FX.answer_at, wg = FX.word_gap;
+      if (hasA) aAt = Math.max(aAt, qAt + qw.length * qg + 0.2);
+      const end = hasA ? aAt + 0.4 + aw.length * wg + 0.25 : qAt + qw.length * qg + 0.3;
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      qAt *= k; qg *= k; aAt *= k; wg *= k;
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      tl.from("#qm", { scale: 0.3, opacity: 0, rotation: 25, duration: 0.45, ease: "back.out(2.5)" }, 0.3);
+      if (FX.label) tl.from("#lbl", { x: -16 * U, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.25);
+      if (qg > 0) qw.forEach((w, i) => tl.from("#q" + i, { opacity: 0, y: 10 * U, duration: 0.25, ease: "power2.out" }, qAt + i * qg));
+      else tl.from("#q", { opacity: 0, y: 12 * U, duration: 0.3, ease: "power2.out" }, qAt);
+      if (hasA) {
+        tl.fromTo("#ans", { height: 0 }, { height: "auto", duration: 0.45, ease: "power3.out" }, aAt);
+        tl.from("#bar", { scaleY: 0, duration: 0.4, ease: "power3.out" }, aAt + 0.1);
+        if (FX.answer_label) tl.from("#al", { opacity: 0, x: -10 * U, duration: 0.25, ease: "power2.out" }, aAt + 0.15);
+        aw.forEach((w, i) => tl.from("#a" + i, { opacity: 0, y: 8 * U, duration: 0.25, ease: "power2.out" }, aAt + 0.4 + i * wg));
+      }
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

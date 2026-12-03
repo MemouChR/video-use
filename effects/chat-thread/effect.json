@@ -1,0 +1,34 @@
+{
+  "id": "chat-thread",
+  "name": "Conversación de chat",
+  "summary": "Conversación tipo chat de mensajería: encabezado con el contacto y burbujas que entran una por una; antes de cada mensaje del cliente aparece \"escribiendo…\".",
+  "use_when": "La persona cuenta lo que le preguntan por mensaje o cómo responde a un cliente (precio, horario, dudas de inscripción).",
+  "avoid_when": "La conversación no es real o muestra datos de un cliente sin permiso (usa nombre de pila o un apodo genérico).",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. Máximo 4 mensajes cortos.",
+  "default_duration": 5.5,
+  "params_doc": {
+    "messages": "lista de {from: 'them'|'me', text, at?, time?}; 'them' = cliente (izquierda, con \"escribiendo…\" antes), 'me' = el negocio (derecha); at = segundo en que aparece la burbuja",
+    "contact": "nombre en el encabezado (vacío = sin encabezado)", "status": "línea chica bajo el nombre",
+    "initials": "iniciales del avatar (vacío = salen del contacto)",
+    "typing": "segundos de \"escribiendo…\" antes de cada mensaje de 'them' (0 = sin indicador)",
+    "gap": "segundos entre mensajes cuando no hay at", "start_at": "segundo del primer mensaje cuando no hay at",
+    "ticks": "true: palomitas de leído en los mensajes de 'me'", "time": "hora por defecto en cada burbuja (vacío = sin hora)",
+    "width": "ancho de la conversación en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "burbuja del cliente y encabezado", "ink": "texto sobre card",
+    "accent": "burbuja del negocio y avatar", "label_ink": "texto sobre accent", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "messages": [
+      {"from": "them", "text": "¿Tienen clases para niños de 5 años?"},
+      {"from": "me", "text": "¡Sí! Martes y jueves a las 5 pm 🏊"},
+      {"from": "them", "text": "¿Y cuánto cuesta al mes?"},
+      {"from": "me", "text": "$850 y la primera clase es gratis"}
+    ],
+    "contact": "Mamá de Sofi", "status": "en línea", "initials": "",
+    "typing": 0.6, "gap": 0.7, "start_at": 0.3, "ticks": true, "time": "5:42 p. m.",
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

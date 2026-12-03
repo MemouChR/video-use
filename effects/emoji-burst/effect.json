@@ -1,0 +1,25 @@
+{
+  "id": "emoji-burst",
+  "name": "Reacciones con emojis",
+  "summary": "Emojis de reacción brotan desde abajo a un costado de la persona y suben flotando, con vaivén, como reacciones en vivo; etiqueta opcional con el conteo.",
+  "use_when": "Momento de emoción o de respuesta del público: \"a todos les encantó\", un logro, un remate gracioso, un CTA de \"reacciona si…\".",
+  "avoid_when": "El tema es serio (salud, quejas, pérdidas) o ya hay otro efecto en pantalla en el mismo costado.",
+  "placement": "Costado izquierdo por defecto (side=left), subiendo desde la altura del pecho hasta arriba; no cruza la cara. right queda antes de la columna de botones; both usa los dos costados.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "emojis": "lista de emojis que se reparten", "count": "emojis por ráfaga",
+    "at": "segundo de la ráfaga, o lista de segundos para varias ráfagas", "emit": "segundos que dura cada ráfaga brotando",
+    "life": "segundos que tarda cada emoji en subir y desvanecerse", "side": "left | right | both | center",
+    "spread": "ancho del chorro en px a 1080", "start_pct": "altura de donde brotan (% del alto)", "rise_pct": "cuánto suben (% del alto)",
+    "size": "tamaño base de cada emoji en px a 1080", "seed": "semilla del azar (mismo valor = mismo movimiento)",
+    "label": "etiqueta opcional (\"+120 reacciones\"); vacío = sin etiqueta", "label_at": "segundo en que entra la etiqueta",
+    "label_top_pct": "borde superior de la etiqueta %", "x_pct": "centro horizontal de la etiqueta %",
+    "card": "fondo de la etiqueta", "ink": "texto de la etiqueta", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "emojis": ["🔥", "💪", "👏", "❤️", "😍"], "count": 22, "at": 0.15, "emit": 1.8, "life": 1.9,
+    "side": "left", "spread": 120, "start_pct": 64, "rise_pct": 46, "size": 84, "seed": 7,
+    "label": "", "label_at": 0.5, "label_top_pct": 13, "x_pct": 44.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

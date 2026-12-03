@@ -1,0 +1,29 @@
+{
+  "id": "qa-card",
+  "name": "Pregunta y respuesta",
+  "summary": "Tarjeta con la pregunta de un seguidor; la respuesta se despliega debajo y se escribe palabra por palabra.",
+  "use_when": "La persona contesta una duda frecuente (\"me preguntan si…\") o arranca el reel respondiendo un comentario.",
+  "avoid_when": "La respuesta es larga (más de ~20 palabras): mejor decirla a cámara y dejar solo la pregunta (answer vacío).",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones.",
+  "default_duration": 4.8,
+  "params_doc": {
+    "label": "etiqueta de arriba (vacío = sin etiqueta)", "handle": "quién pregunta, chico a la derecha de la etiqueta (vacío = nada)",
+    "question": "la pregunta (≤ 3 líneas)", "answer": "la respuesta (≤ 3 líneas; vacío = solo pregunta)",
+    "answer_label": "rótulo chico de la respuesta (vacío = sin rótulo)",
+    "question_at": "segundo en que empieza a escribirse la pregunta", "answer_at": "segundo en que se despliega la respuesta",
+    "word_gap": "segundos entre palabras de la respuesta", "question_gap": "segundos entre palabras de la pregunta (0 = aparece completa)",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "etiqueta, signo y barra de la respuesta", "label_ink": "texto sobre accent",
+    "font": "familia tipográfica"
+  },
+  "defaults": {
+    "label": "Pregunta de un seguidor", "handle": "@papa.de.emi",
+    "question": "¿Mi hijo necesita saber nadar para inscribirse?",
+    "answer": "No. Empieza en el nivel cero, con el agua a la cintura y un profe a su lado.",
+    "answer_label": "Respuesta", "question_at": 0.35, "answer_at": 1.7, "word_gap": 0.05, "question_gap": 0.04,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

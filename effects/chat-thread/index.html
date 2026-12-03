@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .wrap { position: absolute; display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
+      .head { display: flex; align-items: center; gap: calc(18 * var(--u)); padding: calc(16 * var(--u)) calc(26 * var(--u));
+        border-radius: calc(28 * var(--u)); box-shadow: 0 calc(12 * var(--u)) calc(34 * var(--u)) rgba(0,0,0,.3);
+        margin-bottom: calc(6 * var(--u)); }
+      .av { flex: none; width: calc(64 * var(--u)); height: calc(64 * var(--u)); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(26 * var(--u)); }
+      .nm { font-weight: 800; font-size: calc(32 * var(--u)); line-height: 1.1; }
+      .stt { display: flex; align-items: center; gap: calc(8 * var(--u)); font-weight: 500; font-size: calc(22 * var(--u)); opacity: .65; margin-top: calc(2 * var(--u)); }
+      .dot { width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; }
+      .row { position: relative; display: flex; }
+      .row.me { justify-content: flex-end; }
+      .bub { max-width: 86%; padding: calc(14 * var(--u)) calc(22 * var(--u)) calc(12 * var(--u));
+        border-radius: calc(30 * var(--u)); box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(0,0,0,.28);
+        font-weight: 600; font-size: calc(32 * var(--u)); line-height: 1.28; }
+      .them .bub { border-top-left-radius: calc(8 * var(--u)); transform-origin: 0% 0%; }
+      .me .bub { border-top-right-radius: calc(8 * var(--u)); transform-origin: 100% 0%; }
+      .meta { float: right; display: flex; align-items: center; gap: calc(6 * var(--u)); margin: calc(14 * var(--u)) 0 0 calc(16 * var(--u));
+        font-weight: 500; font-size: calc(19 * var(--u)); line-height: 1; opacity: .62; }
+      .meta svg { width: calc(30 * var(--u)); height: calc(18 * var(--u)); }
+      .typ { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(9 * var(--u));
+        padding: calc(24 * var(--u)) calc(26 * var(--u)); border-radius: calc(30 * var(--u)); border-top-left-radius: calc(8 * var(--u));
+        box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(0,0,0,.28); transform-origin: 0% 0%; }
+      .td { width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="wrap" class="wrap clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const cw = FX.width * U;
+      const wrap = $("wrap");
+      wrap.style.width = cw + "px";
+      wrap.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      wrap.style.top = (FX.top_pct * H / 100) + "px";
+      wrap.style.fontFamily = FX.font;
+
+      const msgs = (FX.messages || []).slice(0, 6).map(m => ({ from: m.from === "me" ? "me" : "them", text: String(m.text || ""),
+        at: typeof m.at === "number" ? m.at : null, time: m.time !== undefined ? m.time : FX.time }));
+      let html = "";
+      if (FX.contact) {
+        const ws = String(FX.contact).split(/\s+/).filter(Boolean), caps = ws.filter(w => /^[A-ZÁÉÍÓÚÑ]/.test(w));
+        const ini = FX.initials || (caps.length ? caps : ws).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+        html += '<div id="head" class="head" style="background:' + FX.card + ';color:' + FX.ink + '">' +
+          '<div class="av" style="background:' + FX.accent + ';color:' + FX.label_ink + '">' + esc(ini) + '</div>' +
+          '<div><div class="nm">' + esc(FX.contact) + '</div>' +
+          (FX.status ? '<div class="stt"><div class="dot" style="background:' + FX.accent + '"></div>' + esc(FX.status) + '</div>' : '') +
+          '</div></div>';
+      }
+      const tick = c => '<svg viewBox="0 0 30 18"><path d="M2 9.5l4.5 4.5L15 4.5M12 13l1 1L22.5 4.5" fill="none" stroke="' + c +
+        '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      msgs.forEach((m, i) => {
+        const bg = m.from === "me" ? FX.accent : FX.card, fg = m.from === "me" ? FX.label_ink : FX.ink;
+        const meta = (m.time || (m.from === "me" && FX.ticks)) ?
+          '<span class="meta">' + (m.time ? esc(m.time) : "") + (m.from === "me" && FX.ticks ? '<span id="k' + i + '">' + tick(fg) + '</span>' : "") + '</span>' : "";
+        html += '<div class="row ' + m.from + '">' +
+          '<div id="m' + i + '" class="bub" style="background:' + bg + ';color:' + fg + '">' + esc(m.text) + meta + '</div>' +
+          (m.from === "them" && FX.typing > 0 ? '<div id="t' + i + '" class="typ" style="background:' + FX.card + '">' +
+            [0, 1, 2].map(j => '<div class="td" id="t' + i + 'd' + j + '" style="background:' + FX.ink + '"></div>').join("") + '</div>' : "") +
+          '</div>';
+      });
+      wrap.innerHTML = html;
+
+      // schedule: each bubble appears at its `at`, or after the previous one (+ typing for 'them')
+      let cur = FX.start_at;
+      const sched = msgs.map(m => {
+        const typ = m.from === "them" ? Math.max(0, FX.typing) : 0;
+        const show = m.at !== null ? Math.max(0.15 + typ, m.at) : cur + typ;
+        cur = show + FX.gap;
+        return { show, typ };
+      });
+      // squeezed if needed so the finished thread stays ≥1.2 s before the exit
+      const last = sched.length ? sched[sched.length - 1].show + 0.35 : 0;
+      const k = last > 0 ? Math.min(1, (DUR - 0.35 - 1.2) / last) : 1;
+      sched.forEach(s => { s.show *= k; s.typ *= k; });
+
+      const tl = gsap.timeline({ paused: true });
+      if (FX.contact) tl.from("#head", { y: -24 * U, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.12);
+      msgs.forEach((m, i) => {
+        const s = sched[i];
+        tl.set("#m" + i, { opacity: 0 }, 0);
+        if (s.typ > 0) {
+          tl.set("#t" + i, { opacity: 0 }, 0);
+          tl.fromTo("#t" + i, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: Math.min(0.25, s.typ * 0.5), ease: "back.out(2.5)" }, s.show - s.typ);
+          tl.to("#t" + i, { opacity: 0, duration: 0.1 }, s.show);
+        }
+        tl.fromTo("#m" + i, { opacity: 0, scale: 0.82, x: (m.from === "me" ? 30 : -30) * U },
+          { opacity: 1, scale: 1, x: 0, duration: 0.4, ease: "back.out(1.8)" }, s.show);
+        if (m.from === "me" && FX.ticks) tl.from("#k" + i, { opacity: 0.25, duration: 0.2 }, s.show + 0.45);
+      });
+      // typing dots bounce, computed from the timeline clock so any frame renders the same
+      const paint = () => {
+        const t = tl.time();
+        msgs.forEach((m, i) => {
+          if (!(sched[i].typ > 0)) return;
+          for (let j = 0; j < 3; j++) {
+            const ph = Math.sin(t * Math.PI * 4.2 - j * 0.9);
+            const d = $("t" + i + "d" + j);
+            d.style.transform = "translateY(" + (-Math.max(0, ph) * 9 * U) + "px)";
+            d.style.opacity = 0.35 + 0.45 * Math.max(0, ph);
+          }
+        });
+      };
+      tl.eventCallback("onUpdate", paint);
+      tl.to("#wrap", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>

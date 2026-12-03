@@ -1,0 +1,33 @@
+{
+  "id": "poll",
+  "name": "Encuesta",
+  "summary": "Tarjeta de encuesta: la pregunta y sus opciones entran, las barras se llenan mientras cuentan el porcentaje y la ganadora se marca.",
+  "use_when": "La persona cuenta qué eligió su comunidad (\"les pregunté y ganó…\") o abre una pregunta para que comenten.",
+  "avoid_when": "Los porcentajes no vienen de una encuesta real; para opiniones sin números usa qa-card.",
+  "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. 2–4 opciones.",
+  "default_duration": 4,
+  "params_doc": {
+    "question": "la pregunta (≤ 2 líneas)", "label": "etiqueta chica arriba (vacío = sin etiqueta)",
+    "votes": "texto chico arriba a la derecha; si trae un número, cuenta junto con las barras (vacío = nada)",
+    "options": "lista de {label, pct, at?}; pct 0–100; at = segundo en que empieza a llenarse esa barra",
+    "highlight": "índice de la opción ganadora (-1 = la de mayor pct, null = ninguna)",
+    "fill_at": "segundo en que se llenan las barras sin at", "fill_seconds": "duración del llenado y del conteo",
+    "stagger": "segundos entre la entrada de cada opción",
+    "width": "ancho de la tarjeta en px a 1080 (≤790 deja libre la columna de botones)",
+    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
+    "card": "fondo", "ink": "texto", "accent": "barra ganadora, etiqueta y palomita", "label_ink": "texto sobre accent",
+    "track": "pista de las barras", "font": "familia tipográfica"
+  },
+  "defaults": {
+    "question": "¿A qué hora prefieres entrenar?", "label": "Encuesta", "votes": "214 votos",
+    "options": [
+      {"label": "6 a 8 de la mañana", "pct": 46},
+      {"label": "A la hora de la comida", "pct": 17},
+      {"label": "7 a 9 de la noche", "pct": 37}
+    ],
+    "highlight": -1, "fill_at": 1.0, "fill_seconds": 0.9, "stagger": 0.12,
+    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
+    "card": "rgba(250,250,252,0.97)", "ink": "#111111", "accent": "#4F46E5", "label_ink": "#FFFFFF",
+    "track": "rgba(17,17,17,0.10)", "font": "Inter, Helvetica, Arial, sans-serif"
+  }
+}

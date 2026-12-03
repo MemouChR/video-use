@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .card { position: absolute; padding: calc(22 * var(--u)) 0 calc(14 * var(--u)); overflow: hidden;
+        border-radius: calc(32 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) rgba(0,0,0,.35); }
+      .hd { display: flex; align-items: center; gap: calc(14 * var(--u)); padding: 0 calc(32 * var(--u)) calc(14 * var(--u)); }
+      .tt { font-weight: 800; font-size: calc(38 * var(--u)); letter-spacing: -.01em; }
+      .bd { min-width: calc(44 * var(--u)); height: calc(44 * var(--u)); padding: 0 calc(12 * var(--u)); border-radius: calc(22 * var(--u));
+        display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(24 * var(--u)); font-variant-numeric: tabular-nums; }
+      .ed { margin-left: auto; display: flex; gap: calc(7 * var(--u)); }
+      .ed i { display: block; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; opacity: .45; }
+      .rw { position: relative; overflow: hidden; }
+      .hl { position: absolute; inset: 0; }
+      .in { position: relative; display: flex; align-items: center; gap: calc(20 * var(--u)); padding: calc(16 * var(--u)) calc(32 * var(--u)); }
+      .av { flex: none; width: calc(72 * var(--u)); height: calc(72 * var(--u)); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: calc(28 * var(--u)); }
+      .tx { flex: 1; min-width: 0; }
+      .nm { font-weight: 700; font-size: calc(30 * var(--u)); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pv { font-weight: 500; font-size: calc(26 * var(--u)); line-height: 1.25; opacity: .6; margin-top: calc(2 * var(--u));
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .new .nm { font-weight: 800; }
+      .new .pv { font-weight: 700; opacity: .92; }
+      .sd { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: calc(10 * var(--u)); }
+      .wh { font-weight: 600; font-size: calc(22 * var(--u)); opacity: .5; white-space: nowrap; }
+      .new .wh { opacity: 1; font-weight: 800; }
+      .dt { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div class="hd"><div id="tt" class="tt"></div><div id="bd" class="bd">0</div><div id="ed" class="ed"></div></div>
+        <div id="list"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const cw = FX.width * U;
+      const card = $("card");
+      card.style.width = cw + "px";
+      card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
+      card.style.top = (FX.top_pct * H / 100) + "px";
+      card.style.fontFamily = FX.font; card.style.background = FX.card; card.style.color = FX.ink;
+      $("tt").textContent = FX.title;
+      $("ed").innerHTML = "<i></i><i></i><i></i>";
+      [...$("ed").children].forEach(e => e.style.background = FX.ink);
+      const bd = $("bd");
+      if (FX.badge) { bd.style.background = FX.accent; bd.style.color = FX.label_ink; } else bd.style.display = "none";
+      const ini = n => { const ws = String(n).split(/\s+/).filter(Boolean); return ws.slice(0, 2).map(w => w[0]).join("").toUpperCase(); };
+
+      const inc = (FX.incoming || []).slice(0, 3).map(m => ({ ...m, at: typeof m.at === "number" ? m.at : null }));
+      const old = (FX.threads || []).slice(0, 4);
+      const row = (m, id, isNew) =>
+        '<div id="' + id + '" class="rw' + (isNew ? ' new' : '') + '">' +
+        (isNew ? '<div id="' + id + 'h" class="hl" style="background:' + FX.accent + ';opacity:.1"></div>' : '') +
+        '<div class="in" style="border-top:' + Math.max(1, U) + 'px solid ' + FX.track + '">' +
+        '<div class="av" style="background:' + (isNew ? FX.accent : FX.track) + ';color:' + (isNew ? FX.label_ink : FX.ink) + '">' + esc(ini(m.name || "")) + '</div>' +
+        '<div class="tx"><div class="nm">' + esc(m.name || "") + '</div><div class="pv">' + esc(m.preview || "") + '</div></div>' +
+        '<div class="sd"><div class="wh">' + esc(m.when || "") + '</div>' + (isNew ? '<div id="' + id + 'd" class="dt" style="background:' + FX.accent + '"></div>' : '<div class="dt"></div>') + '</div>' +
+        '</div></div>';
+      // newest on top: incoming in reverse order, then the old threads
+      $("list").innerHTML = inc.map((m, i) => row(m, "n" + i, true)).reverse().join("") + old.map((m, i) => row(m, "o" + i, false)).join("");
+
+      // arrival times; squeezed if needed so the finished window stays ≥1.2 s before the exit
+      let cur = FX.start_at;
+      const arr = inc.map(m => { const t = m.at !== null ? Math.max(0.5, m.at) : cur; cur = t + FX.stagger; return t; });
+      const end = arr.length ? Math.max(...arr) + 0.6 : 0.6;
+      const k = Math.min(1, (DUR - 0.35 - 1.2) / end);
+      arr.forEach((t, i) => arr[i] = t * k);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
+      old.forEach((m, i) => tl.from("#o" + i + " .in", { opacity: 0, y: 12 * U, duration: 0.3, ease: "power2.out" }, 0.3 + i * 0.08));
+      inc.forEach((m, i) => {
+        const t = arr[i];
+        tl.fromTo("#n" + i, { height: 0 }, { height: "auto", duration: 0.4, ease: "power3.out" }, t);
+        tl.from("#n" + i + " .in", { opacity: 0, x: -40 * U, duration: 0.4, ease: "power3.out" }, t + 0.05);
+        tl.fromTo("#n" + i + "h", { opacity: 0.45 }, { opacity: 0.1, duration: 0.8, ease: "power2.out" }, t + 0.1);
+        tl.from("#n" + i + "d", { scale: 0, duration: 0.3, ease: "back.out(3)" }, t + 0.3);
+        if (FX.badge) {
+          tl.to("#bd", { scale: 1.3, duration: 0.12, ease: "power2.out" }, t + 0.3);
+          tl.to("#bd", { scale: 1, duration: 0.25, ease: "back.out(3)" }, t + 0.42);
+        }
+      });
+      if (FX.badge && !inc.length) bd.style.display = "none";
+      // unread count from the timeline clock
+      const paint = () => { const t = tl.time(); bd.textContent = String(arr.filter(a => t >= a + 0.3).length || ""); bd.style.visibility = bd.textContent ? "visible" : "hidden"; };
+      tl.eventCallback("onUpdate", paint);
+      tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      paint();
+    </script>
+  </body>
+</html>
