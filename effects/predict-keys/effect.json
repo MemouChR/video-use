@@ -1,25 +1,63 @@
 {
   "id": "predict-keys",
-  "name": "Autocompletado que adivina",
-  "summary": "Barra de búsqueda: se escribe el inicio de la frase, aparece la predicción en gris con sugerencias, se pulsa la tecla Tab y la frase queda completa.",
+  "name": "Buscador que adivina",
+  "summary": "Buscador como los reales (mode=light o dark): se escribe el inicio de la frase, aparece la predicción en gris con la lista de sugerencias, se toca la primera y la búsqueda queda completa. Sin logos ni nombre de buscador.",
   "use_when": "Lo que 'todos buscan' o preguntan (\"cómo conseguir más alumnos...\"), el dolor del cliente dicho como búsqueda, o rematar una frase que el público ya adivina.",
   "avoid_when": "La frase completa pasa de ~50 caracteres o la persona la dice muy rápido (menos de 2.5 s).",
   "placement": "Tercio superior (top_pct 9–14), lejos de la boca.",
   "default_duration": 4,
   "params_doc": {
-    "typed": "lo que se escribe letra por letra", "prediction": "lo que completa la predicción (empieza con espacio si es palabra nueva)",
-    "suggestions": "lista de sugerencias debajo; la primera se resalta (vacía = sin lista)",
-    "key_label": "texto de la tecla", "char_gap": "segundos por letra", "accept_at": "segundo en que se pulsa la tecla (0 = automático)",
-    "size": "tamaño del texto en px a 1080", "width": "ancho de la barra en px a 1080", "top_pct": "posición vertical %",
-    "card": "fondo de la barra", "ink": "texto", "ghost": "texto predicho", "accent": "tecla y resaltado",
-    "key_ink": "texto de la tecla pulsada", "font": "familia tipográfica"
+    "typed": "lo que se escribe letra por letra",
+    "prediction": "lo que completa la predicción (empieza con espacio si es palabra nueva)",
+    "suggestions": "lista de sugerencias debajo; la primera es la que se toca (vacía = sin lista)",
+    "key_label": "tecla de computadora debajo, p. ej. Tab (vacío = sin tecla, como en celular)",
+    "char_gap": "segundos por letra",
+    "accept_at": "segundo en que se toca la sugerencia (0 = automático)",
+    "size": "tamaño del texto en px a 1080",
+    "width": "ancho de la barra en px a 1080",
+    "top_pct": "posición vertical %",
+    "mode": "light | dark",
+    "x_pct": "centro horizontal %",
+    "app_bg": "fondo",
+    "app_text": "texto",
+    "app_soft": "predicción e iconos",
+    "app_line": "separador",
+    "app_press": "sugerencia tocada",
+    "app_accent": "cursor, botón de buscar y tecla pulsada",
+    "app_font": "sans del sistema. Los app_* no los pisa la marca: el formato debe parecer la app"
   },
   "defaults": {
-    "typed": "cómo conseguir más", "prediction": " alumnos sin pagar anuncios",
-    "suggestions": ["cómo conseguir más alumnos sin pagar anuncios", "cómo conseguir más alumnos en enero", "cómo conseguir más clientes"],
-    "key_label": "Tab", "char_gap": 0.055, "accept_at": 0,
-    "size": 44, "width": 900, "top_pct": 10,
-    "card": "#FFFFFF", "ink": "#111111", "ghost": "#9AA0A6", "accent": "#2F6BFF", "key_ink": "#FFFFFF",
-    "font": "Inter, Helvetica, Arial, sans-serif"
+    "typed": "cómo conseguir más",
+    "prediction": " alumnos sin pagar anuncios",
+    "suggestions": [
+      "cómo conseguir más alumnos sin pagar anuncios",
+      "cómo conseguir más alumnos en enero",
+      "cómo conseguir más clientes"
+    ],
+    "key_label": "",
+    "char_gap": 0.055,
+    "accept_at": 0,
+    "size": 36,
+    "width": 790,
+    "top_pct": 11,
+    "mode": "light",
+    "x_pct": 44.5,
+    "app_bg": "#FFFFFF",
+    "app_text": "#202124",
+    "app_soft": "#80868B",
+    "app_line": "#E8EAED",
+    "app_press": "#F1F3F4",
+    "app_accent": "#1A73E8",
+    "app_font": "-apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+  },
+  "mode_defaults": {
+    "dark": {
+      "app_bg": "#202124",
+      "app_text": "#E8EAED",
+      "app_soft": "#9AA0A6",
+      "app_line": "#3C4043",
+      "app_press": "#35363A",
+      "app_accent": "#8AB4F8"
+    }
   }
 }

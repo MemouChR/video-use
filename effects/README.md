@@ -24,7 +24,7 @@ Después, en `edl.json`:
 | `comment-drop` | Tarjetas de comentario caen y se apilan | CTA "comenta X", citar a alguien | 4 s |
 | `post-wall` | Cuadrícula de constancia + contador | Rachas, volumen acumulado | 4.5 s |
 | `counter-punch` | Cifra grande que cuenta y rebota + etiqueta | Un dato que sostiene la idea | 3.5 s |
-| `voice-note` | Nota de voz que se reproduce | "Me llegó este audio" | 4 s |
+| `voice-note` | Nota de voz con formato de app que se reproduce (`mode=whatsapp` / `instagram`; la marca no la recolorea) | "Me llegó este audio" | 4 s |
 | `sketch-words` | Frase palabra por palabra + círculo/subrayado a mano; queda quieta `hold_after_mark`. `mode=paper`: texto oscuro y marcatextos lima sobre `matte.py paper-bg` | Frase gancho | 3.5 s (se calcula) |
 | `live-cursor` | Cursor viaja a un botón y da clic | "Solo das clic aquí" | 3.5 s |
 | `code-panel` | Editor con código que se escribe | Prompt, script, automatización | 4.5 s |
@@ -32,8 +32,8 @@ Después, en `edl.json`:
 | `impact-frame` | Destello + líneas de velocidad + palabra que golpea. `mode=ink`: la palabra sobre `matte.py ink-frame` (la persona en tinta) | Remate fuerte (1–2 por video) | 1.6 s (ink: 1.8) |
 | `paper-tear` | Tira de papel rasgado entra de lado | Título de sección, "error #1" | 3 s |
 | `day-dial` | Carátula con arco de avance y número | Progreso hacia una meta | 3.5 s |
-| `orbit-ring` | Etiquetas giran en elipse alrededor de la cabeza. `layer=back` / `front` + `matte.py cutout` en medio: pasan **detrás** de la cabeza | Enumerar herramientas o servicios | 4 s |
-| `predict-keys` | Barra de búsqueda: se escribe, aparece la predicción, se pulsa Tab | "Lo que todos buscan", el dolor dicho como búsqueda | 4 s |
+| `orbit-ring` | Una cinta con las etiquetas gira alrededor de la cabeza. `layer=back` / `front` + `matte.py cutout` en medio: pasa **detrás** de la cabeza | Enumerar herramientas o servicios | 4 s |
+| `predict-keys` | Buscador como los reales: se escribe, aparece la predicción y se toca la sugerencia (`mode=light` / `dark`; `key_label=Tab` para computadora) | "Lo que todos buscan", el dolor dicho como búsqueda | 4 s |
 | `banknote` | Billetes genéricos caen y se apilan mientras cuenta el total. `mode=portrait`: billete a pantalla completa con la cara grabada (sobre `matte.py engrave`) | Dinero que entra o que se pierde | 3.5 s (portrait: 4) |
 | `blade-slice` | Destello diagonal parte la frase; en el hueco entra la nueva | Romper un mito, antes → después | 3.2 s |
 | `blow-away` | La frase se deshace en partículas con el viento; queda otra | Una excusa o miedo que se va | 3.5 s |
@@ -45,14 +45,14 @@ Después, en `edl.json`:
 | `review-card` | Reseña: estrellas que se llenan y texto palabra por palabra (`stars_at`, `text_at`) | Citar a un cliente, la calificación del negocio | 4.5 s |
 | `goal-bar` | Barra de meta con % que cuenta, "X de Y" y sello al 100 % | Cupo, inscripciones, avance a una meta | 3.5 s |
 | `chat-thread` | Chat: burbujas una por una con "escribiendo…" antes de cada mensaje del cliente (`at` por mensaje) | Lo que preguntan por mensaje y la respuesta | 5.5 s |
-| `qa-card` | Pregunta de un seguidor; la respuesta se despliega y se escribe debajo (`question_at`, `answer_at`) | Contestar una duda frecuente | 4.8 s |
+| `qa-card` | Caja de preguntas de historias; la respuesta aparece y se escribe debajo (`question_at`, `answer_at`; la marca no la recolorea) | Contestar una duda frecuente | 4.8 s |
 | `poll` | Encuesta: barras que se llenan contando el %, votos que cuentan y ganadora marcada (`at` por opción) | "Les pregunté y ganó…" | 4 s |
-| `dm-window` | Bandeja de mensajes directos: llega uno nuevo arriba, empuja la lista y sube el contador (`at` por mensaje) | "Me llegan mensajes preguntando…" | 4 s |
+| `dm-window` | Lista de chats con formato de app: llega uno nuevo arriba, empuja la lista y sube el contador (`mode=whatsapp` / `iphone`; la marca no la recolorea; `at` por mensaje) | "Me llegan mensajes preguntando…" | 4 s |
 | `emoji-burst` | Emojis que brotan a un costado y suben flotando; etiqueta opcional (`at` = ráfaga o lista) | Emoción, logro, remate, "reacciona si…" | 3.5 s |
 | `step-list` | Pasos 1-2-3 que se revelan uno por uno; el actual se resalta y los anteriores quedan con palomita (`at` por paso) | Explicar un proceso en orden | 4.5 s |
 | `checklist` | Casillas que se van palomeando con contador "2/4"; opcional tachar (`at` por renglón, `reveal`, `strike`) | Lo que hay que llevar o cumplir | 4.5 s |
 | `myth-fact` | El mito se tacha renglón por renglón con sello ✕ y la realidad se despliega debajo (`strike_at`, `fact_at`) | Desmentir una creencia común | 4.8 s |
-| `timeline` | Línea horizontal con hitos fechados; el avance llega a cada punto y resalta el actual (`at` por hito) | Historia o plan en fechas | 4.5 s |
+| `timeline` | Línea con hitos fechados que engrosa al avanzar; cada hito crece y su fecha pasa a negrita (`at` por hito) | Historia o plan en fechas | 4.5 s |
 | `countdown` | Número grande de N a 1 con el nombre de cada puesto y marcadores; sin nombres, cuenta regresiva pura (`at` por puesto) | Top N, contar antes de revelar | 4.5 s |
 | `book-slot` | Reserva: el cursor elige día y hora y da clic; el botón confirma lo elegido (`day_at`, `time_at`, `click_at`) | "Agenda tu clase", "aparta tu cita" | 4 s |
 | `map-pin` | Plano genérico con pin que cae, ruta que se traza, nombre y dirección (`pin_at`, `label_at`, `seed`) | "Estamos en…", ubicación de la sede | 4.5 s |
@@ -76,7 +76,10 @@ Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 los de la marca antes de renderizar (regla de la skill: la paleta sale de la
 conversación).
 
-### Estilo por defecto: "Pino y lima" (las 20 tarjetas de los bloques 1–4)
+### Estilo por defecto: "Pino y lima" (tarjetas de los bloques 1–4)
+
+`dm-window` y `qa-card` salieron de este estilo: imitan el formato de la app (sin
+logos ni nombres de app) para que sea creíble, con colores propios `app_*`.
 
 Desde el bloque A las tarjetas de datos, conversación, estructura y llamado a la
 acción comparten un estilo propio ([bloques/bloque-a.md](bloques/bloque-a.md)):

@@ -1,35 +1,75 @@
 {
   "id": "dm-window",
-  "name": "Bandeja de mensajes directos",
-  "summary": "Ventana de mensajes directos con conversaciones anteriores; llega un mensaje nuevo arriba, empuja la lista, se marca como no leído y el contador sube.",
+  "name": "Lista de chats",
+  "summary": "Pantalla de chats con formato de app de mensajería (mode=whatsapp o iphone): llega un mensaje nuevo arriba, empuja la lista, queda sin leer y el contador sube.",
   "use_when": "La persona cuenta que le escriben por mensaje directo (\"me llegan mensajes preguntando…\") o el resultado de un video: gente que pregunta cómo inscribirse.",
   "avoid_when": "Se quiere mostrar la conversación completa (usa chat-thread) o los mensajes no son reales.",
   "placement": "Arriba, sobre el pelo y la frente (top_pct 12–13). Centro en x_pct 44.5 para librar la columna de botones. 2 anteriores + 1–2 nuevos.",
   "default_duration": 4,
   "params_doc": {
-    "title": "título de la ventana", "badge": "true: contador de no leídos junto al título",
+    "title": "título de la ventana",
+    "badge": "true: contador de no leídos junto al título",
     "threads": "conversaciones que ya estaban: lista de {name, preview, when}",
     "incoming": "mensajes que llegan, el último queda arriba: lista de {name, preview, when, at?}; at = segundo de llegada",
-    "start_at": "segundo del primer mensaje nuevo sin at", "stagger": "segundos entre mensajes nuevos sin at",
+    "start_at": "segundo del primer mensaje nuevo sin at",
+    "stagger": "segundos entre mensajes nuevos sin at",
     "width": "ancho de la ventana en px a 1080 (≤790 deja libre la columna de botones)",
-    "x_pct": "centro horizontal %", "top_pct": "borde superior %",
-    "card": "fondo", "ink": "texto", "accent": "mensaje nuevo: avatar, punto y contador", "label_ink": "texto sobre accent",
-    "track": "avatares y separadores de las conversaciones anteriores", "font": "sans negra: palabras clave y texto corrido (la marca la reemplaza)",
-    "font_display": "serif de display: cifras y títulos grandes", "font_accent": "serif itálica: títulos cortos y acentos"
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "mode": "whatsapp (oscuro, contador verde) | iphone (claro, punto azul). Sin logos ni nombre de app",
+    "search_text": "texto gris del buscador",
+    "edit_text": "solo iphone: enlace arriba a la izquierda",
+    "app_bg": "fondo de la ventana",
+    "app_text": "texto",
+    "app_soft": "texto secundario",
+    "app_line": "separadores y buscador",
+    "app_accent": "no leído: punto, contador y hora",
+    "app_font": "sans del sistema. Los app_* no los pisa la marca: el formato debe parecer la app"
   },
   "defaults": {
-    "title": "Mensajes", "badge": true,
+    "title": "Mensajes",
+    "badge": true,
     "threads": [
-      {"name": "Carlos R.", "preview": "Gracias, ahí nos vemos el lunes 💪", "when": "10:12"},
-      {"name": "Ana P.", "preview": "¿Sigue la promo de inscripción?", "when": "ayer"}
+      {
+        "name": "Carlos R.",
+        "preview": "Gracias, ahí nos vemos el lunes 💪",
+        "when": "10:12"
+      },
+      {
+        "name": "Ana P.",
+        "preview": "¿Sigue la promo de inscripción?",
+        "when": "ayer"
+      }
     ],
     "incoming": [
-      {"name": "Laura G.", "preview": "Hola, vi tu video. ¿Cómo me inscribo?", "when": "ahora"}
+      {
+        "name": "Laura G.",
+        "preview": "Hola, vi tu video. ¿Cómo me inscribo?",
+        "when": "ahora"
+      }
     ],
-    "start_at": 1.0, "stagger": 0.8,
-    "width": 790, "x_pct": 44.5, "top_pct": 12.5,
-    "card": "rgba(23,48,42,0.96)", "ink": "#F2F3EF", "accent": "#C9F05A", "label_ink": "#17302A",
-    "track": "rgba(242,243,239,0.16)", "font": "\"Schibsted Grotesk\", Arial, sans-serif",
-    "font_display": "\"Newsreader\", Georgia, serif", "font_accent": "\"Newsreader\", Georgia, serif"
+    "start_at": 1.0,
+    "stagger": 0.8,
+    "width": 790,
+    "x_pct": 44.5,
+    "top_pct": 12.5,
+    "mode": "whatsapp",
+    "search_text": "Buscar",
+    "edit_text": "Editar",
+    "app_bg": "#111B21",
+    "app_text": "#E9EDEF",
+    "app_soft": "#8696A0",
+    "app_line": "#222E35",
+    "app_accent": "#25D366",
+    "app_font": "-apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+  },
+  "mode_defaults": {
+    "iphone": {
+      "app_bg": "#FFFFFF",
+      "app_text": "#000000",
+      "app_soft": "#8A8A8E",
+      "app_line": "#E5E5EA",
+      "app_accent": "#007AFF"
+    }
   }
 }

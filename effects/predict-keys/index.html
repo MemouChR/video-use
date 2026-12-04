@@ -9,31 +9,22 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .wrap { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center;
-        gap: calc(22 * var(--u)); }
-      .box { border-radius: calc(30 * var(--u)); overflow: hidden;
-        box-shadow: 0 calc(18 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,.35); }
-      .bar { display: flex; align-items: flex-start; gap: calc(22 * var(--u));
-        padding: calc(28 * var(--u)) calc(34 * var(--u)); }
-      .ico { flex: none; position: relative; width: calc(40 * var(--u)); height: calc(40 * var(--u)); margin-top: calc(6 * var(--u)); }
-      .ico::before { content: ""; position: absolute; left: 0; top: 0; width: calc(26 * var(--u)); height: calc(26 * var(--u));
-        border: calc(5 * var(--u)) solid currentColor; border-radius: 50%; }
-      .ico::after { content: ""; position: absolute; left: calc(25 * var(--u)); top: calc(24 * var(--u));
-        width: calc(15 * var(--u)); height: calc(5 * var(--u)); background: currentColor; border-radius: calc(3 * var(--u));
-        transform: rotate(45deg); transform-origin: 0 50%; }
-      .txt { flex: 1; min-width: 0; font-weight: 600; line-height: 1.25; }
-      .caret { display: inline-block; width: calc(4 * var(--u)); height: 1.1em; vertical-align: -0.18em;
-        margin: 0 calc(1 * var(--u)); border-radius: calc(2 * var(--u)); }
-      .hl { border-radius: calc(8 * var(--u)); }
+      .wrap { position: absolute; display: flex; flex-direction: column; align-items: center; gap: calc(22 * var(--u));
+        color: var(--tx); font-family: var(--f); }
+      .box { border-radius: calc(52 * var(--u)); overflow: hidden; background: var(--bg); box-shadow: 0 calc(10 * var(--u)) calc(36 * var(--u)) rgba(0,0,0,.34); }
+      .bar { display: flex; align-items: center; gap: calc(20 * var(--u)); min-height: calc(104 * var(--u)); padding: calc(22 * var(--u)) calc(28 * var(--u)); }
+      svg { flex: none; width: calc(38 * var(--u)); height: calc(38 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+      .ico, .mic, .sg svg { color: var(--so); }
+      .mic { color: var(--ac); }
+      .txt { flex: 1; min-width: 0; line-height: 1.3; }
+      .caret { display: inline-block; width: calc(3 * var(--u)); height: 1.1em; vertical-align: -0.18em; margin: 0 calc(1 * var(--u)); background: var(--ac); }
       .list { overflow: hidden; }
-      .sg { display: flex; align-items: center; gap: calc(22 * var(--u)); padding: calc(16 * var(--u)) calc(34 * var(--u));
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .sg b { font-weight: 800; }
-      .sg i { font-style: normal; flex: none; width: calc(40 * var(--u)); text-align: center; opacity: .45; }
-      .sg span { overflow: hidden; text-overflow: ellipsis; }
-      .key { display: flex; align-items: center; gap: calc(14 * var(--u)); font-weight: 800;
-        padding: calc(18 * var(--u)) calc(40 * var(--u)); border-radius: calc(20 * var(--u));
-        border-bottom: calc(9 * var(--u)) solid rgba(0,0,0,.28); }
+      .sg { display: flex; align-items: center; gap: calc(20 * var(--u)); padding: calc(20 * var(--u)) calc(28 * var(--u)); white-space: nowrap; overflow: hidden; }
+      #sg0 { border-top: calc(2 * var(--u)) solid var(--ln); }
+      .sg b { font-weight: 700; }
+      .sg span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .key { display: flex; align-items: center; gap: calc(14 * var(--u)); font-weight: 700; background: var(--bg);
+        padding: calc(16 * var(--u)) calc(38 * var(--u)); border-radius: calc(18 * var(--u)); border-bottom: calc(8 * var(--u)) solid rgba(0,0,0,.28); }
     </style>
   </head>
   <body>
@@ -41,7 +32,7 @@
          data-width="__W__" data-height="__H__">
       <div id="wrap" class="wrap clip" data-start="0" data-duration="__DUR__" data-track-index="0">
         <div id="box" class="box">
-          <div class="bar"><div id="ico" class="ico"></div><div id="txt" class="txt"></div></div>
+          <div class="bar"><svg class="ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><div id="txt" class="txt"></div><svg viewBox="0 0 24 24" class="mic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></div>
           <div id="list" class="list"></div>
         </div>
         <div id="key" class="key"></div>
@@ -49,34 +40,32 @@
     </div>
     <script>
       const FX = __FX_JSON__;
-      const DUR = __DUR__, U = __U__, H = __H__;
-      const rgba = (hex, a) => { const h = hex.replace("#", ""); const v = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
-        return "rgba(" + (v >> 16 & 255) + "," + (v >> 8 & 255) + "," + (v & 255) + "," + a + ")"; };
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const wrap = document.getElementById("wrap");
       wrap.style.top = (FX.top_pct * H / 100) + "px";
-      wrap.style.fontFamily = FX.font;
+      wrap.style.left = (FX.x_pct * W / 100 - FX.width * U / 2) + "px";
+      [["--bg", FX.app_bg], ["--tx", FX.app_text], ["--so", FX.app_soft], ["--ln", FX.app_line], ["--ac", FX.app_accent], ["--f", FX.app_font]]
+        .forEach(([k, v]) => wrap.style.setProperty(k, v));
       const box = document.getElementById("box");
-      box.style.width = (FX.width * U) + "px"; box.style.background = FX.card; box.style.color = FX.ink;
-      document.getElementById("ico").style.color = FX.ghost;
+      box.style.width = (FX.width * U) + "px";
       const txt = document.getElementById("txt");
       txt.style.fontSize = (FX.size * U) + "px";
       const list = document.getElementById("list");
       const typed = String(FX.typed), pred = String(FX.prediction);
       (FX.suggestions || []).forEach((s, i) => {
         const d = document.createElement("div"); d.className = "sg"; d.id = "sg" + i;
-        d.style.fontSize = (FX.size * 0.72 * U) + "px";
-        d.style.borderTop = (1.5 * U) + "px solid rgba(0,0,0,.08)";
+        d.style.fontSize = (FX.size * 0.79 * U) + "px";
         const k = s.toLowerCase().startsWith(typed.toLowerCase()) ? typed.length : 0;
-        d.innerHTML = "<i>↗</i><span>" + esc(s.slice(0, k)) + "<b>" + esc(s.slice(k)) + "</b></span>";
+        d.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>' + "<span>" + esc(s.slice(0, k)) + "<b>" + esc(s.slice(k)) + "</b></span>";
         list.appendChild(d);
       });
       const listH = list.scrollHeight;
       list.style.height = "0px";
       const key = document.getElementById("key");
       key.innerHTML = esc(FX.key_label) + " <span style='opacity:.7'>⇥</span>";
-      key.style.fontSize = (FX.size * 0.8 * U) + "px";
-      key.style.background = FX.card; key.style.color = FX.ink;
+      key.style.fontSize = (FX.size * 0.9 * U) + "px";
+      if (!FX.key_label) key.style.display = "none";
 
       // timing: typing → ghost + suggestions → key press → accepted
       const t0 = 0.45;
@@ -90,34 +79,30 @@
         const t = tl.time();
         const n = Math.max(0, Math.min(typed.length, Math.floor((t - t0) / FX.char_gap)));
         const blinkOn = (t < tTyped) || (Math.floor((t - tTyped) / 0.45) % 2 === 0);
-        const caret = '<span class="caret" style="background:' + FX.accent + ';opacity:' + (blinkOn ? 1 : 0) + '"></span>';
+        const caret = '<span class="caret" style="opacity:' + (blinkOn ? 1 : 0) + '"></span>';
         let html;
         if (t < tAccept) {
-          const ghost = t >= tGhost ? '<span style="color:' + FX.ghost + '">' + esc(pred) + "</span>" : "";
+          const ghost = t >= tGhost ? '<span style="color:' + FX.app_soft + '">' + esc(pred) + "</span>" : "";
           html = esc(typed.slice(0, n)) + caret + ghost;
         } else {
-          const k = Math.min(1, (t - tAccept) / 0.5);
-          const bg = rgba(FX.accent, (0.22 * (1 - k)).toFixed(3));
-          html = esc(typed) + '<span class="hl" style="background:' + bg + '">' + esc(pred) + "</span>" + caret;
+          html = esc(typed) + esc(pred) + caret;
         }
         txt.innerHTML = html;
         const pressed = t >= tAccept && t < tAccept + 0.18;
-        key.style.background = t >= tAccept ? FX.accent : FX.card;
-        key.style.color = t >= tAccept ? FX.key_ink : FX.ink;
-        key.style.borderBottomWidth = (pressed ? 3 : 9) * U + "px";
+        key.style.background = t >= tAccept ? FX.app_accent : FX.app_bg;
+        key.style.color = t >= tAccept ? FX.app_bg : FX.app_text;
+        key.style.borderBottomWidth = (pressed ? 3 : 8) * U + "px";
       };
       tl.eventCallback("onUpdate", paint);
       tl.from("#box", { y: -40 * U, opacity: 0, scale: 0.94, duration: 0.45, ease: "back.out(1.8)" }, 0.12);
       tl.from("#key", { y: 30 * U, opacity: 0, duration: 0.4, ease: "power3.out" }, tTyped);
       if (listH > 0) {
         tl.to("#list", { height: listH, duration: 0.35, ease: "power3.out" }, tGhost);
-        tl.to("#sg0", { backgroundColor: "rgba(0,0,0,.06)", duration: 0.2 }, tGhost + 0.35);
-        tl.to("#list", { height: 0, duration: 0.3, ease: "power2.in" }, tAccept + 0.05);
+        tl.to("#sg0", { backgroundColor: FX.app_press, duration: 0.12 }, tAccept - 0.15);
+        tl.to("#list", { height: 0, duration: 0.3, ease: "power2.in" }, tAccept + 0.12);
       }
       tl.to("#key", { y: 6 * U, scale: 0.94, duration: 0.08, ease: "power2.out" }, tAccept);
       tl.to("#key", { y: 0, scale: 1, duration: 0.3, ease: "back.out(3)" }, tAccept + 0.1);
-      tl.to("#box", { scale: 1.04, duration: 0.12, ease: "power2.out" }, tAccept + 0.05);
-      tl.to("#box", { scale: 1, duration: 0.35, ease: "elastic.out(1, 0.5)" }, tAccept + 0.17);
       tl.to("#wrap", { opacity: 0, y: -24 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;

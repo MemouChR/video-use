@@ -20,7 +20,9 @@
       .tx { font-weight: 600; font-size: calc(26 * var(--u)); line-height: 1.18;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
       .axis { position: relative; height: calc(52 * var(--u)); }
-      .trk, .fil { position: absolute; top: 50%; height: calc(3 * var(--u)); margin-top: calc(-1.5 * var(--u)); }
+      .trk { position: absolute; top: 50%; height: calc(3 * var(--u)); margin-top: calc(-1.5 * var(--u)); }
+      .fil { position: absolute; top: 50%; height: calc(22 * var(--u)); margin-top: calc(-11 * var(--u)); }
+      .head { position: absolute; top: 50%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 calc(24 * var(--u)) calc(6 * var(--u)) var(--accent); }
       .dot { position: absolute; top: 50%; width: calc(24 * var(--u)); height: calc(24 * var(--u)); margin: calc(-12 * var(--u)) 0 0 calc(-12 * var(--u));
         border-radius: 50%; }
       .dot i { position: absolute; inset: calc(7 * var(--u)); border-radius: 50%; }
@@ -36,7 +38,7 @@
         <div id="ttl" class="ttl ed-ttl"></div>
         <div class="lane">
           <div id="dates" class="dates"></div>
-          <div id="axis" class="axis"><div id="trk" class="trk"></div><div id="fil" class="fil"></div></div>
+          <div id="axis" class="axis"><div id="trk" class="trk"></div><div id="fil" class="fil"></div><div id="head" class="head"></div></div>
           <div id="texts" class="texts"></div>
         </div>
       </div>
@@ -71,7 +73,7 @@
       const cx = i => inner * (i + 0.5) / n;
       const trk = $("trk"), fil = $("fil");
       trk.style.left = fil.style.left = cx(0) + "px";
-      trk.style.width = (cx(n - 1) - cx(0)) + "px";
+      trk.style.width = fil.style.width = (cx(n - 1) - cx(0)) + "px";
       trk.style.background = FX.track; fil.style.background = FX.accent;
       $("axis").insertAdjacentHTML("beforeend", ms.map((m, i) =>
         '<div id="h' + i + '" class="halo" style="left:' + cx(i) + 'px;background:' + FX.accent + '"></div>' +
@@ -102,16 +104,27 @@
           const seg = Math.min(tr, arr[i] - arr[i - 1]);
           x = Math.max(x, (cx(i - 1) - cx(0)) + (cx(i) - cx(i - 1)) * io(cl((t - (arr[i] - seg)) / seg)));
         }
-        fil.style.width = x + "px";
+        // wedge: 3 px at the first milestone, 22 px at the last
+        const len = Math.max(1, cx(n - 1) - cx(0)), th = (3 + 19 * x / len) * U;
+        fil.style.clipPath = "polygon(0px " + (9.5 * U) + "px, " + x + "px " + (11 * U - th / 2) + "px, " + x + "px " + (11 * U + th / 2) + "px, 0px " + (12.5 * U) + "px)";
+        // glowing tip only while the line is travelling
+        const moving = ms.some((m, i) => i > 0 && t > arr[i] - Math.min(tr, arr[i] - arr[i - 1]) && t < arr[i]);
+        const hs = th + 6 * U, head = $("head");
+        head.style.width = head.style.height = hs + "px";
+        head.style.left = (cx(0) + x - hs / 2) + "px"; head.style.marginTop = (-hs / 2) + "px";
+        head.style.opacity = moving ? 1 : 0;
         ms.forEach((m, i) => {
           const r = cl((t - arr[i]) / 0.35);
           const nxt = i + 1 < ms.length ? cl((t - arr[i + 1]) / 0.25) : 0;
           const a = cl((t - arr[i]) / 0.2) * (1 - nxt);
-          $("o" + i).style.transform = "scale(" + (r > 0 ? back(r) * (0.8 + 0.2 * a) : 0) + ")";
+          $("o" + i).style.transform = "scale(" + (r > 0 ? back(r) * (0.75 + 0.5 * i / Math.max(1, n - 1)) * (0.85 + 0.15 * a) : 0) + ")";
           $("c" + i).style.opacity = a;
           $("h" + i).style.transform = "scale(" + (a * (1 + 0.15 * Math.sin(Math.max(0, t - arr[i]) * 6))) + ")";
           $("d" + i).style.opacity = ease(r);
           $("d" + i).style.transform = "translateY(" + (12 * U * (1 - ease(r))) + "px) scale(" + (1 + 0.12 * a) + ")";
+          // weight goes from thin to bold on arrival; the body text uses a stroke so it never rewraps
+          $("d" + i).style.fontWeight = Math.round(300 + 500 * ease(r) * (0.55 + 0.45 * (1 - nxt)));
+          $("x" + i).style.webkitTextStroke = (0.9 * U * a) + "px currentColor";
           $("x" + i).style.opacity = ease(r) * (1 - (1 - dim) * nxt);
           $("x" + i).style.transform = "translateY(" + (-10 * U * (1 - ease(r))) + "px)";
         });

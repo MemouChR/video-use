@@ -9,33 +9,44 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .bubble {
-        position: absolute; display: flex; align-items: center; gap: calc(22 * var(--u));
-        padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(22 * var(--u)) calc(22 * var(--u));
-        border-radius: calc(36 * var(--u));
-        box-shadow: 0 calc(12 * var(--u)) calc(36 * var(--u)) rgba(0,0,0,.35);
-      }
-      .play {
-        flex: none; width: calc(84 * var(--u)); height: calc(84 * var(--u)); border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-      }
-      .tri { width: 0; height: 0; margin-left: calc(6 * var(--u));
-        border-top: calc(16 * var(--u)) solid transparent; border-bottom: calc(16 * var(--u)) solid transparent;
-        border-left: calc(26 * var(--u)) solid #fff; }
-      .bars { display: flex; align-items: center; gap: calc(6 * var(--u)); height: calc(80 * var(--u)); }
-      .bar { width: calc(8 * var(--u)); border-radius: calc(4 * var(--u)); transform-origin: center; }
-      .side { display: flex; flex-direction: column; align-items: flex-end; gap: calc(6 * var(--u));
-        font-size: calc(24 * var(--u)); font-variant-numeric: tabular-nums; }
-      .who { font-weight: 800; font-size: calc(26 * var(--u)); }
+      .bubble { position: absolute; display: flex; align-items: center; gap: calc(22 * var(--u)); background: var(--bg); color: var(--tx);
+        font-family: var(--f); padding: calc(22 * var(--u)) calc(26 * var(--u)); box-shadow: 0 calc(10 * var(--u)) calc(34 * var(--u)) rgba(0,0,0,.34); }
+      .whatsapp { border-radius: calc(26 * var(--u)); border-top-left-radius: calc(4 * var(--u)); }
+      .instagram { border-radius: calc(70 * var(--u)); }
+      .av { flex: none; position: relative; width: calc(104 * var(--u)); height: calc(104 * var(--u)); border-radius: 50%; background: #6B7C85; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: calc(42 * var(--u)); font-weight: 600; }
+      .mic { position: absolute; right: calc(-8 * var(--u)); bottom: calc(-4 * var(--u)); width: calc(42 * var(--u)); height: calc(42 * var(--u));
+        border-radius: 50%; background: var(--badge); display: flex; align-items: center; justify-content: center; }
+      .mic svg { width: 62%; height: 62%; }
+      .instagram .av { display: none; }
+      .play { flex: none; width: calc(64 * var(--u)); height: calc(64 * var(--u)); display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+      .instagram .play { width: calc(84 * var(--u)); height: calc(84 * var(--u)); background: rgba(255,255,255,.22); }
+      .tri { width: 0; height: 0; margin-left: calc(7 * var(--u)); border-top: calc(19 * var(--u)) solid transparent;
+        border-bottom: calc(19 * var(--u)) solid transparent; border-left: calc(30 * var(--u)) solid var(--so); }
+      .instagram .tri { border-left-color: #fff; }
+      .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+      .who { font-weight: 700; font-size: calc(28 * var(--u)); }
+      .wave { position: relative; height: calc(70 * var(--u)); }
+      .bars { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+      .bar { width: calc(7 * var(--u)); border-radius: calc(4 * var(--u)); background: var(--idle); }
+      .knob { position: absolute; top: 50%; width: calc(24 * var(--u)); height: calc(24 * var(--u)); margin: calc(-12 * var(--u)) 0 0 calc(-12 * var(--u));
+        border-radius: 50%; background: var(--ac); }
+      .instagram .knob { display: none; }
+      .meta { display: flex; justify-content: space-between; font-size: calc(23 * var(--u)); color: var(--so); font-variant-numeric: tabular-nums; }
+      .instagram .sent { display: none; }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
       <div id="bubble" class="bubble clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="av" class="av"><span id="ini"></span><span class="mic"><svg viewBox="0 0 24 24" fill="#fff"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0" fill="none" stroke="#fff" stroke-width="2.2"/><rect x="10.9" y="17" width="2.2" height="5"/></svg></span></div>
         <div id="play" class="play"><div class="tri"></div></div>
-        <div id="bars" class="bars"></div>
-        <div class="side"><div id="who" class="who"></div><div id="time">0:00</div></div>
+        <div class="body">
+          <div id="who" class="who"></div>
+          <div class="wave"><div id="bars" class="bars"></div><div id="knob" class="knob"></div></div>
+          <div class="meta"><span id="time">0:00</span><span id="sent" class="sent"></span></div>
+        </div>
       </div>
     </div>
     <script>
@@ -47,16 +58,20 @@
       const b = document.getElementById("bubble");
       b.style.top = (FX.top_pct * H / 100) + "px";
       if (FX.align === "right") b.style.right = (60 * U) + "px"; else b.style.left = (60 * U) + "px";
-      b.style.background = FX.bubble; b.style.color = FX.ink; b.style.fontFamily = FX.font;
-      document.getElementById("play").style.background = FX.accent;
+      b.classList.add(FX.mode === "instagram" ? "instagram" : "whatsapp");
+      b.style.width = (FX.width * U) + "px";
+      [["--bg", FX.app_bg], ["--tx", FX.app_text], ["--so", FX.app_soft], ["--idle", FX.app_idle], ["--ac", FX.app_accent], ["--badge", FX.app_badge], ["--f", FX.app_font]]
+        .forEach(([k, v]) => b.style.setProperty(k, v));
       document.getElementById("who").textContent = FX.who;
+      document.getElementById("ini").textContent = String(FX.who).trim().charAt(0).toUpperCase();
+      document.getElementById("sent").textContent = FX.sent_at;
       const bars = document.getElementById("bars");
       const heights = [];
       for (let i = 0; i < FX.bars; i++) {
         const d = document.createElement("div"); d.className = "bar"; d.id = "b" + i;
         const h = 0.25 + 0.75 * Math.abs(Math.sin(i * 0.7)) * (0.5 + 0.5 * rand());
         heights.push(h);
-        d.style.height = (h * 80 * U) + "px"; d.style.background = FX.idle; bars.appendChild(d);
+        d.style.height = (h * 70 * U) + "px"; bars.appendChild(d);
       }
       const secs = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
@@ -68,19 +83,22 @@
       tl.to("#play", { scale: 1, duration: 0.25, ease: "back.out(3)" }, playAt - 0.02);
       for (let i = 0; i < FX.bars; i++) {
         const at = playAt + (i / FX.bars) * playDur;
-        tl.to("#b" + i, { backgroundColor: FX.accent, duration: 0.08 }, at);
+        tl.to("#b" + i, { backgroundColor: FX.app_accent, duration: 0.08 }, at);
         tl.to("#b" + i, { scaleY: 1.35, duration: 0.08, ease: "power1.out" }, at);
         tl.to("#b" + i, { scaleY: 1, duration: 0.2, ease: "power1.in" }, at + 0.08);
       }
       const paint = () => {
         const p = Math.min(1, Math.max(0, (tl.time() - playAt) / playDur));
-        document.getElementById("time").textContent = secs(FX.seconds * p);
+        // before play the app shows the total length; while playing, the elapsed time
+        document.getElementById("time").textContent = secs(tl.time() < playAt ? FX.seconds : FX.seconds * p);
+        document.getElementById("knob").style.left = (p * 100) + "%";
       };
       tl.eventCallback("onUpdate", paint);
       tl.to("#bubble", { opacity: 0, y: -20 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
       tl.seek(0);
+      paint();
     </script>
   </body>
 </html>

@@ -1,20 +1,54 @@
 {
   "id": "voice-note",
   "name": "Nota de voz",
-  "summary": "Burbuja de nota de voz tipo chat: entra, se oprime play y la onda se ilumina de izquierda a derecha con el reloj corriendo.",
+  "summary": "Nota de voz con formato de app (mode=whatsapp o instagram): entra, se oprime play y la onda avanza con el reloj. Sin logos ni nombre de app.",
   "use_when": "La persona cita un audio de cliente, un mensaje que le mandaron o 'me llegó este audio'.",
   "avoid_when": "Nadie habla de un mensaje; se vuelve decorado.",
-  "placement": "Tercio superior, a la izquierda o derecha (align).",
+  "placement": "Tercio superior, a la izquierda o derecha (align). Ancho 760 px a 1080.",
   "default_duration": 4,
   "params_doc": {
-    "who": "nombre arriba del tiempo", "seconds": "duración que muestra el reloj al final",
-    "bars": "número de barras de la onda", "align": "left | right", "top_pct": "posición vertical %",
-    "bubble": "fondo de la burbuja", "ink": "texto", "accent": "botón y barras reproducidas",
-    "idle": "barras sin reproducir", "font": "familia tipográfica", "seed": "semilla de la onda"
+    "mode": "whatsapp (burbuja oscura con avatar y micrófono) | instagram (píldora con degradado)",
+    "who": "nombre de quien manda el audio",
+    "seconds": "duración que muestra el reloj al final",
+    "bars": "número de barras de la onda",
+    "sent_at": "hora de envío (solo whatsapp)",
+    "align": "left | right",
+    "top_pct": "posición vertical %",
+    "width": "ancho en px a 1080 (≤790)",
+    "app_bg": "fondo de la burbuja (admite degradado CSS)",
+    "app_text": "texto",
+    "app_soft": "hora y duración",
+    "app_idle": "barras sin reproducir",
+    "app_accent": "barras reproducidas y punto de avance",
+    "app_badge": "insignia del micrófono",
+    "app_font": "sans del sistema. Los app_* no los pisa la marca: el formato debe parecer la app",
+    "seed": "semilla de la onda"
   },
   "defaults": {
-    "who": "Cliente", "seconds": 14, "bars": 34, "align": "left", "top_pct": 9,
-    "bubble": "#FFFFFF", "ink": "#111111", "accent": "#25D366", "idle": "#C9CED6",
-    "font": "Inter, Helvetica, Arial, sans-serif", "seed": 3
+    "mode": "whatsapp",
+    "who": "Cliente",
+    "seconds": 14,
+    "bars": 34,
+    "sent_at": "5:42 p.m.",
+    "align": "left",
+    "top_pct": 9,
+    "width": 760,
+    "app_bg": "#202C33",
+    "app_text": "#E9EDEF",
+    "app_soft": "#8696A0",
+    "app_idle": "#5B6B74",
+    "app_accent": "#53BDEB",
+    "app_badge": "#25D366",
+    "app_font": "-apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+    "seed": 3
+  },
+  "mode_defaults": {
+    "instagram": {
+      "app_bg": "linear-gradient(100deg,#7B2FF7,#4F5BD5 55%,#3A8BF0)",
+      "app_text": "#FFFFFF",
+      "app_soft": "rgba(255,255,255,.82)",
+      "app_idle": "rgba(255,255,255,.42)",
+      "app_accent": "#FFFFFF"
+    }
   }
 }

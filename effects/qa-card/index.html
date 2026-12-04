@@ -9,65 +9,60 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
       #root { position: relative; width: 100%; height: 100%; }
-      .card { position: absolute; padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(36 * var(--u)); }
-      .top { display: flex; align-items: baseline; gap: calc(16 * var(--u));
-        margin-bottom: calc(16 * var(--u)); padding-right: calc(80 * var(--u)); }
-      .lbl { flex: none; font-weight: 600; font-size: calc(25 * var(--u)); letter-spacing: 0; }
-      .hd { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(26 * var(--u)); color: var(--soft);
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .qm { position: absolute; right: calc(40 * var(--u)); top: calc(10 * var(--u)); font-family: var(--fd); font-weight: 700;
-        font-variation-settings: "opsz" 36; font-size: calc(140 * var(--u)); line-height: 1; }
-      .q { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(50 * var(--u)); line-height: 1.1; letter-spacing: -.01em;
-        padding-right: calc(80 * var(--u)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-      .ans { overflow: hidden; }
-      .ansin { display: flex; gap: calc(22 * var(--u)); margin-top: calc(22 * var(--u)); padding-top: calc(20 * var(--u));
-        border-top: calc(1.5 * var(--u)) solid var(--rule); }
-      .bar { flex: none; width: calc(4 * var(--u)); transform-origin: 50% 0%; }
-      .al { font-weight: 600; font-size: calc(23 * var(--u)); letter-spacing: 0; margin-bottom: calc(8 * var(--u)); }
-      .a { font-weight: 600; font-size: calc(33 * var(--u)); line-height: 1.28;
+      .card { position: absolute; display: flex; flex-direction: column; align-items: center; font-family: var(--f); text-align: center; }
+      .box { position: relative; width: 100%; margin-top: calc(50 * var(--u)); border-radius: calc(34 * var(--u)); background: var(--bg);
+        box-shadow: 0 calc(12 * var(--u)) calc(36 * var(--u)) rgba(0,0,0,.34); }
+      .av { position: absolute; left: 50%; top: calc(-50 * var(--u)); width: calc(100 * var(--u)); height: calc(100 * var(--u));
+        margin-left: calc(-50 * var(--u)); border-radius: 50%; background: #6B7C85; color: #fff; border: calc(6 * var(--u)) solid var(--bg);
+        display: flex; align-items: center; justify-content: center; font-size: calc(42 * var(--u)); font-weight: 700; z-index: 1; }
+      .top { background: var(--head); color: var(--headtx); border-radius: calc(34 * var(--u)) calc(34 * var(--u)) 0 0;
+        padding: calc(62 * var(--u)) calc(32 * var(--u)) calc(22 * var(--u)); font-size: calc(32 * var(--u)); font-weight: 700; }
+      .main { padding: calc(24 * var(--u)) calc(40 * var(--u)) calc(22 * var(--u)); }
+      .q { color: var(--tx); font-weight: 700; font-size: calc(43 * var(--u)); line-height: 1.2;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .hd { margin-top: calc(14 * var(--u)); color: var(--so); font-size: calc(24 * var(--u)); }
+      .ans { overflow: hidden; width: 100%; }
+      .ansin { margin: calc(18 * var(--u)) auto 0; width: fit-content; max-width: 100%; background: var(--rbg); color: var(--rtx);
+        border-radius: calc(24 * var(--u)); padding: calc(22 * var(--u)) calc(32 * var(--u)); }
+      .al { font-size: calc(23 * var(--u)); opacity: .7; margin-bottom: calc(6 * var(--u)); }
+      .a { font-weight: 600; font-size: calc(34 * var(--u)); line-height: 1.3;
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     </style>
-    <!-- fx:editorial -->
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
-      <div id="card" class="card ed clip" data-start="0" data-duration="__DUR__" data-track-index="0">
-        <div id="qm" class="qm">?</div>
-        <div id="top" class="top"><div id="lbl" class="lbl"></div><div id="hd" class="hd"></div></div>
-        <div id="q" class="q"></div>
-        <div id="ans" class="ans"><div class="ansin"><div id="bar" class="bar"></div><div><div id="al" class="al"></div><div id="a" class="a"></div></div></div></div>
+      <div id="card" class="card clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="box" class="box">
+          <div id="av" class="av"></div>
+          <div id="top" class="top"></div>
+          <div class="main"><div id="q" class="q"></div><div id="hd" class="hd"></div></div>
+        </div>
+        <div id="ans" class="ans"><div class="ansin"><div id="al" class="al"></div><div id="a" class="a"></div></div></div>
       </div>
     </div>
     <script>
       const FX = __FX_JSON__;
       const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
       const $ = id => document.getElementById(id);
-      // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
-      const edVars = el => {
-        const serif = '"Newsreader", Georgia, serif';
-        const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
-          "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
-        for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);
-      };
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const cw = FX.width * U;
       const card = $("card");
       card.style.width = cw + "px";
       card.style.left = (FX.x_pct * W / 100 - cw / 2) + "px";
       card.style.top = (FX.top_pct * H / 100) + "px";
-      edVars(card);
-      $("qm").style.color = FX.accent;
-      if (FX.label) { $("lbl").textContent = FX.label; $("lbl").style.color = FX.accent; }
-      else $("lbl").style.display = "none";
-      if (FX.handle) $("hd").textContent = FX.handle; else $("hd").style.display = "none";
-      if (!FX.label && !FX.handle) $("top").style.display = "none";
+      [["--head", FX.app_head], ["--headtx", FX.app_head_text], ["--bg", FX.app_bg], ["--tx", FX.app_text], ["--so", FX.app_soft],
+       ["--rbg", FX.app_reply_bg], ["--rtx", FX.app_reply_text], ["--f", FX.app_font]].forEach(([k, v]) => card.style.setProperty(k, v));
+      if (FX.label) $("top").textContent = FX.label;
+      else $("top").style.cssText = "height:" + (60 * U) + "px;padding:0;background:transparent";
+      const who = String(FX.handle || "").replace(/^@/, "");
+      if (who) { $("av").textContent = who.charAt(0).toUpperCase(); $("hd").textContent = FX.handle; }
+      else { $("av").style.display = "none"; $("hd").style.display = "none"; }
       const spans = txt => String(txt || "").split(/\s+/).filter(Boolean);
       const qw = spans(FX.question), aw = spans(FX.answer);
       $("q").innerHTML = qw.map((w, i) => '<span id="q' + i + '">' + esc(w) + '</span>').join(" ");
       $("a").innerHTML = aw.map((w, i) => '<span id="a' + i + '">' + esc(w) + '</span>').join(" ");
-      $("bar").style.background = FX.accent;
-      if (FX.answer_label) { $("al").textContent = FX.answer_label; $("al").style.color = FX.accent; } else $("al").style.display = "none";
+      if (FX.answer_label) $("al").textContent = FX.answer_label; else $("al").style.display = "none";
       const hasA = aw.length > 0;
       if (!hasA) $("ans").style.display = "none";
 
@@ -80,14 +75,13 @@
 
       const tl = gsap.timeline({ paused: true });
       tl.from("#card", { y: 40 * U, opacity: 0, scale: 0.95, duration: 0.5, ease: "back.out(1.6)" }, 0.12);
-      tl.from("#qm", { scale: 0.3, opacity: 0, rotation: 25, duration: 0.45, ease: "back.out(2.5)" }, 0.3);
-      if (FX.label) tl.from("#lbl", { x: -16 * U, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.25);
+      if (who) tl.from("#av", { scale: 0, duration: 0.4, ease: "back.out(2.5)" }, 0.3);
       if (qg > 0) qw.forEach((w, i) => tl.from("#q" + i, { opacity: 0, y: 10 * U, duration: 0.25, ease: "power2.out" }, qAt + i * qg));
       else tl.from("#q", { opacity: 0, y: 12 * U, duration: 0.3, ease: "power2.out" }, qAt);
       if (hasA) {
         tl.fromTo("#ans", { height: 0 }, { height: "auto", duration: 0.45, ease: "power3.out" }, aAt);
-        tl.from("#bar", { scaleY: 0, duration: 0.4, ease: "power3.out" }, aAt + 0.1);
-        if (FX.answer_label) tl.from("#al", { opacity: 0, x: -10 * U, duration: 0.25, ease: "power2.out" }, aAt + 0.15);
+        tl.from(".ansin", { scale: 0.8, duration: 0.4, ease: "back.out(2)" }, aAt + 0.05);
+        if (FX.answer_label) tl.from("#al", { opacity: 0, duration: 0.25, ease: "power2.out" }, aAt + 0.15);
         aw.forEach((w, i) => tl.from("#a" + i, { opacity: 0, y: 8 * U, duration: 0.25, ease: "power2.out" }, aAt + 0.4 + i * wg));
       }
       tl.to("#card", { opacity: 0, y: -30 * U, duration: 0.3, ease: "power2.in" }, DUR - 0.35);
