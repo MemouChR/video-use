@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=__W__, height=__H__" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
     <style>
       :root { --u: calc(__U__ * 1px); }
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -60,7 +61,9 @@
       tl.fromTo("#word", { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.18, ease: "power4.in" }, hit - 0.12);
       // shake after the slam
       [8, -7, 5, -3, 0].forEach((x, i) => tl.to("#word", { x: x * U, y: -x * 0.5 * U, duration: 0.04, ease: "none" }, hit + 0.06 + i * 0.04));
-      tl.to("#word", { opacity: 0, scale: 0.94, duration: 0.25, ease: "power2.in" }, DUR - 0.3);
+      // mode=ink: matte.py ink-frame cuts back to the live shot at DUR - 0.3; the word goes with it
+      if (FX.mode === "ink") tl.set("#word", { opacity: 0 }, DUR - 0.3);
+      else tl.to("#word", { opacity: 0, scale: 0.94, duration: 0.25, ease: "power2.in" }, DUR - 0.3);
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
       tl.seek(0);

@@ -8,10 +8,12 @@
   "default_duration": 3.5,
   "params_doc": {
     "masthead": "nombre de la cabecera (inventado, nunca uno real)", "date": "fecha o edición", "kicker": "antetítulo (sección)",
-    "headline": "titular", "sub": "bajada", "photo": "ruta o URL de una imagen para la foto (vacía = recuadro con tono)",
+    "headline": "titular", "sub": "bajada", "photo": "ruta o URL de la foto; una ruta local se copia al slot (assets/). Para la foto de la persona en semitono: matte.py halftone base.mp4 --at <s> -o foto.png",
     "caption": "pie de foto", "width": "ancho de la página en px a 1080", "top_pct": "posición vertical %",
     "paper": "color del papel", "ink": "tinta", "accent": "color del antetítulo", "headline_size": "tamaño del titular en px a 1080",
-    "spin": "vueltas al entrar", "serif": "tipografía de cabecera y titular", "font": "tipografía del texto", "seed": "semilla de las columnas"
+    "spin": "vueltas al entrar", "serif": "tipografía de cabecera y titular", "font": "tipografía del texto", "seed": "semilla de las columnas",
+    "photo_height": "alto de la foto en px a 1080",
+    "photo_layout": "side = foto a la izquierda y dos columnas; center = foto al centro entre dos columnas (mejor para la persona)"
   },
   "defaults": {
     "masthead": "El Heraldo del Barrio", "date": "Lunes 12 de enero · Edición especial", "kicker": "Negocios locales",
@@ -20,6 +22,9 @@
     "photo": "", "caption": "La sala de espera, el primer día de clases.",
     "width": 840, "top_pct": 9,
     "paper": "#F2EEE3", "ink": "#1A1A1A", "accent": "#B3261E", "headline_size": 78,
-    "spin": 2, "serif": "Georgia, 'Times New Roman', serif", "font": "Inter, Helvetica, Arial, sans-serif", "seed": 8
-  }
+    "spin": 2, "serif": "Georgia, 'Times New Roman', serif", "font": "Inter, Helvetica, Arial, sans-serif", "seed": 8,
+    "photo_height": 270,
+    "photo_layout": "side"
+  },
+  "file_params": ["photo"]
 }

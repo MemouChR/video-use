@@ -11,13 +11,15 @@
     "radius_x": "radio horizontal px a 1080", "radius_y": "radio vertical px a 1080",
     "turns": "vueltas en toda la duración", "phase": "ángulo inicial en radianes",
     "size": "tamaño de letra", "ring": "color del anillo", "chip": "fondo etiqueta", "ink": "texto etiqueta",
-    "chip_alt": "fondo alterno", "ink_alt": "texto alterno", "font": "familia tipográfica"
+    "chip_alt": "fondo alterno", "ink_alt": "texto alterno", "font": "familia tipográfica",
+    "layer": "all = todo en una capa; back = solo la mitad de atrás; front = solo la de adelante. Para que pasen detrás de la cabeza: back, luego matte.py cutout, luego front (mismos params)"
   },
   "defaults": {
     "items": ["Ventas", "Agenda", "Pagos", "WhatsApp", "Reportes"],
     "center_x": 0.5, "center_y": 0.33, "radius_x": 430, "radius_y": 120,
     "turns": 0.6, "phase": 0.3, "size": 34,
     "ring": "rgba(255,255,255,0.35)", "chip": "#FFFFFF", "ink": "#111111",
-    "chip_alt": "#111111", "ink_alt": "#FFFFFF", "font": "Inter, Helvetica, Arial, sans-serif"
+    "chip_alt": "#111111", "ink_alt": "#FFFFFF", "font": "Inter, Helvetica, Arial, sans-serif",
+    "layer": "all"
   }
 }

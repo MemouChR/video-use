@@ -155,20 +155,54 @@ def cmd_show(a: argparse.Namespace) -> None:
     print(json.dumps(meta, ensure_ascii=False, indent=2))
 
 
+def merge_params(meta: dict, given: dict) -> dict:
+    """defaults <- mode_defaults[mode] <- given.
+
+    An effect with several looks (`mode`) keeps one `defaults` (every key, the
+    original look) and lists in `mode_defaults` only what a mode changes
+    (colours, fonts...). Whatever is given explicitly wins over both, so a
+    brand theme or a hand-written param is never overridden by the mode.
+    """
+    params = dict(meta.get("defaults", {}))
+    mode = given.get("mode", params.get("mode"))
+    modes = meta.get("mode_defaults", {})
+    if mode not in (None, "") and modes and mode not in modes and mode != params.get("mode"):
+        sys.exit(f"{meta['id']}: unknown mode '{mode}'. Modes: {', '.join(sorted(modes))}")
+    params.update(modes.get(mode, {}))
+    params.update(given)
+    return params
+
+
+def install_files(meta: dict, params: dict, slot: Path) -> None:
+    """Params listed in `file_params` (e.g. press-front `photo`) may be a local
+    file: it is copied into <slot>/assets/ and the param points at the copy, so
+    the render does not depend on the caller's working directory."""
+    for key in meta.get("file_params", []):
+        val = params.get(key)
+        if not isinstance(val, str) or not val or "://" in val or val.startswith("data:"):
+            continue
+        src = Path(val).expanduser()
+        if not src.is_absolute() and (slot / src).exists():
+            continue                                  # already relative to the slot
+        if not src.exists():
+            sys.exit(f"{key}: file not found: {src}")
+        (slot / "assets").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, slot / "assets" / src.name)
+        params[key] = f"assets/{src.name}"
+
+
 def cmd_build(a: argparse.Namespace) -> None:
     meta, src = load_effect(a.effect)
-    params = dict(meta.get("defaults", {}))
-    explicit: set[str] = set()
+    given: dict = {}
     if a.params:
-        p_file = json.loads(Path(a.params).read_text(encoding="utf-8"))
-        params.update(p_file)
-        explicit.update(p_file)
+        given.update(json.loads(Path(a.params).read_text(encoding="utf-8")))
     for kv in a.set or []:
         if "=" not in kv:
             sys.exit(f"bad --set '{kv}', expected key=value")
         k, v = kv.split("=", 1)
-        params[k] = coerce(v)
-        explicit.add(k)
+        given[k] = coerce(v)
+    explicit: set[str] = set(given)
+    params = merge_params(meta, given)
     # brand font: unless `font` was set explicitly, put the family first in it
     if a.font_file and "font" in params and "font" not in explicit:
         params["font"] = f'"{a.font_name}", {params["font"]}'
@@ -194,6 +228,7 @@ def cmd_build(a: argparse.Namespace) -> None:
             shutil.copytree(f, dst, dirs_exist_ok=True)
         else:
             shutil.copy2(f, dst)
+    install_files(meta, params, slot)
 
     template = (src / "index.html").read_text(encoding="utf-8")
     html = render_html(template, params, w, h, dur)

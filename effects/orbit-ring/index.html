@@ -28,6 +28,10 @@
       const ring = document.getElementById("ring");
       Object.assign(ring.style, { left: (cx - rx) + "px", top: (cy - ry) + "px", width: 2 * rx + "px", height: 2 * ry + "px",
         border: (3 * U) + "px dashed " + FX.ring });
+      // layer=back / front: only the half behind / in front of the head, to sandwich a matte.py cutout between them
+      const LAYER = FX.layer || "all";
+      if (LAYER === "back") ring.style.clipPath = "inset(0 0 50% 0)";
+      if (LAYER === "front") ring.style.clipPath = "inset(50% 0 0 0)";
       const chips = document.getElementById("chips");
       const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
       const els = FX.items.map((t, i) => {
@@ -51,6 +55,7 @@
           e.style.transform = `translate(${x}px, ${y}px) scale(${depth})`;
           e.style.zIndex = front ? 2 : 0;
           e.style.filter = front ? "none" : "brightness(.75)";
+          e.style.visibility = (LAYER === "back" && front) || (LAYER === "front" && !front) ? "hidden" : "visible";
         });
       };
       tl.eventCallback("onUpdate", paint);

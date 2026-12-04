@@ -12,12 +12,33 @@
     "drop_gap": "segundos entre billetes", "bill_width": "ancho del billete en px a 1080", "size": "tamaño del total en px a 1080",
     "top_pct": "posición vertical %", "paper": "color del billete", "paper_ink": "tinta del billete",
     "ink": "color del total", "accent": "fondo de la etiqueta", "label_ink": "texto de la etiqueta",
-    "font": "familia tipográfica", "seed": "semilla del abanico"
+    "font": "familia tipográfica", "seed": "semilla del abanico",
+    "mode": "bills = billetes que caen y se apilan; portrait = billete a pantalla completa con la cara grabada (va encima de matte.py engrave, mismos oval_* y wipe*)",
+    "issuer": "portrait: texto arriba del óvalo (inventado, nunca un banco real)",
+    "oval_y": "portrait: centro del óvalo, fracción de H (igual que engrave --oval-y)",
+    "oval_w": "portrait: ancho del óvalo px a 1080",
+    "oval_h": "portrait: alto del óvalo px a 1080",
+    "wipe_at": "portrait: segundo en que entra la cortina (igual que engrave --wipe-at)",
+    "wipe": "portrait: duración de la cortina de entrada y de salida",
+    "font_display": "portrait: serif de las cifras",
+    "font_accent": "portrait: serif itálica del texto de arriba"
   },
   "defaults": {
     "value": 500, "count": 6, "prefix": "$", "suffix": "", "label": "extra cada mes",
     "drop_gap": 0.17, "bill_width": 540, "size": 120, "top_pct": 60,
     "paper": "#7BC47F", "paper_ink": "#1F5130", "ink": "#FFFFFF", "accent": "#FFD400", "label_ink": "#111111",
-    "font": "Inter, Helvetica, Arial, sans-serif", "seed": 11
+    "font": "Inter, Helvetica, Arial, sans-serif", "seed": 11,
+    "mode": "bills",
+    "issuer": "Banco de la constancia",
+    "oval_y": 0.4,
+    "oval_w": 620,
+    "oval_h": 800,
+    "wipe_at": 0.15,
+    "wipe": 0.35,
+    "font_display": "\"Newsreader\", Georgia, serif",
+    "font_accent": "\"Newsreader\", Georgia, serif"
+  },
+  "mode_defaults": {
+    "portrait": {"paper": "#F2F3EF", "ink": "#17302A", "accent": "#C9F05A", "label_ink": "#17302A", "size": 150, "font": "\"Schibsted Grotesk\", Helvetica, Arial, sans-serif"}
   }
 }
