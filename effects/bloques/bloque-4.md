@@ -77,7 +77,8 @@ Tramo de 6 s copiado de `reel-6390-final.mp4` (Creation-vids, primer plano
 vertical 1080×1920, con sus subtítulos ya quemados; el original no se tocó); cada
 efecto compuesto con `ffmpeg ... -c:v libvpx-vp9 -i render.webm -filter_complex
 overlay` y revisado en 3 cuadros (entrando, a medias, completo) y sobre fondo
-neutro. Los cuadros con la persona se quedaron fuera del repo: un PNG por efecto en
+neutro. Esta tabla es de la primera versión (tarjeta clara); la revisión con el
+estilo de fábrica actual está en la sección siguiente. Los cuadros con la persona se quedaron fuera del repo: un PNG por efecto en
 su momento más completo y `hoja.png`, en
 `C:\Users\Administrador\Proyectos\activos\Creation-vids\output\efectos-bloques\bloque-4\`
 (carpeta ignorada por git en Creation-vids, solo local).
@@ -89,6 +90,25 @@ su momento más completo y `hoja.png`, en
 | `schedule` | Bien con 3 renglones y nota: termina en ~y 640. Probado también en 1920×1080 (`width=1000`, `x_pct=50`, `top_pct=8`) | — |
 | `qr-code` | Bien: la tarjeta más baja del bloque (termina en ~y 550). El cuadro final, ya compuesto sobre el reel, se decodifica con OpenCV (`cv2.QRCodeDetector`) y devuelve la liga exacta; también una liga de 122 caracteres en versión ≥ 7 con `ecc=Q` sobre tarjeta oscura | — |
 | `spots-left` | Bien: termina en ~y 685. Probado con 20 lugares (2 filas de 10) y bajando a 1 ("lugar disponible", `label_one`) | — |
+
+## Revisión con el estilo de fábrica "Pino y lima" (bloque A)
+
+El bloque A repintó estos cinco (`b7b6a89`: tarjeta pino `rgba(23,48,42,0.96)`,
+tinta `#F2F3EF`, acento lima `#C9F05A`, Bodoni Moda + Archivo). Se volvieron a
+renderizar, componer sobre el mismo tramo del 6390 y revisar en 3 cuadros; la hoja
+de arriba ya es la nueva. No hizo falta cambiar ninguna plantilla.
+
+| id | Termina en (antes → ahora) | Veredicto |
+| --- | --- | --- |
+| `book-slot` | ~y 660 → ~y 688 | Bien. El botón apagado antes de elegir hora se lee como desactivado (lima al 40 %) |
+| `map-pin` | ~y 680 → ~y 725 | Bien, el más alto del bloque; sigue sobre la frente. Ruta y pin en lima resaltan sobre las manzanas; el pulso del pin queda tenue |
+| `schedule` | ~y 640 → ~y 636 | Bien |
+| `qr-code` | ~y 550 → ~y 566 | Bien. La placa del QR sale clara aunque la tarjeta sea oscura (la plantilla invierte solo el QR). OpenCV lo decodifica sobre el reel, también la liga de 122 caracteres con `ecc=Q` |
+| `spots-left` | ~y 685 → ~y 709 | Bien |
+
+Los márgenes editoriales bajaron las tarjetas 15–45 px. Con más texto que el de
+ejemplo (`map-pin` con nombre de 2 renglones y nota larga) hay que vigilar que no
+pase de ~y 740.
 
 ## Hallazgos
 
