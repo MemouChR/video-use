@@ -29,8 +29,8 @@
     "contact": "Mamá de Sofi", "status": "en línea", "initials": "",
     "typing": 0.6, "gap": 0.7, "start_at": 0.3, "ticks": true, "time": "5:42 p. m.",
     "width": 790, "x_pct": 44.5, "top_pct": 12.5,
-    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "accent": "#D9773F", "label_ink": "#1C1F1A",
-    "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
-    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
+    "card": "rgba(23,48,42,0.96)", "ink": "#F2F3EF", "accent": "#C9F05A", "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif",
+    "font_display": "\"Newsreader\", Georgia, serif", "font_accent": "\"Newsreader\", Georgia, serif"
   }
 }

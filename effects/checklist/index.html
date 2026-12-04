@@ -40,7 +40,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

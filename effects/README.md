@@ -73,42 +73,44 @@ Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 los de la marca antes de renderizar (regla de la skill: la paleta sale de la
 conversación).
 
-### Estilo editorial (por defecto en las 20 tarjetas de los bloques 1–4)
+### Estilo por defecto: "Pino y lima" (las 20 tarjetas de los bloques 1–4)
 
 Desde el bloque A las tarjetas de datos, conversación, estructura y llamado a la
-acción comparten un estilo de revista, no de app
-([bloques/bloque-a.md](bloques/bloque-a.md)):
+acción comparten un estilo propio ([bloques/bloque-a.md](bloques/bloque-a.md)):
+verde pino profundo, blanco frío y un acento lima; serif de lectura para cifras y
+títulos, grotesca clara para el texto.
 
 | Rol | Param | Default | Uso |
 | --- | --- | --- | --- |
-| Fondo de la tarjeta | `card` | `rgba(28,31,26,0.95)` (tinta musgo, bajo brillo) | Placa |
-| Texto | `ink` | `#F0E7D4` (papel/crema) | Texto; los filetes salen de `ink` al 30 % |
-| Acento cálido | `accent` | `#D9773F` (terracota) | Cifra principal, antetítulos, lo elegido |
-| Texto sobre acento | `label_ink` | `#1C1F1A` | Botón, insignia, palomita sobre `accent` |
-| Pistas | `track` | `rgba(240,231,212,0.16)` | Barras vacías, celdas |
-| Sans negra | `font` | `"Archivo"` | Palabras clave, texto corrido, antetítulos espaciados |
-| Serif de display | `font_display` | `"Bodoni Moda"` | Cifras y números grandes |
-| Serif itálica | `font_accent` | `"Bodoni Moda"` (itálica) | Títulos, citas, notas |
+| Fondo de la tarjeta | `card` | `rgba(23,48,42,0.96)` (pino `#17302A`) | Placa |
+| Texto | `ink` | `#F2F3EF` (blanco frío, sin tinte cálido) | Texto; filetes y texto tenue salen de `ink` |
+| Acento | `accent` | `#C9F05A` (lima) | Cifra principal, etiquetas, lo elegido, estrellas |
+| Texto sobre acento | `label_ink` | `#17302A` | Botón, insignia, palomita sobre `accent` |
+| Pistas | `track` | `rgba(242,243,239,0.16)` | Barras vacías, celdas |
+| Sans | `font` | `"Schibsted Grotesk"` | Palabras clave, texto corrido, etiquetas |
+| Serif de display | `font_display` | `"Newsreader"` | Cifras y números grandes |
+| Serif itálica | `font_accent` | `"Newsreader"` (itálica) | Títulos, citas, notas |
 
-Reglas del estilo: esquinas casi rectas (2–4 px), sombra mínima, filete interior de
-1.5 px a 12 px del borde (marco de revista) y filetes entre renglones; márgenes de
-40–48 px; antetítulos en mayúsculas con 0.2 em de espaciado; cifras en serif con
-eje óptico `opsz` 11 (los trazos finos de un Bodoni de titular desaparecen en
-video: con `opsz` alto el "4" se lee "1").
+Contraste: texto/placa 12.6:1, acento/placa 10.8:1, `label_ink`/acento 10.8:1.
 
-**Fuentes, sin internet.** `effects/_editorial/fonts/` trae Bodoni Moda (redonda e
-itálica) y Archivo, variables, subconjunto latino (acentos y ñ), ambas con licencia
-SIL Open Font License 1.1 (`OFL-*.txt` al lado; origen: paquetes `@fontsource-variable`
-5.3.0). Si la plantilla tiene `<!-- fx:editorial -->`, `effect.py` copia las
-fuentes a `<slot>/fonts/` e inserta `effects/_editorial/editorial.css`
-(`@font-face` + clases `.ed`, `.ed-kick`, `.ed-ttl`, `.ed-num`, `.ed-sm`,
-`.ed-key`). Las tres voces llegan como variables CSS (`--fs`, `--fd`, `--fa`) y los
-colores como `--card`, `--ink`, `--accent`, `--label`.
+Reglas del estilo: esquinas de 6 px, sombra corta (`0 4px 14px` al 16 %), sin marco
+interior; filetes finos solo entre renglones; márgenes de 40–48 px; etiquetas en
+caja de oración, sin mayúsculas espaciadas; numeración (1, 2, 3) solo donde hay
+orden real. Cifras con eje óptico `opsz` 36 y serif chica con `opsz` 16.
+
+**Fuentes, sin internet.** `effects/_editorial/fonts/` trae Newsreader (redonda e
+itálica, ejes `opsz` y `wght`, Production Type) y Schibsted Grotesk (eje `wght`,
+Schibsted), subconjunto latino (acentos y ñ), ambas con licencia SIL Open Font
+License 1.1 (`OFL-*.txt` al lado; origen: paquetes `@fontsource-variable` 5.3.0).
+Si la plantilla tiene `<!-- fx:editorial -->`, `effect.py` copia las fuentes a
+`<slot>/fonts/` e inserta `effects/_editorial/editorial.css` (`@font-face` + clases
+`.ed`, `.ed-kick`, `.ed-ttl`, `.ed-num`, `.ed-sm`, `.ed-key`). Las tres voces llegan
+como variables CSS (`--fs`, `--fd`, `--fa`) y los colores como `--card`, `--ink`,
+`--accent`, `--label`.
 
 **Con marca.** La marca reemplaza colores y `font` (la sans); las dos serif se
-quedan como voz editorial salvo que se pasen `font_display` / `font_accent`. Si un
-`decisiones.json` viejo no trae `font_display`/`font_accent`, la plantilla usa
-Bodoni Moda igual. Probado con marca oscura y clara (ver bloque A).
+quedan salvo que se pasen `font_display` / `font_accent`. Si un `decisiones.json`
+viejo no trae `font_display`/`font_accent`, la plantilla usa Newsreader igual.
 
 ![catálogo](catalogo.png)
 
@@ -161,7 +163,7 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
 Los efectos nuevos se agregan en bloques de 5–6, cada uno en su propia rama y
 probado sobre un reel real antes de empezar el siguiente. Hechos: 1 datos y
 resultados, 2 conversación, 3 estructura del reel, 4 llamado a la acción (los cuatro
-quedan como repertorio de tarjetas) y A estilo editorial (repinta esas tarjetas).
+quedan como repertorio de tarjetas) y A estilo propio "Pino y lima" (repinta esas tarjetas).
 Sigue, en este orden: C transformar a la persona, B texto gigante, D trucos del
 video, E oficio de editar.
 

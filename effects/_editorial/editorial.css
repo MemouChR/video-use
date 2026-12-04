@@ -1,48 +1,46 @@
-/* Estilo editorial por defecto del catálogo (bloque A).
+/* Estilo por defecto del catálogo (bloque A, "Pino y lima").
  *
  * effect.py lo inserta donde la plantilla tiene <!-- fx:editorial --> y copia
  * las fuentes de effects/_editorial/fonts/ a <slot>/fonts/: el render no
  * depende de internet ni de fuentes del sistema.
  *
  * Tres voces (variables que la plantilla llena desde FX):
- *   --fd  serif de display (cifras, títulos grandes)   FX.font_display  Bodoni Moda
- *   --fa  serif itálica (acentos, títulos cortos)       FX.font_accent   Bodoni Moda Italic
- *   --fs  sans negra (palabras clave, texto corrido)    FX.font          Archivo
+ *   --fd  serif de display (cifras, títulos grandes)   FX.font_display  Newsreader
+ *   --fa  serif itálica (títulos cortos, citas)         FX.font_accent   Newsreader Italic
+ *   --fs  sans (palabras clave, texto corrido)          FX.font          Schibsted Grotesk
  * Colores: --card, --ink, --accent, --label (label_ink). Los filetes salen de
  * --ink con transparencia (color-mix), así funcionan con cualquier marca.
  * Requiere --u (escala) en :root, como todas las plantillas.
  */
-@font-face { font-family: "Bodoni Moda"; src: url("fonts/bodoni-moda-latin-standard-normal.woff2") format("woff2");
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-standard-normal.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: block; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-standard-italic.woff2") format("woff2");
+  font-weight: 200 800; font-style: italic; font-display: block; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
   font-weight: 400 900; font-style: normal; font-display: block; }
-@font-face { font-family: "Bodoni Moda"; src: url("fonts/bodoni-moda-latin-standard-italic.woff2") format("woff2");
-  font-weight: 400 900; font-style: italic; font-display: block; }
-@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin-standard-normal.woff2") format("woff2");
-  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: block; }
 
-.ed { --rule: color-mix(in srgb, var(--ink) 30%, transparent);
-  --soft: color-mix(in srgb, var(--ink) 62%, transparent);
+.ed { --rule: color-mix(in srgb, var(--ink) 22%, transparent);
+  --soft: color-mix(in srgb, var(--ink) 66%, transparent);
   font-family: var(--fs); color: var(--ink); background: var(--card);
-  border-radius: calc(4 * var(--u));
-  box-shadow: 0 calc(6 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.18);
+  border-radius: calc(6 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.16);
   -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
-/* filete interior: el marco de revista */
-.ed::after { content: ""; position: absolute; inset: calc(12 * var(--u)); pointer-events: none;
-  border: calc(1.5 * var(--u)) solid var(--rule); border-radius: calc(2 * var(--u)); }
-.ed.nofr::after { display: none; }
+/* sin marco interior: la placa sola */
+.ed::after { content: none; }
 
-/* antetítulo: sans negra espaciada + filete que corre hasta el borde */
-.ed-kick { display: flex; align-items: center; gap: calc(16 * var(--u));
-  font-family: var(--fs); font-weight: 800; font-stretch: 112%; font-size: calc(19 * var(--u));
-  letter-spacing: .24em; text-transform: uppercase; color: var(--accent); line-height: 1; }
-.ed-kick::after { content: ""; flex: 1; height: calc(1.5 * var(--u)); background: var(--rule); }
+/* etiqueta: caja de oración, en acento, sin filete */
+.ed-kick { display: flex; align-items: center; gap: calc(12 * var(--u));
+  font-family: var(--fs); font-weight: 600; font-size: calc(26 * var(--u));
+  letter-spacing: 0; color: var(--accent); line-height: 1.1; }
 /* título en serif itálica */
-.ed-ttl { font-family: var(--fa); font-style: italic; font-weight: 500; letter-spacing: -.01em; line-height: 1.02; }
+.ed-ttl { font-family: var(--fa); font-style: italic; font-weight: 500; letter-spacing: -.01em; line-height: 1.05;
+  font-variation-settings: "opsz" 36; }
 /* cifra o palabra grande en serif de display */
-.ed-num { font-family: var(--fd); font-style: normal; font-weight: 600; letter-spacing: -.02em; line-height: .9;
-  font-variation-settings: "opsz" 11;
+.ed-num { font-family: var(--fd); font-style: normal; font-weight: 500; letter-spacing: -.02em; line-height: .9;
+  font-variation-settings: "opsz" 36;
   font-variant-numeric: lining-nums; }
-/* palabra clave: sans negra, un poco condensada */
-.ed-key { font-family: var(--fs); font-weight: 850; font-stretch: 88%; letter-spacing: -.01em; }
+/* palabra clave: sans más pesada */
+.ed-key { font-family: var(--fs); font-weight: 700; letter-spacing: -.01em; }
 .ed-rule { height: calc(1.5 * var(--u)); background: var(--rule); }
-/* serif chica (< 48 px): óptica de texto, más gruesa, para que los trazos finos no se pierdan en el video */
-.ed-sm { font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11; letter-spacing: 0; }
+/* serif chica (< 48 px): óptica de texto */
+.ed-sm { font-family: var(--fd); font-weight: 600; font-variation-settings: "opsz" 16; letter-spacing: 0; }

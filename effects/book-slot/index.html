@@ -20,12 +20,12 @@
       .chip .f { position: absolute; inset: 0; }
       .days .chip { height: calc(108 * var(--u)); }
       .times .chip { height: calc(62 * var(--u)); }
-      .dl { font-weight: 800; font-stretch: 112%; font-size: calc(17 * var(--u)); text-transform: uppercase; letter-spacing: .2em; opacity: .75; }
-      .dn { font-family: var(--fd); font-weight: 600; font-variation-settings: "opsz" 11; font-size: calc(50 * var(--u)); line-height: 1.02;
+      .dl { font-weight: 600; font-size: calc(22 * var(--u)); letter-spacing: 0; opacity: .75; }
+      .dn { font-family: var(--fd); font-weight: 600; font-variation-settings: "opsz" 36; font-size: calc(50 * var(--u)); line-height: 1.02;
         font-variant-numeric: lining-nums; }
-      .tm { font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11; font-size: calc(28 * var(--u)); font-variant-numeric: lining-nums; }
+      .tm { font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 36; font-size: calc(28 * var(--u)); font-variant-numeric: lining-nums; }
       .btn { position: relative; margin-top: calc(22 * var(--u)); height: calc(80 * var(--u)); border-radius: calc(2 * var(--u));
-        overflow: hidden; font-weight: 800; font-stretch: 112%; letter-spacing: .14em; text-transform: uppercase; font-size: calc(25 * var(--u)); }
+        overflow: hidden; font-weight: 600; letter-spacing: 0; font-size: calc(32 * var(--u)); }
       .btn > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(12 * var(--u));
         white-space: nowrap; }
       .btn svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); flex: none; }
@@ -54,7 +54,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

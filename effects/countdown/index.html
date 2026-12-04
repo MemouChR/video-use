@@ -15,7 +15,7 @@
       .stage { position: relative; height: calc(220 * var(--u)); overflow: hidden; }
       .it { position: absolute; inset: 0; display: flex; align-items: center; gap: calc(30 * var(--u)); }
       .solo { justify-content: center; }
-      .nb { flex: none; font-family: var(--fd); font-weight: 600; font-variation-settings: "opsz" 11; font-size: calc(210 * var(--u)); line-height: 1;
+      .nb { flex: none; font-family: var(--fd); font-weight: 600; font-variation-settings: "opsz" 36; font-size: calc(210 * var(--u)); line-height: 1;
         letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; min-width: calc(170 * var(--u)); text-align: center; }
       .solo .nb { font-size: calc(220 * var(--u)); }
       .nb small { font-family: var(--fa); font-style: italic; font-size: .36em; font-weight: 500; vertical-align: 1.2em; margin-right: .06em; letter-spacing: 0; }
@@ -23,7 +23,7 @@
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .pips { display: flex; gap: calc(10 * var(--u)); margin-top: calc(8 * var(--u)); padding-top: calc(16 * var(--u)); border-top: calc(1.5 * var(--u)) solid var(--rule); }
       .pip { flex: 1 1 0; height: calc(40 * var(--u)); border-radius: calc(2 * var(--u)); display: flex; align-items: center; justify-content: center;
-        font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11; font-size: calc(24 * var(--u)); font-variant-numeric: lining-nums;
+        font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 36; font-size: calc(24 * var(--u)); font-variant-numeric: lining-nums;
         position: relative; overflow: hidden; }
       .pip b { position: absolute; inset: 0; }
       .pip span { position: relative; }
@@ -45,7 +45,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

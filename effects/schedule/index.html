@@ -18,9 +18,8 @@
       .hl { position: absolute; left: calc(-20 * var(--u)); right: calc(-20 * var(--u)); top: 0; bottom: 0; }
       .bar { position: absolute; left: calc(-48 * var(--u)); top: calc(12 * var(--u)); bottom: calc(12 * var(--u)); width: calc(5 * var(--u)); }
       .day { position: relative; min-width: 0; font-weight: 700; font-size: calc(33 * var(--u)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .badge { position: relative; flex: none; align-self: center; font-weight: 800; font-stretch: 112%; font-size: calc(16 * var(--u)); letter-spacing: .2em;
-        text-transform: uppercase; padding: calc(7 * var(--u)) calc(11 * var(--u)); border-radius: calc(2 * var(--u)); transform-origin: left center; }
-      .hrs { position: relative; margin-left: auto; flex: none; font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11;
+      .badge { position: relative; flex: none; align-self: center; font-weight: 600; font-size: calc(21 * var(--u)); letter-spacing: 0; padding: calc(7 * var(--u)) calc(11 * var(--u)); border-radius: calc(2 * var(--u)); transform-origin: left center; }
+      .hrs { position: relative; margin-left: auto; flex: none; font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 36;
         font-size: calc(34 * var(--u)); font-variant-numeric: lining-nums; white-space: nowrap; }
       .note { margin-top: calc(12 * var(--u)); font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(27 * var(--u)); }
     </style>
@@ -41,7 +40,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

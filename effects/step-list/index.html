@@ -44,7 +44,7 @@
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card, "--fs": FX.font,
-          "--fd": FX.font_display || '"Bodoni Moda", Didot, Georgia, serif', "--fa": FX.font_accent || '"Bodoni Moda", Didot, Georgia, serif' };
+          "--fd": FX.font_display || '"Newsreader", Georgia, serif', "--fa": FX.font_accent || '"Newsreader", Georgia, serif' };
         for (const k in v) el.style.setProperty(k, v[k]);
       };
       const card = $("card");
@@ -60,8 +60,8 @@
       $("rows").innerHTML = steps.map((s, i) =>
         '<div id="r' + i + '" class="row"><div id="b' + i + '" class="bar" style="background:' + FX.accent + '"></div>' +
         '<div class="num">' +
-        '<div id="no' + i + '" class="ed-num" style="color:var(--soft)">' + pad(i + 1) + '</div>' +
-        '<div id="nf' + i + '" class="ed-num" style="color:var(--accent)">' + pad(i + 1) + '</div>' +
+        '<div id="no' + i + '" class="ed-num" style="color:var(--soft)">' + (i + 1) + '</div>' +
+        '<div id="nf' + i + '" class="ed-num" style="color:var(--accent)">' + (i + 1) + '</div>' +
         '<div id="nc' + i + '">' + check + '</div>' +
         '</div><div class="tx">' + esc(s.text) + '</div></div>').join("");
 

@@ -12,18 +12,18 @@
       .card { position: absolute; padding: calc(40 * var(--u)) calc(48 * var(--u)) calc(36 * var(--u)); }
       .top { display: flex; align-items: baseline; gap: calc(16 * var(--u));
         margin-bottom: calc(16 * var(--u)); padding-right: calc(80 * var(--u)); }
-      .lbl { flex: none; font-weight: 800; font-stretch: 112%; font-size: calc(19 * var(--u)); letter-spacing: .22em; text-transform: uppercase; }
+      .lbl { flex: none; font-weight: 600; font-size: calc(25 * var(--u)); letter-spacing: 0; }
       .hd { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(26 * var(--u)); color: var(--soft);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .qm { position: absolute; right: calc(40 * var(--u)); top: calc(10 * var(--u)); font-family: var(--fd); font-weight: 700;
-        font-variation-settings: "opsz" 11; font-size: calc(140 * var(--u)); line-height: 1; }
+        font-variation-settings: "opsz" 36; font-size: calc(140 * var(--u)); line-height: 1; }
       .q { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(50 * var(--u)); line-height: 1.1; letter-spacing: -.01em;
         padding-right: calc(80 * var(--u)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       .ans { overflow: hidden; }
       .ansin { display: flex; gap: calc(22 * var(--u)); margin-top: calc(22 * var(--u)); padding-top: calc(20 * var(--u));
         border-top: calc(1.5 * var(--u)) solid var(--rule); }
       .bar { flex: none; width: calc(4 * var(--u)); transform-origin: 50% 0%; }
-      .al { font-weight: 800; font-stretch: 112%; font-size: calc(18 * var(--u)); letter-spacing: .22em; text-transform: uppercase; margin-bottom: calc(8 * var(--u)); }
+      .al { font-weight: 600; font-size: calc(23 * var(--u)); letter-spacing: 0; margin-bottom: calc(8 * var(--u)); }
       .a { font-weight: 600; font-size: calc(33 * var(--u)); line-height: 1.28;
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     </style>
@@ -45,7 +45,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

@@ -24,8 +24,8 @@
     "text": "Mi hija pasó de no querer entrar al agua a nadar sola en dos meses. Los profes tienen una paciencia increíble.",
     "source": "", "stars_at": 0.55, "star_gap": 0.12, "text_at": "", "word_gap": 0.045,
     "width": 790, "x_pct": 44.5, "top_pct": 12.5,
-    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "accent": "#D9773F", "label_ink": "#1C1F1A",
-    "star": "#E3A83E", "star_empty": "rgba(240,231,212,0.18)", "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
-    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
+    "card": "rgba(23,48,42,0.96)", "ink": "#F2F3EF", "accent": "#C9F05A", "label_ink": "#17302A",
+    "star": "#C9F05A", "star_empty": "rgba(242,243,239,0.18)", "font": "\"Schibsted Grotesk\", Arial, sans-serif",
+    "font_display": "\"Newsreader\", Georgia, serif", "font_accent": "\"Newsreader\", Georgia, serif"
   }
 }

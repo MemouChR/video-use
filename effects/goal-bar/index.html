@@ -22,8 +22,7 @@
         border-top: calc(1.5 * var(--u)) solid var(--rule); }
       .ct { font-size: calc(32 * var(--u)); font-variant-numeric: lining-nums tabular-nums; }
       .gl { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(28 * var(--u)); color: var(--soft); }
-      .done { position: absolute; right: calc(40 * var(--u)); top: calc(-22 * var(--u)); font-weight: 800; font-stretch: 112%; letter-spacing: .2em;
-        text-transform: uppercase; font-size: calc(19 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u));
+      .done { position: absolute; right: calc(40 * var(--u)); top: calc(-22 * var(--u)); font-weight: 600; letter-spacing: 0; font-size: calc(25 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u));
         border-radius: calc(2 * var(--u)); transform: rotate(3deg); white-space: nowrap; }
     </style>
     <!-- fx:editorial -->
@@ -44,7 +43,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

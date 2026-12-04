@@ -16,8 +16,8 @@
         border: calc(1.5 * var(--u)) solid var(--accent); color: var(--accent) !important; background: transparent !important;
         display: flex; align-items: center; justify-content: center; font-family: var(--fa); font-style: italic; font-weight: 600; font-size: calc(28 * var(--u)); }
       .nm { font-family: var(--fa); font-style: italic; font-weight: 500; font-size: calc(38 * var(--u)); line-height: 1.05; }
-      .stt { display: flex; align-items: center; gap: calc(10 * var(--u)); font-weight: 800; font-stretch: 112%; letter-spacing: .2em; text-transform: uppercase;
-        font-size: calc(16 * var(--u)); color: var(--soft); margin-top: calc(6 * var(--u)); }
+      .stt { display: flex; align-items: center; gap: calc(10 * var(--u)); font-weight: 600; letter-spacing: 0;
+        font-size: calc(21 * var(--u)); color: var(--soft); margin-top: calc(6 * var(--u)); }
       .dot { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; }
       .row { position: relative; display: flex; }
       .row.me { justify-content: flex-end; }
@@ -47,7 +47,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

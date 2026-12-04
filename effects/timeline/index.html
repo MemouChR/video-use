@@ -15,7 +15,7 @@
       .lane { position: relative; }
       .dates, .texts { display: flex; }
       .dates > div, .texts > div { flex: 1 1 0; min-width: 0; text-align: center; padding: 0 calc(8 * var(--u)); }
-      .dt { font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 11; font-size: calc(36 * var(--u));
+      .dt { font-family: var(--fd); font-weight: 700; font-variation-settings: "opsz" 36; font-size: calc(36 * var(--u));
         font-variant-numeric: lining-nums; white-space: nowrap; line-height: 1.1; transform-origin: center bottom; }
       .tx { font-weight: 600; font-size: calc(26 * var(--u)); line-height: 1.18;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -47,7 +47,7 @@
       const $ = id => document.getElementById(id);
       // editorial voices + colors as CSS variables (font_display / font_accent may be missing in old params)
       const edVars = el => {
-        const serif = '"Bodoni Moda", Didot, Georgia, serif';
+        const serif = '"Newsreader", Georgia, serif';
         const v = { "--card": FX.card, "--ink": FX.ink, "--accent": FX.accent, "--label": FX.label_ink || FX.card,
           "--fs": FX.font, "--fd": FX.font_display || serif, "--fa": FX.font_accent || serif };
         for (const k in v) if (v[k] !== undefined) el.style.setProperty(k, v[k]);

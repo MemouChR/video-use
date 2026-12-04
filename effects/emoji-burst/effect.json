@@ -21,7 +21,7 @@
     "emojis": ["🔥", "💪", "👏", "❤️", "😍"], "count": 22, "at": 0.15, "emit": 1.8, "life": 1.9,
     "side": "left", "spread": 120, "start_pct": 64, "rise_pct": 46, "size": 84, "seed": 7,
     "label": "", "label_at": 0.5, "label_top_pct": 13, "x_pct": 44.5,
-    "card": "rgba(28,31,26,0.95)", "ink": "#F0E7D4", "font": "\"Archivo\", \"Arial Narrow\", Arial, sans-serif",
-    "font_display": "\"Bodoni Moda\", Didot, Georgia, serif", "font_accent": "\"Bodoni Moda\", Didot, Georgia, serif"
+    "card": "rgba(23,48,42,0.96)", "ink": "#F2F3EF", "font": "\"Schibsted Grotesk\", Arial, sans-serif",
+    "font_display": "\"Newsreader\", Georgia, serif", "font_accent": "\"Newsreader\", Georgia, serif"
   }
 }
