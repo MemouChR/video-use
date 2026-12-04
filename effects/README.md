@@ -25,19 +25,19 @@ Después, en `edl.json`:
 | `post-wall` | Cuadrícula de constancia + contador | Rachas, volumen acumulado | 4.5 s |
 | `counter-punch` | Cifra grande que cuenta y rebota + etiqueta | Un dato que sostiene la idea | 3.5 s |
 | `voice-note` | Nota de voz que se reproduce | "Me llegó este audio" | 4 s |
-| `sketch-words` | Frase palabra por palabra + círculo/subrayado a mano; queda quieta `hold_after_mark` | Frase gancho | 3.5 s (se calcula) |
+| `sketch-words` | Frase palabra por palabra + círculo/subrayado a mano; queda quieta `hold_after_mark`. `mode=paper`: texto oscuro y marcatextos lima sobre `matte.py paper-bg` | Frase gancho | 3.5 s (se calcula) |
 | `live-cursor` | Cursor viaja a un botón y da clic | "Solo das clic aquí" | 3.5 s |
 | `code-panel` | Editor con código que se escribe | Prompt, script, automatización | 4.5 s |
 | `notif-stack` | Notificaciones de celular en cascada (`at` por tarjeta, `width`) | Ventas, inscripciones, leads | 4 s |
-| `impact-frame` | Destello + líneas de velocidad + palabra que golpea | Remate fuerte (1–2 por video) | 1.6 s |
+| `impact-frame` | Destello + líneas de velocidad + palabra que golpea. `mode=ink`: la palabra sobre `matte.py ink-frame` (la persona en tinta) | Remate fuerte (1–2 por video) | 1.6 s (ink: 1.8) |
 | `paper-tear` | Tira de papel rasgado entra de lado | Título de sección, "error #1" | 3 s |
 | `day-dial` | Carátula con arco de avance y número | Progreso hacia una meta | 3.5 s |
-| `orbit-ring` | Etiquetas giran en elipse alrededor de la cabeza | Enumerar herramientas o servicios | 4 s |
+| `orbit-ring` | Etiquetas giran en elipse alrededor de la cabeza. `layer=back` / `front` + `matte.py cutout` en medio: pasan **detrás** de la cabeza | Enumerar herramientas o servicios | 4 s |
 | `predict-keys` | Barra de búsqueda: se escribe, aparece la predicción, se pulsa Tab | "Lo que todos buscan", el dolor dicho como búsqueda | 4 s |
-| `banknote` | Billetes genéricos caen y se apilan mientras cuenta el total | Dinero que entra o que se pierde | 3.5 s |
+| `banknote` | Billetes genéricos caen y se apilan mientras cuenta el total. `mode=portrait`: billete a pantalla completa con la cara grabada (sobre `matte.py engrave`) | Dinero que entra o que se pierde | 3.5 s (portrait: 4) |
 | `blade-slice` | Destello diagonal parte la frase; en el hueco entra la nueva | Romper un mito, antes → después | 3.2 s |
-| `blow-away` | La frase se deshace en partículas con el viento; queda otra | Una excusa o miedo que se va | 3.5 s |
-| `press-front` | Primera plana entra girando con titular y foto | Un logro contado como noticia (inserto, tapa a la persona) | 3.5 s |
+| `blow-away` | La frase se deshace en partículas con el viento; queda otra. A la persona: `matte.py blow-away` | Una excusa o miedo que se va | 3.5 s |
+| `press-front` | Primera plana entra girando con titular y foto; la foto puede ser la persona en semitono (`matte.py halftone`, `photo_layout=center`) | Un logro contado como noticia (inserto, tapa a la persona) | 3.5 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
 | `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
 | `growth-chart` | Barras que suben una por una o línea que se traza (`kind`); cifra del encabezado cuenta (`at` por barra) | Crecimiento en el tiempo | 4.5 s |
@@ -66,7 +66,10 @@ su hoja y hallazgos están en [bloques/bloque-1.md](bloques/bloque-1.md). De
 [bloques/bloque-2.md](bloques/bloque-2.md). De `step-list` a `countdown` son del
 bloque 3 (estructura del reel): [bloques/bloque-3.md](bloques/bloque-3.md). De
 `book-slot` a `spots-left` son del bloque 4 (llamado a la acción):
-[bloques/bloque-4.md](bloques/bloque-4.md).
+[bloques/bloque-4.md](bloques/bloque-4.md). Los modos que transforman a la persona
+(`mode=portrait`, `mode=ink`, `mode=paper`, `layer=back/front`, la foto en
+semitono) y los comandos de `matte.py` que los acompañan son del bloque C:
+[bloques/bloque-c.md](bloques/bloque-c.md).
 
 Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 `defaults`). Los colores y la tipografía por defecto son de ejemplo: se cambian por
@@ -139,6 +142,11 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
   - `__DUR__`: duración en segundos
   - `__U__`: escala (`min(W,H)/1080`). Todas las medidas se escriben a 1080 y se multiplican por `U`, así el mismo efecto sirve en 1080×1920 y 1920×1080
   - `__FX_JSON__`: parámetros combinados (valores por defecto ← `--params` ← `--set`)
+- Opcional: `mode_defaults` (`{"<modo>": {param: valor}}`) cambia solo lo que un
+  modo necesita; `effect.py` combina defaults ← `mode_defaults[mode]` ← params
+  dados, así que la marca y lo escrito a mano siempre ganan. `file_params`: params
+  que pueden ser un archivo local (la foto de `press-front`); se copia a
+  `<slot>/assets/`.
 - La DOM se construye de forma síncrona a partir de `FX`. Nada aleatorio sin semilla
   (`mulberry32`).
 - Los textos que cambian con el tiempo (contadores, reloj) se calculan desde
@@ -163,8 +171,8 @@ Después del render se borra la caché `<slot>/.hyperframes/`.
 Los efectos nuevos se agregan en bloques de 5–6, cada uno en su propia rama y
 probado sobre un reel real antes de empezar el siguiente. Hechos: 1 datos y
 resultados, 2 conversación, 3 estructura del reel, 4 llamado a la acción (los cuatro
-quedan como repertorio de tarjetas) y A estilo propio "Pino y lima" (repinta esas tarjetas).
-Sigue, en este orden: C transformar a la persona, B texto gigante, D trucos del
+quedan como repertorio de tarjetas), A estilo propio "Pino y lima" (repinta esas tarjetas)
+y C transformar a la persona. Sigue, en este orden: B texto gigante, D trucos del
 video, E oficio de editar.
 
 Al cerrar cada bloque:
@@ -215,6 +223,12 @@ acepta un video mate externo de la misma ventana y manda sobre ambos.
 | `dolly-zoom` | clip opaco: el fondo se acerca (o aleja con `--zoom <1`) alrededor de la cara mientras la persona queda del mismo tamaño | overlay de la ventana |
 | `head-stack` | WebM con alfa: copias de la cabeza brotan una sobre otra encima de la real (tótem) | overlay de la ventana |
 | `layer-explode` | clip opaco: fondo, persona y un gráfico (`--overlay render.webm`) se separan en planos 3D, giran y vuelven a juntarse | overlay de la ventana (el gráfico ya va dentro) |
+| `code-body` | WebM con alfa: la persona (o `--part head`) se vuelve caracteres de código que se escriben renglón por renglón; el brillo de cada carácter es el de la cara | overlay de la ventana |
+| `blow-away` | clip opaco: la persona se deshace en polvo con el viento, queda el fondo vacío y vuelve (`--back reverse/fade/cut`) | overlay de la ventana (4.5–5 s) |
+| `engrave` | clip opaco: billete a pantalla completa, la persona grabada en un óvalo, en vivo | **antes** de `banknote mode=portrait` (misma ventana) |
+| `ink-frame` | clip opaco: en el golpe la persona pasa a dibujo de tinta con líneas de velocidad, se queda y corta | **antes** de `impact-frame mode=ink` (`hit_at` = `--at`) |
+| `paper-bg` | clip opaco: el fondo se vuelve papel (entra con borde rasgado), la persona queda recortada con sombra | **antes** de `sketch-words mode=paper` |
+| `halftone` | PNG con alfa: un cuadro de la persona en semitono | `press-front --set photo=<png>` |
 
 Flujo (las capas salen de `base.mp4`, así los tiempos coinciden con `start_in_output`):
 
@@ -228,6 +242,22 @@ python helpers/matte.py cutout edit/base.mp4 --start 12.4 --duration 3.5 -o edit
 {"file": "edit/animations/slot_3/render.webm", "start_in_output": 12.4, "duration": 3.5},
 {"file": "edit/animations/slot_3/person.webm", "start_in_output": 12.4, "duration": 3.5}
 ```
+
+Bloque C (la persona se transforma): la capa de `matte.py` va primero y el efecto
+con su modo encima, con la misma ventana. Los colores de las capas se pasan con
+los mismos nombres que el efecto (`--paper`, `--ink`, `--card`, `--accent`) para
+que la marca llene las dos igual:
+
+```bash
+python helpers/matte.py engrave edit/base.mp4 --start 20 --duration 4 -o edit/animations/slot_5/note.mp4
+python helpers/effect.py build banknote --slot edit/animations/slot_5 --duration 4     --set mode=portrait --set value=1250 --set count=4 --set label="por alumno al mes"
+python helpers/effect.py build orbit-ring --slot edit/animations/slot_6a --set layer=back
+python helpers/matte.py cutout edit/base.mp4 --start 30 --duration 4 -o edit/animations/slot_6a/person.webm
+python helpers/effect.py build orbit-ring --slot edit/animations/slot_6b --set layer=front
+```
+
+En el EDL: `note.mp4` y luego `render.webm` del slot 5; para la órbita, `slot_6a/render.webm`,
+`slot_6a/person.webm` y `slot_6b/render.webm`, en ese orden.
 
 Si cambian los cortes, cambia `base.mp4`: hay que regenerar las capas. Usa el
 `base` del mismo modo de render (`--preview` hace `base_preview.mp4` a otra
