@@ -36,7 +36,7 @@ Después, en `edl.json`:
 | `predict-keys` | Barra de búsqueda: se escribe, aparece la predicción, se pulsa Tab | "Lo que todos buscan", el dolor dicho como búsqueda | 4 s |
 | `banknote` | Billetes genéricos caen y se apilan mientras cuenta el total. `mode=portrait`: billete a pantalla completa con la cara grabada (sobre `matte.py engrave`) | Dinero que entra o que se pierde | 3.5 s (portrait: 4) |
 | `blade-slice` | Destello diagonal parte la frase; en el hueco entra la nueva | Romper un mito, antes → después | 3.2 s |
-| `blow-away` | La frase se deshace en partículas con el viento; queda otra. A la persona: `matte.py blow-away` | Una excusa o miedo que se va | 3.5 s |
+| `blow-away` | La frase se deshace en partículas con el viento; queda otra | Una excusa o miedo que se va | 3.5 s |
 | `press-front` | Primera plana entra girando con titular y foto; la foto puede ser la persona en semitono (`matte.py halftone`, `photo_layout=center`) | Un logro contado como noticia (inserto, tapa a la persona) | 3.5 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
 | `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
@@ -223,8 +223,6 @@ acepta un video mate externo de la misma ventana y manda sobre ambos.
 | `dolly-zoom` | clip opaco: el fondo se acerca (o aleja con `--zoom <1`) alrededor de la cara mientras la persona queda del mismo tamaño | overlay de la ventana |
 | `head-stack` | WebM con alfa: copias de la cabeza brotan una sobre otra encima de la real (tótem) | overlay de la ventana |
 | `layer-explode` | clip opaco: fondo, persona y un gráfico (`--overlay render.webm`) se separan en planos 3D, giran y vuelven a juntarse | overlay de la ventana (el gráfico ya va dentro) |
-| `code-body` | WebM con alfa: la persona (o `--part head`) se vuelve caracteres de código que se escriben renglón por renglón; el brillo de cada carácter es el de la cara | overlay de la ventana |
-| `blow-away` | clip opaco: la persona se deshace en polvo con el viento, queda el fondo vacío y vuelve (`--back reverse/fade/cut`) | overlay de la ventana (4.5–5 s) |
 | `engrave` | clip opaco: billete a pantalla completa, la persona grabada en un óvalo, en vivo | **antes** de `banknote mode=portrait` (misma ventana) |
 | `ink-frame` | clip opaco: en el golpe la persona pasa a dibujo de tinta con líneas de velocidad, se queda y corta | **antes** de `impact-frame mode=ink` (`hit_at` = `--at`) |
 | `paper-bg` | clip opaco: el fondo se vuelve papel (entra con borde rasgado), la persona queda recortada con sombra | **antes** de `sketch-words mode=paper` |
@@ -245,7 +243,7 @@ python helpers/matte.py cutout edit/base.mp4 --start 12.4 --duration 3.5 -o edit
 
 Bloque C (la persona se transforma): la capa de `matte.py` va primero y el efecto
 con su modo encima, con la misma ventana. Los colores de las capas se pasan con
-los mismos nombres que el efecto (`--paper`, `--ink`, `--card`, `--accent`) para
+los mismos nombres que el efecto (`--paper`, `--ink`) para
 que la marca llene las dos igual:
 
 ```bash

@@ -16,8 +16,6 @@ público. Los cuadros sobre un reel real quedaron fuera del repo.
 
 | Efecto | Cómo se pide | Qué pasa en pantalla |
 | --- | --- | --- |
-| Code body | `matte.py code-body` (nuevo) | La persona (o solo la cabeza, `--part head`) se vuelve caracteres de pseudocódigo que se escriben renglón por renglón, de la frente hacia abajo. Cada carácter brilla como la cara debajo de él, y un mosaico tenue de los mismos tonos va detrás: la cara se reconoce. El fondo no se toca. Al final el código se disuelve y vuelve la persona. |
-| Blow away (persona) | `matte.py blow-away` (nuevo) | La persona se deshace en partículas desde el lado a favor del viento; el polvo vuela, sube y se apaga; queda el set vacío. Vuelve de tres formas: `--back reverse` (el polvo regresa y la arma, default), `fade` o `cut` (se queda vacío; el corte lo pone la edición). |
 | Banknote retrato | `matte.py engrave` + `banknote mode=portrait` | Cortina de arriba abajo y un billete genérico a pantalla completa: la persona, en vivo, grabada a líneas en un óvalo (las líneas se doblan con el volumen de la cara y engordan en las sombras; trama cruzada en lo más oscuro; rayos y anillos fijos detrás). Encima: marco con trenza guilloché, rosetón alrededor del óvalo, sello en el acento, "Banco de la constancia" en itálica, la cifra contando en Newsreader y las cuatro esquinas con la misma cifra. Sale con la misma cortina. |
 | Impact frame tinta | `matte.py ink-frame` + `impact-frame mode=ink` | En el golpe el cuadro se congela y pasa a dibujo de tinta de alto contraste (líneas XDoG, sombras sólidas, contorno de cómic) sobre papel, con líneas de velocidad hacia la cara y un pequeño zoom de golpe. Encima, la palabra en lima con contorno pino y un destello del color del papel que tapa el corte. Vuelve al video con corte seco. |
 | Sketch words papel | `matte.py paper-bg` + `sketch-words mode=paper` | El fondo se vuelve papel (entra con borde rasgado, textura y fibras con semilla), la persona queda recortada con sombra suave encima; la frase se escribe en tinta oscura sin sombra y el subrayado es un marcatextos lima **detrás** de las letras. |
@@ -32,9 +30,8 @@ navegador dibuja letras y cifras que cuentan desde `tl.time()` con las fuentes O
 del estilo. Cuando un efecto necesita las dos cosas son dos capas con la misma
 ventana: la de `matte.py` abajo y la del efecto encima.
 
-- **Comandos nuevos** de `matte.py`: `code-body`, `blow-away`, `engrave`, `ink-frame`,
-  `paper-bg` (capas de la ventana) y `halftone` (un PNG). `code-body` y `blow-away`
-  son efectos completos por sí solos: no llevan texto.
+- **Comandos nuevos** de `matte.py`: `engrave`, `ink-frame`, `paper-bg` (capas de la
+  ventana) y `halftone` (un PNG).
 - **Modos nuevos** de efectos existentes, sin tocar sus params actuales:
   `banknote mode=portrait`, `impact-frame mode=ink`, `sketch-words mode=paper`,
   `orbit-ring layer=back|front`, y en `press-front` la foto local (`photo`) más
@@ -46,7 +43,7 @@ ventana: la de `matte.py` abajo y la del efecto encima.
   la lista de modos.
 - **Colores por los mismos nombres** en las dos capas: `engrave --paper --ink` =
   `banknote` `paper`/`ink`; `ink-frame --paper --ink` = el destello y el contorno del
-  `impact-frame` en modo `ink`; `paper-bg --paper`; `code-body --card --ink --accent`.
+  `impact-frame` en modo `ink`; `paper-bg --paper`.
   Defaults "Pino y lima" (`#F2F3EF`, `#17302A`, `#C9F05A`).
 - **Tiempos compartidos**: `engrave --wipe-at/--wipe` = `banknote` `wipe_at`/`wipe`
   (la cortina se calcula igual en Python y desde `tl.time()`); `ink-frame --at` =
@@ -72,8 +69,6 @@ MediaPipe, que es la mitad o más; los de HyperFrames son renders `draft`):
 
 | Efecto | Ventana | `matte.py` | HyperFrames | Veredicto |
 | --- | --- | --- | --- | --- |
-| Code body | 4 s | 68 s (cabeza: 68 s) | — | Bien. La cara se reconoce gracias al mosaico y al brillo por carácter; sin ellos (primera versión) era una mancha de texto. El código cubre también el micrófono y la mano cuando el mate los toma. |
-| Blow away | 5 s | 80 s | — | **Aceptable con reservas.** El polvo y la vuelta en reversa se ven bien; el set vacío no: con plato estimado queda una mancha difusa con la forma del cuerpo. Usar `--plate`. |
 | Banknote retrato | 4 s | 52 s | 43 s | Muy bien. Capas alineadas cuadro a cuadro, la cara se reconoce en el grabado, la cortina de las dos capas coincide. |
 | Impact frame tinta | 1.8 s | 17 s | 16 s | Bien. Lectura de cómic clara; el corte seco a `DUR − 0.3` cae igual en las dos capas. |
 | Sketch words papel | 4 s | 71 s | 30 s | Bien. El borde del pelo queda limpio (mate suavizado + sombra); la frase se lee sin sombra. |
@@ -86,20 +81,29 @@ carpeta de salida de Creation-vids.
 
 ## Límites
 
-- **Plato limpio** (`blow-away`): en un primer plano la persona tapa casi toda la
-  mitad de abajo y nunca la destapa; ese hueco se rellena difuminado. Se nota como
-  una mancha suave donde estaba el cuerpo. Para un resultado limpio: grabar 2 s del
-  set vacío con la cámara fija y pasarlo con `--plate foto.png`. Con cámara en mano
-  el plato sale corrido (mismo límite que `dolly-zoom`).
 - **Recorte**: pelo suelto, manos frente al cuerpo y objetos en la mano (el
   micrófono de solapa, una pluma) siguen el mate de MediaPipe: entran o salen con la
   persona según el cuadro. En `ink-frame` se conserva solo la mancha más grande del
   mate (una hoja suelta de la planta se volvía una mancha de tinta flotando).
-- **Fuente de código**: `code-body` usa una mono del sistema (Consolas, Menlo o
-  DejaVu Sans Mono en negritas) o `--font`; no se agregó una al repo. Sin ninguna,
-  usa la de Pillow (no es monoespaciada) y avisa.
 - **Retratos**: `engrave` y `halftone` necesitan ver la cara de frente o de tres
   cuartos; de perfil o mirando abajo el grabado pierde los ojos.
 - Ninguno imita billetes, periódicos ni marcas reales: el billete es genérico
   ("Banco de la constancia", sin escudos ni números de serie) y la cabecera de
   `press-front` es inventada.
+
+## Descartados
+
+Se construyeron y se probaron sobre el reel, y se quitaron del catálogo al revisar
+la hoja:
+
+- **Code body** (la persona hecha de código). Aun con mosaico y brillo por
+  carácter, en pantalla de celular se lee como un filtro verde turbio sobre la
+  persona: ni la cara ni el código se leen bien, y no tiene un momento de golpe.
+- **Blow away a la persona** (se deshace en polvo, queda el set vacío). El polvo
+  convence poco y, en primer plano, el set vacío sale como una mancha difusa con la
+  forma del cuerpo: la persona nunca destapa esa parte del fondo. Solo funcionaría
+  con una foto del set vacío y cámara fija. `blow-away` sigue como efecto de texto.
+
+Lo que se aprendió: el efecto sobre la persona funciona cuando la convierte en
+**otro objeto con composición propia** (el billete, la foto del periódico) y falla
+cuando es un filtro encima del cuadro.

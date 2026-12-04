@@ -105,10 +105,6 @@ class MatteHelpersTests(unittest.TestCase):
         self.assertLess(ys.max(), 300)
         self.assertLess(ys.min(), 80)
 
-    def test_code_grid_is_seeded(self):
-        self.assertEqual(matte._code_grid(3, 40, 7), matte._code_grid(3, 40, 7))
-        self.assertTrue(all(len(r) == 40 for r in matte._code_grid(5, 40, 1)))
-
 
 if __name__ == "__main__":
     unittest.main()

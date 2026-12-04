@@ -14,8 +14,6 @@ ordinary overlays — no change to the render pipeline:
     layer-explode  opaque clip: background, person and a graphic split into 3D planes
 
   block C — the person is transformed (pairs with an effect mode where noted):
-    code-body      transparent WebM: the person (or --part head) turns into typed code
-    blow-away      opaque clip: the person turns to dust, the empty set remains
     engrave        opaque clip: full-screen note, the person engraved (banknote mode=portrait)
     ink-frame      opaque clip: the person as an ink drawing (impact-frame mode=ink)
     paper-bg       opaque clip: background to paper, person cut out (sketch-words mode=paper)
@@ -494,7 +492,7 @@ def _full(m8: np.ndarray, W: int, H: int) -> np.ndarray:
     return cv2.resize(m8, (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
 
 
-def clean_plate(a, W: int, H: int, mattes: list[np.ndarray], fill: str = "inpaint") -> np.ndarray:
+def clean_plate(a, W: int, H: int, mattes: list[np.ndarray]) -> np.ndarray:
     """Background without the person: per-pixel mean of the frames where that
     pixel is background (static camera), then inpaint what the person never
     uncovered. Returns BGR uint8."""
@@ -507,8 +505,6 @@ def clean_plate(a, W: int, H: int, mattes: list[np.ndarray], fill: str = "inpain
         acc += fr.astype(np.float32) * bgw
         wsum += bgw
     plate = (acc / np.maximum(wsum, 1e-3)).astype(np.uint8)
-    if fill == "blur":
-        return _plate_blur_fill(plate, wsum[..., 0], W, H)
     hole = (wsum[..., 0] < 0.05).astype(np.uint8) * 255
     if hole.any():
         # inpaint at reduced size (fast), then soften the filled area so it reads as out-of-focus wall
@@ -519,33 +515,6 @@ def clean_plate(a, W: int, H: int, mattes: list[np.ndarray], fill: str = "inpain
         hm = cv2.GaussianBlur(hole.astype(np.float32) / 255.0, (0, 0), 8)[..., None]
         plate = (plate.astype(np.float32) * (1 - hm) + fill.astype(np.float32) * hm).astype(np.uint8)
     return plate
-
-
-def _plate_blur_fill(plate: np.ndarray, wsum: np.ndarray, W: int, H: int) -> np.ndarray:
-    """Fill what the person never uncovered with the surrounding wall, very out
-    of focus (normalized convolution at a few scales), instead of inpainting:
-    with a close-up the hole is half the frame and inpainting smears streaks
-    and leftover hair across it. Seen pixels that were uncovered only briefly
-    (low weight) are dropped too: they carry the edge of the hair."""
-    sw, sh = W // 4, H // 4
-    valid = (wsum > 0.35).astype(np.float32)
-    valid = cv2.erode(valid, np.ones((9, 9), np.uint8))
-    vs = cv2.resize(valid, (sw, sh), interpolation=cv2.INTER_AREA)
-    ps = cv2.resize(plate, (sw, sh), interpolation=cv2.INTER_AREA).astype(np.float32)
-    fill = np.zeros_like(ps)
-    got = np.zeros((sh, sw), np.float32)
-    for sig in (6, 16, 40, 90):                               # nearest wall first, then wider
-        num = cv2.GaussianBlur(ps * vs[..., None], (0, 0), sig)
-        den = cv2.GaussianBlur(vs, (0, 0), sig)[..., None]
-        est = num / np.maximum(den, 1e-4)
-        take = np.clip(den[..., 0] * 4, 0, 1) * (1 - got)
-        fill += est * take[..., None]
-        got += take
-    fill = fill / np.maximum(got, 1e-4)[..., None]
-    fill = cv2.GaussianBlur(fill, (0, 0), 4)
-    fill = cv2.resize(fill, (W, H), interpolation=cv2.INTER_CUBIC)
-    k = cv2.GaussianBlur(valid, (0, 0), 10)[..., None]
-    return np.clip(plate.astype(np.float32) * k + fill * (1 - k), 0, 255).astype(np.uint8)
 
 
 def _bg_only(fr: np.ndarray, m: np.ndarray, plate: np.ndarray) -> np.ndarray:
@@ -826,221 +795,6 @@ def _warp_crop(img: np.ndarray, crop, ow: int, oh: int, border=cv2.BORDER_REPLIC
     s = ow / w
     M = np.float32([[s, 0, -s * x], [0, oh / h, -(oh / h) * y]])
     return cv2.warpAffine(img, M, (ow, oh), flags=cv2.INTER_LINEAR, borderMode=border)
-
-
-def _mono_font(path: str | None, size: int):
-    """A monospace font for code-body: --font, $VIDEO_USE_MONO_FONT, or a system one."""
-    from PIL import ImageFont
-    # bold cuts first: thin strokes at 15 px carry too little light to draw a face
-    cands = [path, os.environ.get("VIDEO_USE_MONO_FONT"),
-             "C:/Windows/Fonts/consolab.ttf", "C:/Windows/Fonts/consola.ttf",
-             "/System/Library/Fonts/Menlo.ttc", "/System/Library/Fonts/Monaco.ttf",
-             "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", "/usr/share/fonts/TTF/DejaVuSansMono-Bold.ttf",
-             "/usr/share/fonts/dejavu/DejaVuSansMono-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"]
-    try:
-        import matplotlib
-        cands.append(str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSansMono-Bold.ttf"))
-    except ImportError:
-        pass
-    for c in cands:
-        if c and Path(c).exists():
-            return ImageFont.truetype(c, size)
-    if path:
-        sys.exit(f"font not found: {path}")
-    print("warning: no monospace font found; using Pillow's default", file=sys.stderr)
-    return ImageFont.load_default(size)
-
-
-_CODE_TOKENS = ("const let if for return await async => { } ( ) [ ] ; = == + - * / < > && || ! . , : "
-                "fn map filter next plan cliente agenda hora grupo pago cupo id i j x y 0 1 2 3 7 9 "
-                "true null new this.ok .then( .push( ?? 0x1F len() data[i] res.json() import from def "
-                "while try catch el.style ui.render() #fff 404 200").split()
-
-
-def _code_grid(rows: int, cols: int, seed: int) -> list[str]:
-    """Rows of pseudo-code (no real language), dense enough that the face reads through it."""
-    rng = np.random.default_rng(seed)
-    lines = []
-    for _ in range(rows):
-        s = ""
-        while len(s) < cols:
-            s += _CODE_TOKENS[int(rng.integers(len(_CODE_TOKENS)))] + (" " if rng.random() < 0.35 else "")
-        lines.append(s[:cols])
-    return lines
-
-
-def cmd_code_body(a) -> None:
-    """Transparent WebM: the person (or only the head, --part head) turns into
-    characters that type in row by row; each character's brightness is the
-    brightness of the face under it, so the person stays recognisable. The
-    background is untouched. At the end the code dissolves back to the person."""
-    from PIL import Image, ImageDraw
-    W, H, fps = probe(a.video)
-    rate, U = _rate(fps), _unit(W, H)
-    ch = max(6, int(round(a.cell * U)))
-    cw = max(4, int(round(ch * 0.6)))
-    rows, cols = H // ch, W // cw
-    oy, ox = (H - rows * ch) // 2, (W - cols * cw) // 2
-    font = _mono_font(a.font, int(round(ch * 0.92)))
-    lines = _code_grid(rows, cols, a.seed)
-    chars = sorted(set("".join(lines)))
-    atlas = np.zeros((len(chars), ch, cw), np.float32)
-    for k, c in enumerate(chars):
-        if c == " ":
-            continue
-        im = Image.new("L", (cw * 2, ch * 2), 0)
-        d = ImageDraw.Draw(im)
-        x0, y0, x1, y1 = d.textbbox((0, 0), c, font=font)
-        d.text(((cw * 2 - (x1 - x0)) / 2 - x0, (ch * 2 - (y1 - y0)) / 2 - y0), c, fill=255, font=font)
-        atlas[k] = np.asarray(im.crop((cw // 2, ch // 2, cw // 2 + cw, ch // 2 + ch)), np.float32) / 255.0
-    lut = {c: k for k, c in enumerate(chars)}
-    idx = np.array([[lut[c] for c in ln] for ln in lines], np.int32)
-    glyphs = atlas[idx].transpose(0, 2, 1, 3).reshape(rows * ch, cols * cw)
-    blank = idx == lut.get(" ", -1)
-    rng = np.random.default_rng(a.seed + 1)
-    jitter = rng.random((rows, cols)).astype(np.float32)
-    hot = rng.random((rows, cols)) < a.accent_share           # "syntax-highlighted" characters
-    ink, accent, card = _color(a.ink), _color(a.accent), _color(a.card)
-    p = writer(a.output, W, H, fps, alpha=True)
-    clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8))
-    lv_prev, lo_hi, span = None, None, None
-    n = 0
-    for i, (fr, m) in enumerate(zip(read_frames(a.video, a.start, a.duration, W, H),
-                                    mattes_for(a.video, a.start, a.duration, a.matte, W, H, a.backend, a.part))):
-        t = i / rate
-        m = _largest_blob(m)              # stray bits of the matte would become floating code
-        # local contrast first: inside a face the tones are close (skin ~150/255);
-        # CLAHE pulls brows, eyes, nose and mouth apart so they survive the grid
-        g = clahe.apply(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)).astype(np.float32) / 255.0
-        mc = cv2.resize(m[oy:oy + rows * ch, ox:ox + cols * cw], (cols, rows), interpolation=cv2.INTER_AREA)
-        lc = cv2.resize(g[oy:oy + rows * ch, ox:ox + cols * cw], (cols, rows), interpolation=cv2.INTER_AREA)
-        lv_prev = lc if lv_prev is None else 0.5 * lc + 0.5 * lv_prev          # calm per-cell flicker
-        inside = mc > 0.5
-        if inside.sum() > 20:
-            st = np.percentile(lv_prev[inside], [3, 97]).astype(np.float32)
-            lo_hi = st if lo_hi is None else 0.9 * lo_hi + 0.1 * st            # stable contrast stretch
-        if span is None and inside.any():
-            r_in = np.nonzero(inside.any(axis=1))[0]
-            span = (r_in[0], max(r_in[-1], r_in[0] + 1))
-        lo, hi = (lo_hi if lo_hi is not None else (0.0, 1.0))
-        lev = np.clip((lv_prev - lo) / max(1e-3, hi - lo), 0, 1) ** 1.6
-        # reveal: rows from the top of the person, left to right in each row
-        r0, r1 = span if span else (0, rows)
-        rr = np.clip((np.arange(rows, dtype=np.float32)[:, None] - r0) / (r1 - r0), 0, 1)
-        cc = np.arange(cols, dtype=np.float32)[None, :] / cols
-        rev = a.at + a.type * (0.6 * rr + 0.4 * cc) * 0.92 + jitter * a.type * 0.08
-        vis = t >= rev
-        if a.release > 0:
-            vis &= ((t - (a.duration - a.release)) / a.release) < jitter
-        fresh = vis & ((t - rev) < 0.12)
-        up = lambda x: np.repeat(np.repeat(x, ch, 0), cw, 1)
-        canvas_a = np.zeros((H, W), np.float32)
-        canvas_rgb = np.zeros((H, W, 3), np.float32)
-        sl = (slice(oy, oy + rows * ch), slice(ox, ox + cols * cw))
-        card_a = m[sl] * up(vis.astype(np.float32))
-        # the face is carried by two things: how bright each character is, and
-        # a faint mosaic of the same tones behind them; shadows have no characters
-        show = vis & (mc > 0.35) & ~blank & (lev > a.floor)
-        ga = glyphs * up(show.astype(np.float32))
-        k = (0.12 + 0.88 * lev)[..., None]
-        col = card + (ink - card) * k
-        acc = card + (accent - card) * np.maximum(k, 0.6)
-        col = np.where((hot & (lev > 0.35) | fresh)[..., None], acc, col)
-        colu = up(col)
-        under = up(card + (ink - card) * (a.mosaic * lev)[..., None])
-        gk = ga[..., None]
-        canvas_rgb[sl] = colu * gk + under * (1 - gk)
-        canvas_a[sl] = np.maximum(card_a, ga)
-        rgba = np.dstack([np.clip(canvas_rgb, 0, 255).astype(np.uint8), (np.clip(canvas_a, 0, 1) * 255).astype(np.uint8)])
-        p.stdin.write(rgba.tobytes())
-        n += 1
-    p.stdin.close(); p.wait()
-    print(f"code-body: {n} frames → {a.output}")
-
-
-def cmd_blow_away(a) -> None:
-    """Opaque clip: the person breaks into particles that the wind carries off,
-    from the downwind side, leaving the empty background (clean plate or
-    --plate). Then the person comes back: particles fly back (reverse), fade
-    in (fade), or the background holds until the cut (cut)."""
-    W, H, fps = probe(a.video)
-    rate, U = _rate(fps), _unit(W, H)
-    mattes = _window(a, W, H)
-    if a.plate:
-        img = cv2.imread(str(a.plate))
-        if img is None:
-            sys.exit(f"cannot read --plate {a.plate}")
-        plate = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
-    else:
-        plate = clean_plate(a, W, H, mattes, fill="blur")
-    g = max(2, int(round(a.grain * U)))
-    bx, by = W // g, H // g
-    i0 = min(len(mattes) - 1, max(0, int(round(a.at * rate))))
-    rel = a.duration - a.release if a.back != "cut" else a.duration + 1
-    rng = np.random.default_rng(a.seed)
-    d = 1 if a.direction >= 0 else -1
-    parts = None
-    p = writer(a.output, W, H, fps)
-    n = 0
-    for i, (fr, m8) in enumerate(zip(read_frames(a.video, a.start, a.duration, W, H), mattes)):
-        t = i / rate
-        m = _full(m8, W, H)
-        if i == i0:
-            cov = cv2.resize(m[:by * g, :bx * g], (bx, by), interpolation=cv2.INTER_AREA)
-            colr = cv2.resize(fr[:by * g, :bx * g].astype(np.float32), (bx, by), interpolation=cv2.INTER_AREA)
-            sel = cov > 0.3
-            yy, xx = np.nonzero(sel)
-            if len(yy):
-                sx = (xx - xx.min()) / max(1, xx.max() - xx.min())
-                sx = 1 - sx if d > 0 else sx                    # the downwind side goes first
-                sy = (yy - yy.min()) / max(1, yy.max() - yy.min())
-                s = 0.72 * sx + 0.28 * sy + 0.14 * rng.random(len(yy))
-                s = (s - s.min()) / max(1e-6, s.max() - s.min())
-                dep = a.at + a.sweep * s
-                depmap = np.full((by, bx), np.inf, np.float32)
-                depmap[yy, xx] = dep
-                # blocks the snapshot missed (person moved) leave with their neighbours
-                depmap = np.minimum(depmap, cv2.erode(depmap, np.ones((5, 5), np.uint8)))
-                parts = dict(x=(xx + 0.5) * g, y=(yy + 0.5) * g, dep=dep, col=colr[yy, xx],
-                             vx=rng.normal(0, 40 * U, len(yy)), ph=rng.random(len(yy)) * 6.28,
-                             life=a.life * (0.75 + 0.5 * rng.random(len(yy))), depmap=depmap)
-        if parts is None or t < a.at:
-            p.stdin.write(fr.tobytes()); n += 1
-            continue
-        te = t
-        if a.back == "reverse" and t > rel:
-            te = rel - (t - rel) * (rel - a.at) / max(1e-3, a.release)
-        remain = cv2.resize((parts["depmap"] > te).astype(np.float32), (bx * g, by * g), interpolation=cv2.INTER_NEAREST)
-        rm = np.ones((H, W), np.float32)
-        rm[:by * g, :bx * g] = remain
-        rm = m * cv2.GaussianBlur(rm, (0, 0), 0.8 * U + 0.3)
-        if a.back == "fade" and t > rel:
-            rm = np.maximum(rm, m * _smooth((t - rel) / max(1e-3, a.release)))
-        bg = _bg_only(fr, m, plate).astype(np.float32)
-        out = fr.astype(np.float32) * rm[..., None] + bg * (1 - rm[..., None])
-        age = te - parts["dep"]
-        live = (age > 0) & (age < parts["life"])
-        if live.any():
-            ag, lf = age[live], parts["life"][live]
-            k = ag / lf
-            x = parts["x"][live] + d * a.wind * U * k ** 1.5 + parts["vx"][live] * ag
-            y = parts["y"][live] - a.rise * U * k ** 1.3 + 26 * U * np.sin(5 * ag + parts["ph"][live]) * k
-            al = ((1 - k) ** 1.4)[:, None]
-            size = np.maximum(1, np.round(g * (1 - 0.55 * k))).astype(np.int32)
-            col = parts["col"][live]
-            xi, yi = np.round(x - size / 2).astype(np.int32), np.round(y - size / 2).astype(np.int32)
-            for dy in range(g):
-                for dx in range(g):
-                    s_ = (size > max(dx, dy))
-                    xs, ys = xi + dx, yi + dy
-                    s_ &= (xs >= 0) & (xs < W) & (ys >= 0) & (ys < H)
-                    if not s_.any():
-                        continue
-                    out[ys[s_], xs[s_]] = out[ys[s_], xs[s_]] * (1 - al[s_]) + col[s_] * al[s_]
-        p.stdin.write(np.clip(out, 0, 255).astype(np.uint8).tobytes())
-        n += 1
-    p.stdin.close(); p.wait()
-    print(f"blow-away: {n} frames → {a.output}")
 
 
 def _engrave_lines(L: np.ndarray, Lb: np.ndarray, sp: float, U: float) -> np.ndarray:
@@ -1396,38 +1150,6 @@ def main() -> None:
     p.set_defaults(fn=cmd_explode)
 
     # ---- block C: the person is transformed -------------------------------------------------
-    p = sub.add_parser("code-body", help="transparent WebM: the person (or --part head) turns into typed code")
-    common(p)
-    p.add_argument("--cell", type=float, default=15, help="character height in px at 1080")
-    p.add_argument("--at", type=float, default=0.25, help="seconds into the window when typing starts")
-    p.add_argument("--type", type=float, default=1.0, help="seconds to type the whole body")
-    p.add_argument("--release", type=float, default=0.5, help="seconds at the end to dissolve back (0 = hold)")
-    p.add_argument("--ink", default=BLANCO, help="character colour (bright parts of the face)")
-    p.add_argument("--accent", default=LIMA, help="highlighted characters and the typing edge")
-    p.add_argument("--card", default=PINO, help="fill behind the characters, inside the person")
-    p.add_argument("--accent-share", type=float, default=0.06, help="fraction of characters in accent")
-    p.add_argument("--mosaic", type=float, default=0.32, help="tone of the face behind the characters (0 = flat card)")
-    p.add_argument("--floor", type=float, default=0.22, help="cells darker than this get no character")
-    p.add_argument("--font", help="monospace .ttf (default: Consolas / Menlo / DejaVu Sans Mono)")
-    p.add_argument("--seed", type=int, default=7)
-    p.set_defaults(fn=cmd_code_body)
-
-    p = sub.add_parser("blow-away", help="opaque clip: the person turns to dust in the wind, the empty set remains")
-    common(p)
-    p.add_argument("--at", type=float, default=0.4, help="seconds into the window when the dust starts")
-    p.add_argument("--sweep", type=float, default=0.9, help="seconds for the front to cross the body")
-    p.add_argument("--life", type=float, default=1.1, help="seconds each particle flies")
-    p.add_argument("--grain", type=float, default=5, help="particle size in px at 1080")
-    p.add_argument("--wind", type=float, default=620, help="distance travelled in px at 1080")
-    p.add_argument("--rise", type=float, default=160, help="how far particles rise, px at 1080")
-    p.add_argument("--direction", type=int, default=1, help="1 = wind to the right, -1 = to the left")
-    p.add_argument("--back", choices=["reverse", "fade", "cut"], default="reverse",
-                   help="how the person returns: particles fly back, fade in, or stay gone (cut in the edit)")
-    p.add_argument("--release", type=float, default=0.8, help="seconds the return takes (reverse/fade)")
-    p.add_argument("--plate", type=Path, help="photo of the empty set (better than the estimated clean plate)")
-    p.add_argument("--seed", type=int, default=3)
-    p.set_defaults(fn=cmd_blow_away)
-
     p = sub.add_parser("engrave", help="opaque clip: full-screen note with the person engraved in an oval (+ banknote mode=portrait)")
     common(p)
     p.add_argument("--wipe-at", type=float, default=0.15, help="seconds into the window when the note wipes in")
