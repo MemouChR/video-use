@@ -14,6 +14,11 @@
         gap: calc(4 * var(--u)); padding: 0 calc(50 * var(--u)); text-align: center; }
       .line { position: relative; display: inline-block; line-height: 1.05; white-space: nowrap; }
       .w { display: inline-block; }
+      .balloon { left: calc(90 * var(--u)); right: auto; width: calc(790 * var(--u)); background: #fff;
+        padding: calc(34 * var(--u)) calc(30 * var(--u)) calc(38 * var(--u)); border: calc(9 * var(--u)) solid #111; text-transform: uppercase;
+        border-radius: 48% 48% 48% 48% / 28% 28% 28% 28%; box-shadow: calc(14 * var(--u)) calc(16 * var(--u)) 0 #111; }
+      .tail { position: absolute; left: 62%; top: 100%; width: calc(110 * var(--u)); height: calc(90 * var(--u)); overflow: visible; }
+      .spark { position: absolute; width: calc(110 * var(--u)); height: calc(110 * var(--u)); overflow: visible; }
       svg.mark { position: absolute; overflow: visible; pointer-events: none; }
     </style>
   </head>
@@ -44,6 +49,17 @@
         line.innerHTML = text.split(" ").map(w => '<span class="w" id="w' + (wi++) + '">' + esc(w) + "</span>").join(" ");
         wrap.appendChild(line);
       });
+
+      // mode=paper: comic speech balloon with tail and sparks around it
+      if (FX.mode === "paper") {
+        wrap.classList.add("balloon");
+        const art = (cls, css, vb, body) => { wrap.insertAdjacentHTML("beforeend",
+          '<svg class="' + cls + '" style="' + css + '" viewBox="' + vb + '">' + body + "</svg>"); };
+        art("tail", "margin-top:-2px", "0 0 110 90", '<path d="M0 0 L74 86 L84 0" fill="#fff" stroke="#111" stroke-width="9" stroke-linejoin="round"/><rect x="5" y="-9" width="75" height="12" fill="#fff"/>');
+        const ticks = '<g stroke="' + FX.mark_color + '" stroke-width="16" stroke-linecap="round"><path d="M20 62 L2 50"/><path d="M42 42 L30 8"/><path d="M68 34 L86 6"/></g>';
+        art("spark", "left:calc(-50 * var(--u));top:calc(-46 * var(--u))", "0 0 110 110", ticks);
+        art("spark", "right:calc(-34 * var(--u));bottom:calc(-52 * var(--u));transform:rotate(180deg)", "0 0 110 110", ticks);
+      }
 
       // hand-drawn mark sized from the laid-out line (layout is synchronous)
       const target = document.getElementById("l" + FX.mark_line);
@@ -88,6 +104,10 @@
       for (let i = 0; i < wi; i++) {
         tl.from("#w" + i, { y: 40 * U, opacity: 0, rotation: (i % 2 ? 4 : -4), scale: 0.8,
                             duration: 0.38, ease: eases[i % 3] }, 0.15 + i * gap);
+      }
+      if (FX.mode === "paper") {
+        tl.from("#wrap", { scale: 0.3, rotation: -8, duration: 0.4, ease: "back.out(2)" }, 0.1);
+        tl.from(".spark", { opacity: 0, duration: 0.15, stagger: 0.08 }, 0.35);
       }
       const markAt = 0.2 + wi * gap;
       tl.to("#pen", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, markAt);

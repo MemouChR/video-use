@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=__W__, height=__H__" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
     <style>
       :root { --u: calc(__U__ * 1px); }
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -16,22 +17,33 @@
         height: calc(10 * var(--u)); margin: calc(14 * var(--u)) 0 calc(8 * var(--u)); }
       .date { display: flex; justify-content: space-between; font-size: calc(20 * var(--u)); letter-spacing: .04em; text-transform: uppercase;
         padding-bottom: calc(8 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid currentColor; }
-      .kick { margin-top: calc(22 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-      .head { margin-top: calc(8 * var(--u)); font-weight: 700; line-height: 1.02; letter-spacing: -0.015em; }
-      .sub { margin-top: calc(14 * var(--u)); font-size: calc(27 * var(--u)); line-height: 1.3; font-style: italic; }
+      .kick { margin-top: calc(16 * var(--u)); text-align: center; font-size: calc(22 * var(--u)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+      .head { margin-top: calc(8 * var(--u)); font-weight: 800; line-height: .98; letter-spacing: -0.02em; text-align: center; font-variation-settings: "opsz" 72; }
+      .sub { margin-top: calc(14 * var(--u)); font-size: calc(27 * var(--u)); line-height: 1.25; font-style: italic; text-align: center;
+        padding-bottom: calc(12 * var(--u)); border-bottom: calc(1.5 * var(--u)) solid currentColor; }
       .body { display: flex; gap: calc(24 * var(--u)); margin-top: calc(22 * var(--u)); }
       .photo { flex: 1.25; }
-      .ph { height: calc(270 * var(--u)); background-size: cover; background-position: center; }
+      .ph { height: calc(270 * var(--u)); background-size: cover; background-position: center; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; border: calc(1.5 * var(--u)) solid currentColor; }
       .cap { font-size: calc(16 * var(--u)); margin-top: calc(6 * var(--u)); opacity: .7; }
       .cols { flex: 1; display: flex; gap: calc(16 * var(--u)); }
       .col { flex: 1; display: flex; flex-direction: column; gap: calc(9 * var(--u)); }
-      .ln { height: calc(7 * var(--u)); border-radius: calc(2 * var(--u)); opacity: .28; }
+      .col { display: block; overflow: hidden; font-family: var(--serif); font-size: calc(15 * var(--u)); line-height: 1.22; text-align: justify;
+        hyphens: auto; opacity: .85; border-left: calc(1 * var(--u)) solid currentColor; padding-left: calc(9 * var(--u)); }
+      .col p { text-indent: 1.2em; }
+      .col p:first-child { text-indent: 0; }
+      .col.first p:first-child::first-letter { float: left; font-size: 3.1em; line-height: .82; font-weight: 800; padding-right: .08em; }
+      .ears { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: calc(8 * var(--u)); }
+      .ear { border: calc(1.5 * var(--u)) solid currentColor; padding: calc(5 * var(--u)) calc(12 * var(--u)); text-align: center;
+        font-size: calc(16 * var(--u)); line-height: 1.2; white-space: pre-line; text-transform: uppercase; }
+      .motto { font-style: italic; font-size: calc(18 * var(--u)); }
+      .grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
          data-width="__W__" data-height="__H__">
       <div id="page" class="page clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div class="ears"><div id="earl" class="ear"></div><div class="motto">Diario independiente</div><div id="earr" class="ear"></div></div>
         <div id="mast" class="mast"></div>
         <div class="rule"></div>
         <div class="date"><span id="date"></span><span id="price"></span></div>
@@ -50,11 +62,21 @@
       function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
         t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
       const rand = rng(FX.seed);
+      const WORDS = ("la el de que en los vecinos escuela semana grupo horario nueva familia desde lunes cada tarde ciudad " +
+        "proyecto según cuenta ahora también equipo clases lugar tiempo meses primera forma gente barrio trabajo manera antes " +
+        "después mientras donde años plan resultado cambio paso mejor entre sobre para con una sus más").split(" ");
+      const filler = n => { let t = [], cap = true; for (let i = 0; i < n; i++) { let w = WORDS[Math.floor(rand() * WORDS.length)];
+        if (cap) w = w[0].toUpperCase() + w.slice(1); cap = rand() < 0.09; t.push(w + (cap ? "." : "")); } return t.join(" ").replace(/\.$/, "") + "."; };
       const page = document.getElementById("page");
+      page.style.setProperty("--serif", FX.serif);
+      [["earl", FX.ear_left], ["earr", FX.ear_right]].forEach(([id, t]) => { const e = document.getElementById(id);
+        e.textContent = t || ""; if (!t) e.style.visibility = "hidden"; });
       const pw = FX.width * U;
       page.style.width = pw + "px"; page.style.marginLeft = (-pw / 2) + "px";
       page.style.top = (FX.top_pct * H / 100) + "px";
-      page.style.background = "linear-gradient(160deg, " + FX.paper + " 0%, " + FX.paper + " 60%, rgba(0,0,0,.06) 100%), " + FX.paper;
+      // aged paper: yellowed edges and the fold across the middle
+      page.style.background = "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(120,90,30,.22) 100%), " +
+        "linear-gradient(180deg, transparent 54%, rgba(0,0,0,.10) 56%, rgba(255,255,255,.28) 56.4%, transparent 59%), " + FX.paper;
       page.style.color = FX.ink; page.style.fontFamily = FX.font;
       const mast = document.getElementById("mast");
       mast.textContent = FX.masthead; mast.style.fontFamily = FX.serif;
@@ -81,19 +103,20 @@
       if (FX.photo) ph.style.backgroundImage = "url('" + String(FX.photo).replace(/'/g, "%27") + "')";
       else ph.style.background = "repeating-linear-gradient(135deg, rgba(0,0,0,.18) 0 " + 3 * U + "px, rgba(0,0,0,.08) " + 3 * U + "px " + 9 * U + "px)";
       document.getElementById("cap").textContent = FX.caption;
-      // filler text columns: grey bars of seeded length
+      // text columns, cut to the height of the photo
       const cols = document.getElementById("cols");
+      const colH = ((FX.photo_height || 270) + 26) * U;
       for (let c = 0; c < 2; c++) {
-        const col = document.createElement("div"); col.className = "col";
-        // as many lines as the photo is tall (17 with the default 270)
-        const nLines = Math.max(17, Math.round(((FX.photo_height || 270) + 30) / 17.5));
-        for (let i = 0; i < nLines; i++) {
-          const ln = document.createElement("div"); ln.className = "ln"; ln.style.background = FX.ink;
-          ln.style.width = (i % 6 === 5 ? 40 + rand() * 30 : 88 + rand() * 12) + "%";
-          col.appendChild(ln);
-        }
+        const col = document.createElement("div"); col.className = "col" + (c ? "" : " first");
+        col.lang = "es"; col.style.height = colH + "px";
+        col.innerHTML = [0, 1, 2, 3].map(() => "<p>" + filler(26 + Math.floor(rand() * 20)) + "</p>").join("");
         cols.appendChild(col);
       }
+      // paper grain: seeded specks
+      let specks = "";
+      for (let i = 0; i < 900; i++) specks += '<circle cx="' + (rand() * 100).toFixed(2) + '%" cy="' + (rand() * 100).toFixed(2) +
+        '%" r="' + ((0.5 + rand() * 1.4) * U).toFixed(2) + '" fill="#6b5a36" opacity="' + (0.08 + rand() * 0.22).toFixed(2) + '"/>';
+      page.insertAdjacentHTML("beforeend", '<svg class="grain" width="100%" height="100%">' + specks + "</svg>");
       // photo_layout=center: the photo in the middle, one column of text on each side
       if (FX.photo_layout === "center") {
         const body = cols.parentNode, photo = body.querySelector(".photo"), right = document.createElement("div");

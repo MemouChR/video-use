@@ -1,0 +1,45 @@
+{
+  "id": "press-highlight",
+  "name": "Palabra subrayada en impresos",
+  "summary": "La misma palabra, fija en el centro y marcada, mientras el recorte alrededor cambia de periódico a libro, revista y máquina de escribir; se queda en el último.",
+  "use_when": "Una palabra o frase corta que es la idea del video ('constancia', 'sin anuncios'): 'está en todos lados'.",
+  "avoid_when": "La frase pasa de ~14 caracteres, o se quiere atribuir la cita a un medio real: el texto alrededor es de relleno.",
+  "placement": "Tercio superior (top_pct 12), sobre el pelo. Centro en x_pct 44.5.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "word": "palabra o frase corta marcada",
+    "before": "texto del mismo renglón antes de la palabra",
+    "after": "texto después",
+    "styles": "orden de los recortes: newspaper, book, magazine, typewriter, cover",
+    "per": "segundos por recorte; el último se queda",
+    "start_at": "segundo en que aparece",
+    "marker": "color del marcatextos",
+    "width": "ancho en px a 1080",
+    "height": "alto en px a 1080",
+    "size": "tamaño de la palabra en px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "posición vertical %",
+    "seed": "semilla del relleno"
+  },
+  "defaults": {
+    "word": "constancia",
+    "before": "todo es",
+    "after": "y nada más",
+    "styles": [
+      "newspaper",
+      "book",
+      "magazine",
+      "typewriter",
+      "cover"
+    ],
+    "per": 0.42,
+    "start_at": 0.1,
+    "marker": "#FFE45C",
+    "width": 790,
+    "height": 440,
+    "size": 74,
+    "x_pct": 44.5,
+    "top_pct": 12.5,
+    "seed": 5
+  }
+}

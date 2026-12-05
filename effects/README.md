@@ -25,11 +25,11 @@ Después, en `edl.json`:
 | `post-wall` | Cuadrícula de constancia + contador | Rachas, volumen acumulado | 4.5 s |
 | `counter-punch` | Cifra grande que cuenta y rebota + etiqueta | Un dato que sostiene la idea | 3.5 s |
 | `voice-note` | Nota de voz con formato de app que se reproduce (`mode=whatsapp` / `instagram`; la marca no la recolorea) | "Me llegó este audio" | 4 s |
-| `sketch-words` | Frase palabra por palabra + círculo/subrayado a mano; queda quieta `hold_after_mark`. `mode=paper`: texto oscuro y marcatextos lima sobre `matte.py paper-bg` | Frase gancho | 3.5 s (se calcula) |
+| `sketch-words` | Frase palabra por palabra + círculo/subrayado a mano; queda quieta `hold_after_mark`. `mode=paper`: globo de cómic con la frase, sobre rayos y puntos de `matte.py paper-bg` | Frase gancho | 3.5 s (se calcula) |
 | `live-cursor` | Cursor viaja a un botón y da clic | "Solo das clic aquí" | 3.5 s |
 | `code-panel` | Editor con código que se escribe | Prompt, script, automatización | 4.5 s |
 | `notif-stack` | Notificaciones de celular en cascada (`at` por tarjeta, `width`) | Ventas, inscripciones, leads | 4 s |
-| `impact-frame` | Destello + líneas de velocidad + palabra que golpea. `mode=ink`: la palabra sobre `matte.py ink-frame` (la persona en tinta) | Remate fuerte (1–2 por video) | 1.6 s (ink: 1.8) |
+| `impact-frame` | Destello + líneas de velocidad + palabra que golpea. `mode=ink`: la palabra sobre `matte.py ink-frame` (la persona en tinta negra, con sombras de puntos) | Remate fuerte (1–2 por video) | 1.6 s (ink: 1.8) |
 | `paper-tear` | Tira de papel rasgado entra de lado | Título de sección, "error #1" | 3 s |
 | `day-dial` | Carátula con arco de avance y número | Progreso hacia una meta | 3.5 s |
 | `orbit-ring` | Una cinta con las etiquetas gira alrededor de la cabeza. `layer=back` / `front` + `matte.py cutout` en medio: pasa **detrás** de la cabeza | Enumerar herramientas o servicios | 4 s |
@@ -37,7 +37,8 @@ Después, en `edl.json`:
 | `banknote` | Billetes genéricos caen y se apilan mientras cuenta el total. `mode=portrait`: billete a pantalla completa con la cara grabada (sobre `matte.py engrave`) | Dinero que entra o que se pierde | 3.5 s (portrait: 4) |
 | `blade-slice` | Destello diagonal parte la frase; en el hueco entra la nueva | Romper un mito, antes → después | 3.2 s |
 | `blow-away` | La frase se deshace en partículas con el viento; queda otra | Una excusa o miedo que se va | 3.5 s |
-| `press-front` | Primera plana entra girando con titular y foto; la foto puede ser la persona en semitono (`matte.py halftone`, `photo_layout=center`) | Un logro contado como noticia (inserto, tapa a la persona) | 3.5 s |
+| `press-front` | Primera plana de periódico (papel envejecido, columnas, doblez) con titular y foto; la foto puede ser la persona en semitono (`matte.py halftone`, `photo_layout=center`) | Un logro contado como noticia (inserto, tapa a la persona) | 3.5 s |
+| `press-highlight` | La misma palabra marcada mientras el recorte cambia: periódico, libro, revista, máquina de escribir | La palabra que es la idea del video | 3.5 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
 | `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
 | `growth-chart` | Barras que suben una por una o línea que se traza (`kind`); cifra del encabezado cuenta (`at` por barra) | Crecimiento en el tiempo | 4.5 s |

@@ -891,6 +891,15 @@ def cmd_engrave(a) -> None:
     print(f"engrave: {n} frames → {a.output}")
 
 
+def _dot_screen(W: int, H: int, cover: np.ndarray, cell: float) -> np.ndarray:
+    """45-degree comic dot screen: dot area follows `cover` (0..1, per pixel)."""
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    u, v = (x + y) / np.sqrt(2) / cell, (x - y) / np.sqrt(2) / cell
+    d = np.hypot(u - np.round(u), v - np.round(v)) * cell
+    r = cell * 0.62 * np.sqrt(np.clip(cover, 0, 1))
+    return np.clip(r - d + 0.5, 0, 1) * (cover > 0.01)
+
+
 def _ink_style(fr: np.ndarray, m: np.ndarray, anchor: tuple[float, float], a, U: float) -> np.ndarray:
     """High-contrast ink drawing: XDoG lines + solid shadows + outline on the
     person; speed lines toward the face on paper behind."""
@@ -929,8 +938,17 @@ def _ink_style(fr: np.ndarray, m: np.ndarray, anchor: tuple[float, float], a, U:
             cv2.fillPoly(sl, [pts], 255, lineType=cv2.LINE_AA)
         slf = (sl.astype(np.float32) / 255.0)[..., None]
         bg = bg * (1 - slf) + ink * slf
-    person = paper + (ink - paper) * inkm[..., None]
     mm = np.clip((m - 0.1) / 0.8, 0, 1)
+    if a.tone > 0:
+        # second shade: dots over the mid-tones, between solid shadow and bare paper
+        mid = np.percentile(gf[pm], min(1.0, a.shadow + a.tone) * 100) if pm.sum() > 100 else 120
+        depth = np.clip((mid - gf) / max(1.0, mid - thr), 0, 1)
+        inkm = np.maximum(inkm, _dot_screen(W, H, 0.75 * depth, 12 * U))
+        # offset silhouette in dots on the paper, so the figure stands off the page
+        drop = cv2.warpAffine(mm, np.float32([[1, 0, 34 * U], [0, 1, 22 * U]]), (W, H))
+        cast = _dot_screen(W, H, 0.6 * drop, 14 * U)[..., None]
+        bg = bg * (1 - cast) + ink * cast
+    person = paper + (ink - paper) * inkm[..., None]
     out = person * mm[..., None] + bg * (1 - mm[..., None])
     # comic outline around the person
     mb = (m > 0.5).astype(np.uint8)
@@ -993,6 +1011,16 @@ def cmd_paper_bg(a) -> None:
     W, H, fps = probe(a.video)
     rate, U = _rate(fps), _unit(W, H)
     sheet = _paper_texture(W, H, _color(a.paper), a.seed, U)
+    if a.comic > 0:
+        # sunburst from behind the head plus a dot screen that thickens toward the edges
+        y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+        cx, cy = W * 0.5, H * 0.34
+        rays = (np.sin(np.arctan2(y - cy, x - cx) * 22) > 0.1).astype(np.float32)
+        far = np.clip((np.hypot(x - cx, y - cy) / np.hypot(W, H) - 0.08) / 0.5, 0, 1)
+        r = (rays * np.clip(far * 3, 0, 1) * 0.55 * a.comic)[..., None]
+        sheet = sheet * (1 - r) + _color(a.accent) * r
+        dots = (_dot_screen(W, H, far * 0.6, 22 * U) * 0.4 * a.comic)[..., None]
+        sheet = sheet * (1 - dots) + _color(a.ink) * dots
     rng = np.random.default_rng(a.seed + 7)
     xs = np.arange(W, dtype=np.float32)
     edge = (np.sin(xs / W * np.pi * 3 + rng.random() * 6) * 10 + np.sin(xs / W * np.pi * 11 + rng.random() * 6) * 5) * U
@@ -1168,10 +1196,11 @@ def main() -> None:
     p.add_argument("--at", type=float, default=0.25, help="the hit, seconds into the window (impact-frame `hit_at`)")
     p.add_argument("--release", type=float, default=0.3, help="seconds at the end back on the live shot")
     p.add_argument("--live", action="store_true", help="redraw every frame instead of freezing the hit frame")
-    p.add_argument("--paper", default=BLANCO)
-    p.add_argument("--ink", default=PINO)
+    p.add_argument("--paper", default="#F4F4F2")
+    p.add_argument("--ink", default="#111111")
     p.add_argument("--edge", type=float, default=3.0, help="line sensitivity (lower = more lines)")
-    p.add_argument("--shadow", type=float, default=0.28, help="fraction of the person filled as solid shadow")
+    p.add_argument("--shadow", type=float, default=0.36, help="fraction of the person filled as solid shadow")
+    p.add_argument("--tone", type=float, default=0.3, help="next fraction shaded with comic dots, plus a dotted cast shadow (0 = off)")
     p.add_argument("--outline", type=float, default=7, help="outline width px at 1080")
     p.add_argument("--lines", type=int, default=80, help="speed lines (0 = none)")
     p.add_argument("--clear", type=float, default=0.2, help="radius around the face without lines, fraction of the diagonal")
@@ -1184,6 +1213,9 @@ def main() -> None:
     p.add_argument("--at", type=float, default=0.1, help="seconds into the window when the paper slides in")
     p.add_argument("--wipe", type=float, default=0.4, help="wipe in/out length; the exit ends with the window")
     p.add_argument("--paper", default=BLANCO)
+    p.add_argument("--comic", type=float, default=1.0, help="comic backdrop strength: sunburst and dots (0 = plain paper)")
+    p.add_argument("--accent", default="#C9F05A", help="sunburst colour")
+    p.add_argument("--ink", default=PINO, help="dot colour")
     p.add_argument("--shadow", type=float, default=0.22, help="strength of the person's shadow on the paper")
     p.add_argument("--choke", type=float, default=0.12, help="tighten the soft edge (0–0.6)")
     p.add_argument("--seed", type=int, default=5)
