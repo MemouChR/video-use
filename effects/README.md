@@ -39,6 +39,10 @@ Después, en `edl.json`:
 | `blow-away` | La frase se deshace en partículas con el viento; queda otra | Una excusa o miedo que se va | 3.5 s |
 | `press-front` | Primera plana de periódico (papel envejecido, columnas, doblez) con titular y foto; la foto puede ser la persona en semitono (`matte.py halftone`, `photo_layout=center`) | Un logro contado como noticia (inserto, tapa a la persona) | 3.5 s |
 | `press-highlight` | La misma palabra marcada mientras el recorte cambia: periódico, libro, revista, máquina de escribir | La palabra que es la idea del video | 3.5 s |
+| `kinetic-hook` | Frase gancho gigante que entra letra por letra, con línea chica en itálica | Los primeros segundos del reel | 3 s |
+| `gravity-drop` | Palabra gigante que cae letra por letra, rebota y se suelta | Lo que se acaba o se va | 3 s |
+| `giant-captions` | La frase en bloques enormes sobre placas, sans y serif itálica (`at` por renglón) | La tesis o el remate, legible sin audio | 3.5 s |
+| `title-card` | Cortinilla a pantalla completa con código de tiempo y título en serif | Separar partes del reel | 2.2 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
 | `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
 | `growth-chart` | Barras que suben una por una o línea que se traza (`kind`); cifra del encabezado cuenta (`at` por barra) | Crecimiento en el tiempo | 4.5 s |

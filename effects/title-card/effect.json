@@ -1,0 +1,40 @@
+{
+  "id": "title-card",
+  "name": "Cortinilla con título",
+  "summary": "Pantalla completa que entra en barrido: código de tiempo que corre, título enorme en serif y un filete; sale por arriba.",
+  "use_when": "Separar partes del reel o abrir un capítulo (\"El error\", \"La solución\").",
+  "avoid_when": "La persona está diciendo algo que necesita verse; más de 2 por video.",
+  "placement": "Pantalla completa; tapa a la persona el tiempo que dura.",
+  "default_duration": 2.2,
+  "params_doc": {
+    "lines": "1–3 renglones del título",
+    "kicker": "línea chica en itálica bajo el filete (vacío = nada)",
+    "timecode_at": "segundo del video que muestra el código de tiempo al empezar (usa start_in_output)",
+    "fps": "cuadros por segundo del código",
+    "size": "tamaño máximo del título px a 1080",
+    "wipe": "segundos del barrido",
+    "card": "fondo",
+    "ink": "título",
+    "accent": "código de tiempo y filete",
+    "font": "sans negra (la marca la reemplaza)",
+    "font_display": "serif de display",
+    "font_accent": "serif itálica"
+  },
+  "defaults": {
+    "lines": [
+      "El",
+      "sistema"
+    ],
+    "kicker": "parte dos",
+    "timecode_at": 14,
+    "fps": 30,
+    "size": 260,
+    "wipe": 0.38,
+    "card": "#17302A",
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif",
+    "font_display": "\"Newsreader\", Georgia, serif",
+    "font_accent": "\"Newsreader\", Georgia, serif"
+  }
+}

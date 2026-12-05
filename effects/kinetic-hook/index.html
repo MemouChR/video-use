@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #wrap { position: absolute; display: flex; flex-direction: column; align-items: center; }
+      .kick { margin-bottom: calc(30 * var(--u)); font-family: var(--fa); font-style: italic; font-weight: 500; line-height: 1.1; white-space: nowrap;
+        text-shadow: 0 calc(3 * var(--u)) calc(18 * var(--u)) rgba(0,0,0,.65); }
+      .word { white-space: nowrap; line-height: .92; text-transform: uppercase; }
+      .ch { display: inline-block; white-space: pre; text-shadow: 0 calc(6 * var(--u)) calc(28 * var(--u)) rgba(0,0,0,.55); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="wrap" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"><div id="kick" class="kick"></div></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const wrap = document.getElementById("wrap"), kick = document.getElementById("kick");
+      const bw = FX.width * U;
+      Object.assign(wrap.style, { width: bw + "px", left: (FX.x_pct * W / 100 - bw / 2) + "px", top: (FX.top_pct * H / 100) + "px" });
+      wrap.style.setProperty("--fa", FX.font_accent);
+      kick.textContent = FX.kicker;
+      kick.style.fontSize = (FX.kicker_size * U) + "px";
+      if (!FX.kicker) kick.style.display = "none";
+      // one block per line, one span per letter; each line shrinks until it fits the width
+      const words = (lines, family, weight, size) => lines.map(text => {
+        const line = document.createElement("div"); line.className = "word";
+        Object.assign(line.style, { fontFamily: family, fontWeight: weight, fontSize: (size * U) + "px", color: FX.ink });
+        const chars = [...String(text)].map(c => { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; line.appendChild(s); return s; });
+        wrap.appendChild(line);
+        const w = chars.reduce((a, s) => a + s.offsetWidth, 0);
+        if (w > bw) line.style.fontSize = (size * U * bw / w) + "px";
+        return chars;
+      });
+      kick.style.color = FX.accent;
+      const lines = words(FX.lines.slice(0, 2), FX.font, 900, FX.size);
+      if (lines[FX.accent_line]) lines[FX.accent_line].forEach(s => s.style.color = FX.accent);
+      const letters = lines.flat();
+      // squeeze the stagger if needed so the finished phrase stays >= 1.2 s
+      const step = Math.min(FX.stagger, Math.max(0.01, (DUR - FX.start_at - 0.35 - 1.2 - 0.6) / Math.max(1, letters.length)));
+      const tl = gsap.timeline({ paused: true });
+      if (FX.kicker) tl.from("#kick", { y: 24 * U, opacity: 0, duration: 0.35, ease: "power3.out" }, FX.start_at);
+      letters.forEach((s, i) => tl.from(s, { y: 110 * U, rotation: i % 2 ? 14 : -14, scale: 1.5, opacity: 0, duration: 0.34,
+        ease: "back.out(2)" }, FX.start_at + 0.18 + i * step));
+      tl.fromTo("#wrap", { scale: 1 }, { scale: 1.06, duration: DUR - FX.start_at - 0.3, ease: "none" }, FX.start_at);
+      tl.to("#wrap", { opacity: 0, y: -40 * U, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

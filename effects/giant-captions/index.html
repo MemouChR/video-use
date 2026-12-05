@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #wrap { position: absolute; display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--u)); }
+      .ln { white-space: nowrap; line-height: 1.04; padding: 0.06em 0.22em 0.12em; border-radius: calc(10 * var(--u));
+        box-shadow: 0 calc(8 * var(--u)) calc(26 * var(--u)) rgba(0,0,0,.28); }
+      .w { display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="wrap" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const wrap = document.getElementById("wrap");
+      const bw = FX.width * U;
+      Object.assign(wrap.style, { width: bw + "px", left: (FX.x_pct * W / 100 - bw / 2) + "px", top: (FX.top_pct * H / 100) + "px" });
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+      const items = (FX.lines || []).slice(0, 3).map((l, i) => {
+        const e = document.createElement("div"), serif = l.style === "serif", hot = i === FX.accent_line;
+        e.className = "ln";
+        e.innerHTML = String(l.text).split(" ").map(w => '<span class="w">' + esc(w) + "</span>").join(" ");
+        Object.assign(e.style, { fontFamily: serif ? FX.font_accent : FX.font, fontStyle: serif ? "italic" : "normal",
+          fontWeight: serif ? 500 : 900, fontSize: (FX.size * U) + "px", background: hot ? FX.accent : FX.plate,
+          color: hot ? FX.label_ink : FX.ink, transform: "rotate(" + [-1.2, 0.9, -0.6][i] + "deg)" });
+        wrap.appendChild(e);
+        if (e.offsetWidth > bw) e.style.fontSize = (FX.size * U * bw / e.offsetWidth) + "px";
+        return { e, at: typeof l.at === "number" ? l.at : FX.start_at + i * FX.gap };
+      });
+      // squeezed if needed so the finished block stays >= 1.2 s before the exit
+      const end = Math.max(0.5, ...items.map(x => x.at + 0.6));
+      const k = Math.min(1, (DUR - 0.3 - 1.2) / end);
+      const tl = gsap.timeline({ paused: true });
+      items.forEach(({ e, at }) => {
+        tl.from(e, { y: 46 * U, scale: 0.86, opacity: 0, duration: 0.42, ease: "back.out(1.5)" }, at * k);
+        tl.from(e.querySelectorAll(".w"), { y: 22 * U, opacity: 0, duration: 0.3, stagger: 0.09, ease: "power3.out" }, at * k + 0.03);
+      });
+      tl.to("#wrap", { opacity: 0, y: 30 * U, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "id": "giant-captions",
+  "name": "Subtítulo gigante",
+  "summary": "La frase en bloques enormes sobre placas: sans negra y serif itálica alternadas; cada renglón entra cuando se dice.",
+  "use_when": "La frase que quieres que se lea sin audio: la tesis, el remate.",
+  "avoid_when": "El video ya lleva subtítulos quemados en esa zona (apágalos en ese tramo) o la frase pasa de 3 renglones.",
+  "placement": "Sobre el pecho (top_pct 61), debajo de la barbilla y arriba de la interfaz de la plataforma.",
+  "default_duration": 3.5,
+  "params_doc": {
+    "lines": "1–3 renglones: lista de {text, style, at?}; style = sans | serif (itálica) ; at = segundo en que entra",
+    "accent_line": "índice del renglón con placa de acento (-1 = ninguno)",
+    "size": "tamaño máximo px a 1080",
+    "start_at": "segundo del primer renglón sin at",
+    "gap": "segundos entre renglones sin at",
+    "width": "ancho útil px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "plate": "color de las placas",
+    "ink": "texto sobre la placa",
+    "accent": "placa destacada",
+    "label_ink": "texto sobre la placa destacada",
+    "font": "sans negra (la marca la reemplaza)",
+    "font_display": "serif de display",
+    "font_accent": "serif itálica"
+  },
+  "defaults": {
+    "lines": [
+      {
+        "text": "No es suerte,",
+        "style": "sans"
+      },
+      {
+        "text": "es tener",
+        "style": "serif"
+      },
+      {
+        "text": "un sistema",
+        "style": "sans"
+      }
+    ],
+    "accent_line": 2,
+    "size": 112,
+    "start_at": 0.15,
+    "gap": 0.55,
+    "width": 900,
+    "x_pct": 50,
+    "top_pct": 61,
+    "plate": "#F2F3EF",
+    "ink": "#17302A",
+    "accent": "#C9F05A",
+    "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif",
+    "font_display": "\"Newsreader\", Georgia, serif",
+    "font_accent": "\"Newsreader\", Georgia, serif"
+  }
+}

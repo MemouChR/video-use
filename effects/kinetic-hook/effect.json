@@ -1,0 +1,46 @@
+{
+  "id": "kinetic-hook",
+  "name": "Gancho gigante",
+  "summary": "Una línea chica en serif itálica y debajo la frase gancho gigante que entra letra por letra; se acerca despacio mientras se lee.",
+  "use_when": "Los primeros segundos del reel: la promesa o la cifra que detiene el dedo (\"18 efectos\", \"deja de rogar\").",
+  "avoid_when": "Más de 2 líneas gigantes o líneas de más de ~9 letras; ya hay subtítulos grandes en la misma zona.",
+  "placement": "Arriba (top_pct 12), sobre el pelo. Casi a todo lo ancho (width 960, centrado).",
+  "default_duration": 3,
+  "params_doc": {
+    "kicker": "línea chica de arriba (vacío = sin ella)",
+    "lines": "1–2 líneas gigantes (se pasan a mayúsculas)",
+    "accent_line": "índice de la línea en color de acento (-1 = ninguna)",
+    "size": "tamaño máximo de las letras gigantes px a 1080",
+    "kicker_size": "tamaño de la línea chica",
+    "stagger": "segundos entre letras",
+    "start_at": "segundo de entrada",
+    "width": "ancho útil px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "ink": "color de las letras",
+    "accent": "línea chica y línea destacada",
+    "font": "sans negra (la marca la reemplaza)",
+    "font_display": "serif de display",
+    "font_accent": "serif itálica"
+  },
+  "defaults": {
+    "kicker": "Ya no es suerte",
+    "lines": [
+      "Más",
+      "alumnos"
+    ],
+    "accent_line": 1,
+    "size": 260,
+    "kicker_size": 72,
+    "stagger": 0.045,
+    "start_at": 0.15,
+    "width": 960,
+    "x_pct": 50,
+    "top_pct": 12.5,
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif",
+    "font_display": "\"Newsreader\", Georgia, serif",
+    "font_accent": "\"Newsreader\", Georgia, serif"
+  }
+}
