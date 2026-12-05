@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #panel { position: absolute; left: calc(70 * var(--u)); right: calc(70 * var(--u)); padding: calc(28 * var(--u));
+        border-radius: calc(30 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,.3); }
+      #title { font-style: italic; font-weight: 500; font-size: calc(40 * var(--u)); margin: 0 0 calc(18 * var(--u)) calc(6 * var(--u)); }
+      #row { display: flex; gap: calc(16 * var(--u)); }
+      .sw { flex: 1; display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--u)); }
+      .chip { width: 100%; height: calc(104 * var(--u)); border-radius: calc(16 * var(--u)); box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(128,128,128,.35); }
+      .hex { font-weight: 700; font-size: calc(25 * var(--u)); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+      #drop { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+      #ring { position: absolute; width: calc(150 * var(--u)); height: calc(150 * var(--u)); left: calc(-75 * var(--u)); top: calc(-75 * var(--u));
+        border-radius: 50%; border: calc(16 * var(--u)) solid #fff; box-shadow: 0 0 0 calc(4 * var(--u)) rgba(0,0,0,.35), inset 0 0 0 calc(3 * var(--u)) rgba(0,0,0,.35); }
+      #dot { position: absolute; width: calc(16 * var(--u)); height: calc(16 * var(--u)); left: calc(-8 * var(--u)); top: calc(-8 * var(--u));
+        border-radius: 50%; background: #fff; box-shadow: 0 0 0 calc(3 * var(--u)) rgba(0,0,0,.5); }
+      #tool { position: absolute; width: calc(130 * var(--u)); height: calc(130 * var(--u)); left: calc(42 * var(--u)); top: calc(-160 * var(--u));
+        filter: drop-shadow(0 calc(5 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.45)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="panel" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="title"></div><div id="row"></div>
+      </div>
+      <div id="drop" class="clip" data-start="0" data-duration="__DUR__" data-track-index="1">
+        <div id="ring"></div><div id="dot"></div>
+        <svg id="tool" viewBox="0 0 24 24" fill="#fff" stroke="#17302A" stroke-width="1" stroke-linejoin="round">
+          <path d="M2 22l1-4.5L13.5 7 17 10.5 6.5 21 2 22z"/>
+          <path d="M12 5.5l6.5 6.5 1.5-1.5-2-2 3-3a2.8 2.8 0 00-4-4l-3 3-2-2-1.5 1.5z" fill="#17302A" stroke="#fff"/>
+        </svg>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const colors = (FX.colors || []).slice(0, 5);
+      $("panel").style.top = (FX.top_pct * H / 100) + "px";
+      $("panel").style.background = FX.plate; $("panel").style.color = FX.ink;
+      $("title").textContent = FX.title; $("title").style.fontFamily = '"Newsreader", Georgia, serif';
+      if (!FX.title) $("title").style.display = "none";
+      const chips = colors.map(c => {
+        const s = document.createElement("div"), chip = document.createElement("div"), hex = document.createElement("div");
+        s.className = "sw"; chip.className = "chip"; hex.className = "hex";
+        chip.style.background = "rgba(128,128,128,.18)";
+        hex.textContent = c.hex; hex.style.fontFamily = FX.font; hex.style.opacity = 0;
+        s.append(chip, hex); $("row").appendChild(s);
+        return { chip, hex };
+      });
+      // squeezed if needed so the full palette stays >= 1 s before the exit
+      const step = Math.min(FX.step, Math.max(0.2, (DUR - 0.3 - 1.0 - FX.start_at) / Math.max(1, colors.length)));
+      const pt = c => ({ x: c.x_pct * W / 100, y: c.y_pct * H / 100 });
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#panel", { y: 70 * U, opacity: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+      if (colors.length) {
+        tl.set("#drop", pt(colors[0]), 0);
+        tl.from("#drop", { opacity: 0, scale: 0.6, duration: 0.2, ease: "power2.out" }, FX.start_at);
+      }
+      colors.forEach((c, i) => {
+        const t = FX.start_at + i * step;
+        if (i) tl.to("#drop", { ...pt(c), duration: step * 0.6, ease: "power2.inOut" }, t);
+        const hit = t + step * 0.65;
+        tl.set("#ring", { borderColor: c.hex }, hit);
+        tl.fromTo("#ring", { scale: 0.7 }, { scale: 1, duration: 0.25, ease: "back.out(3)", immediateRender: false }, hit);
+        tl.set(chips[i].chip, { background: c.hex }, hit);
+        tl.fromTo(chips[i].chip, { scale: 0.6 }, { scale: 1, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, hit);
+        tl.to(chips[i].hex, { opacity: 1, duration: 0.2 }, hit);
+      });
+      tl.to("#drop", { opacity: 0, duration: 0.2 }, FX.start_at + colors.length * step + 0.2);
+      tl.to("#panel", { y: 50 * U, opacity: 0, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

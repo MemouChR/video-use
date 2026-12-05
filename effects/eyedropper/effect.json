@@ -1,0 +1,35 @@
+{
+  "id": "eyedropper",
+  "name": "Gotero de color",
+  "summary": "Un gotero toma 5 colores del cuadro y los va dejando en una paleta con su código; luego el video queda con la corrección de color (helpers/look.py palette).",
+  "use_when": "Hablar de color, marca o de cómo se edita; enseñar la paleta de un negocio.",
+  "avoid_when": "El momento no trata de imagen o diseño: se siente adorno.",
+  "placement": "Paleta bajo la barbilla (top_pct 66); el gotero recorre la mitad de arriba.",
+  "default_duration": 4,
+  "params_doc": {
+    "colors": "lista de {hex, x_pct, y_pct}; la escribe look.py palette en colors.json (--params)",
+    "title": "rótulo de la paleta (vacío = nada)",
+    "start_at": "segundo en que aparece el gotero",
+    "step": "segundos por color",
+    "top_pct": "borde superior de la paleta %",
+    "plate": "fondo de la paleta",
+    "ink": "texto",
+    "font": "sans (la marca la reemplaza)"
+  },
+  "defaults": {
+    "colors": [
+      {"hex": "#17302A", "x_pct": 30, "y_pct": 48},
+      {"hex": "#4A5D52", "x_pct": 72, "y_pct": 22},
+      {"hex": "#8C7A68", "x_pct": 46, "y_pct": 34},
+      {"hex": "#C9F05A", "x_pct": 24, "y_pct": 18},
+      {"hex": "#F2F3EF", "x_pct": 66, "y_pct": 52}
+    ],
+    "title": "paleta del cuadro",
+    "start_at": 0.2,
+    "step": 0.4,
+    "top_pct": 66,
+    "plate": "#F2F3EF",
+    "ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif"
+  }
+}

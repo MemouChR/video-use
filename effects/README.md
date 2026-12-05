@@ -43,6 +43,7 @@ Después, en `edl.json`:
 | `gravity-drop` | Palabra gigante que cae letra por letra, rebota y se suelta | Lo que se acaba o se va | 3 s |
 | `giant-captions` | La frase en bloques enormes sobre placas, sans y serif itálica (`at` por renglón) | La tesis o el remate, legible sin audio | 3.5 s |
 | `title-card` | Cortinilla a pantalla completa con código de tiempo y título en serif | Separar partes del reel | 2.2 s |
+| `eyedropper` | Un gotero toma 5 colores del cuadro, arma la paleta y el video cambia de color (con `look.py palette`) | Hablar de color, marca o edición | 4 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
 | `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
 | `growth-chart` | Barras que suben una por una o línea que se traza (`kind`); cifra del encabezado cuenta (`at` por barra) | Crecimiento en el tiempo | 4.5 s |
@@ -280,3 +281,27 @@ resolución).
   copias quedan medio tapadas o se salen por arriba del cuadro.
 - Pelo muy suelto, manos delante de la cara y fondos del mismo tono que la ropa
   siguen siendo los casos difíciles del mate.
+
+## Efectos que procesan el video (`helpers/look.py`)
+
+No van encima: cambian el cuadro. Producen un clip opaco de la ventana que
+`render.py` monta como overlay, igual que las capas de `matte.py` (se sacan de
+`base.mp4`; si cambian los cortes hay que regenerarlos).
+
+| comando | qué hace | duración típica |
+| --- | --- | --- |
+| `grade-slider` | una cortina con perilla va y viene: un lado con color, otro original; termina en original (`--keep`: en color) | 3.5 s |
+| `film` | el video pasa a look de película (tono, halo, viñeta, grano) y regresa (`--release 0`: se queda) | 3 s |
+| `palette` | escribe `colors.json` para `eyedropper` y el clip que cambia de color cuando la paleta está completa (`--at`) | 4 s |
+| `feed` | transición: el plano se desliza hacia arriba como en el feed, con barrido; pon la ventana a caballo de un corte (`--cut`) | 0.5 s |
+
+`--look film|warm|cool|bw` elige el color; `--grain 0` quita el grano.
+
+```bash
+python helpers/look.py film edit/base.mp4 --start 20 --duration 3 -o edit/animations/slot_2/film.mp4
+python helpers/look.py feed edit/base.mp4 --start 12.15 --duration 0.5 -o edit/animations/slot_4/feed.mp4
+python helpers/look.py palette edit/base.mp4 --start 30 --duration 4 -o edit/animations/slot_3/grade.mp4
+python helpers/effect.py build eyedropper --slot edit/animations/slot_3 --duration 4     --params edit/animations/slot_3/colors.json
+```
+
+En el EDL, para `eyedropper`: primero `grade.mp4` y encima `render.webm`, con la misma ventana.
