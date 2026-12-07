@@ -28,5 +28,8 @@ a `bloque-r5\`.
 
 ## Pendiente
 
-- `growth-chart` y `banknote mode=portrait` no se votaron; los efectos base se votaron
-  solo por descripción.
+- `growth-chart` y `banknote mode=portrait` no se votaron. Hoja para votarlos (figura
+  sintética, vertical, tema por defecto y AG): [votacion-2.png](votacion-2.png); la
+  versión con botones vive fuera del repo, en Creation-vids
+  `output/efectos-bloques/votacion-2/index.html`. Los efectos base se votaron solo
+  por descripción.

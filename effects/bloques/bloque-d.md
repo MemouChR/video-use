@@ -28,5 +28,8 @@ Recetas de color en `recetas-look\`.
 
 ## Pendiente
 
-- Con el tema AG, el color más oscuro de `eyedropper` casi se pierde sobre la placa oscura.
+- ~~Con el tema AG, el color más oscuro de `eyedropper` casi se pierde sobre la placa oscura.~~
+  Resuelto: una muestra con contraste < 2:1 contra la placa lleva un contorno del
+  color `ink` (que contrasta con la placa en cualquier tema). Antes y después, tema
+  por defecto y AG, sobre la figura sintética: [eyedropper-contraste.png](eyedropper-contraste.png).
 - Verlos en un reel completo.

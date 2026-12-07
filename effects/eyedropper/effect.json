@@ -13,7 +13,7 @@
     "step": "segundos por color",
     "top_pct": "borde superior de la paleta %",
     "plate": "fondo de la paleta",
-    "ink": "texto",
+    "ink": "texto, y contorno de las muestras que se confunden con la placa (contraste < 2:1)",
     "font": "sans (la marca la reemplaza)"
   },
   "defaults": {

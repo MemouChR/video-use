@@ -49,6 +49,19 @@
       $("panel").style.background = FX.plate; $("panel").style.color = FX.ink;
       $("title").textContent = FX.title; $("title").style.fontFamily = '"Newsreader", Georgia, serif';
       if (!FX.title) $("title").style.display = "none";
+      // A swatch close to the plate (the darkest colour on a dark brand plate, the
+      // lightest on the light default) vanishes: below 2:1 it gets a ring in the
+      // ink colour, which contrasts with the plate by design.
+      const lum = hex => {
+        const h = String(hex).replace("#", ""), f = h.length === 3 ? [...h].map(x => x + x).join("") : h.slice(0, 6);
+        const [r, g, b] = [0, 2, 4].map(i => { const v = parseInt(f.slice(i, i + 2), 16) / 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const plateHex = /^#[0-9a-f]{3,8}$/i.test(FX.plate) ? FX.plate : null;
+      const ring = c => plateHex && /^#[0-9a-f]{3,8}$/i.test(c.hex) && contrast(c.hex, plateHex) < 2
+        ? `inset 0 0 0 ${3 * U}px ${FX.ink}` : null;
       const chips = colors.map(c => {
         const s = document.createElement("div"), chip = document.createElement("div"), hex = document.createElement("div");
         s.className = "sw"; chip.className = "chip"; hex.className = "hex";
@@ -72,7 +85,7 @@
         const hit = t + step * 0.65;
         tl.set("#ring", { borderColor: c.hex }, hit);
         tl.fromTo("#ring", { scale: 0.7 }, { scale: 1, duration: 0.25, ease: "back.out(3)", immediateRender: false }, hit);
-        tl.set(chips[i].chip, { background: c.hex }, hit);
+        tl.set(chips[i].chip, ring(c) ? { background: c.hex, boxShadow: ring(c) } : { background: c.hex }, hit);
         tl.fromTo(chips[i].chip, { scale: 0.6 }, { scale: 1, duration: 0.3, ease: "back.out(2.5)", immediateRender: false }, hit);
         tl.to(chips[i].hex, { opacity: 1, duration: 0.2 }, hit);
       });

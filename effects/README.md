@@ -138,6 +138,10 @@ viejo no trae `font_display`/`font_accent`, la plantilla usa Newsreader igual.
 
 ![catálogo](catalogo.png)
 
+La hoja se regenera con `python effects/bloques/hoja.py catalogo` (todos los efectos
+con sus valores por defecto sobre la figura sintética de `effects/bloques/figura.py`;
+el fork es público: ninguna imagen de una persona real).
+
 ### Fuente de marca
 
 ```bash
@@ -235,6 +239,14 @@ instante, sin estela). ~0.2 s por cuadro a 1080×1920 en CPU. Si `mediapipe` no
 está instalado usa OpenCV (Haar + GrabCut): funciona sin dependencias pero se
 cuela pared junto a los hombros y se pierde en giros de perfil. `--matte`
 acepta un video mate externo de la misma ventana y manda sobre ambos.
+
+Instalación: `pip install mediapipe` (o `pip install -e ".[matte]"`). MediaPipe
+trae `opencv-contrib-python`, que es el `cv2` que usan `matte.py` y `look.py`
+(con `ximgproc` para el filtro guiado). No instalar además `opencv-python` ni
+`opencv-python-headless`: comparten la carpeta `cv2` y el último que se
+instala pisa al otro. Si ya conviven, `pip uninstall opencv-python-headless
+opencv-python` y luego `pip install --force-reinstall --no-deps
+opencv-contrib-python==<la misma versión>` para reponer los archivos.
 
 | comando | qué produce | cómo entra al EDL |
 | --- | --- | --- |
