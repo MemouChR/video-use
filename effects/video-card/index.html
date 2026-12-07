@@ -20,10 +20,11 @@
       #play i { width: calc(40 * var(--u)); height: calc(48 * var(--u)); margin-left: calc(10 * var(--u)); clip-path: polygon(0 0, 100% 50%, 0 100%); }
       #bar { height: calc(10 * var(--u)); background: rgba(128,128,128,.35); }
       #fill { height: 100%; transform-origin: left center; }
-      #txt { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(20 * var(--u)); padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u)); }
+      /* narrow cards (width ~480): the counter drops to its own line instead of being clipped */
+      #txt { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: calc(8 * var(--u)) calc(20 * var(--u)); padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u)); }
       #ttl { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: calc(54 * var(--u)); line-height: 1.05; }
       #sub { font-size: calc(30 * var(--u)); opacity: .75; margin-top: calc(6 * var(--u)); }
-      #tm { font-weight: 700; font-size: calc(28 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      #tm { font-weight: 700; font-size: calc(28 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: auto; }
     </style>
   </head>
   <body>
