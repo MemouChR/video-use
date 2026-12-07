@@ -34,6 +34,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from matte import _rate, _smooth, probe, read_frames, writer  # noqa: E402
 
 LOOKS = ("film", "warm", "cool", "bw")
+# palette: an accent is a colour this far from grey in Lab (8-bit, 0-~180)
+# covering at least this share of the safe area, and not already one of the clusters
+ACCENT_CHROMA = 22
+ACCENT_MIN_SHARE = 0.004
+ACCENT_MIN_DIST = 14
 
 
 def _vignette(W: int, H: int, strength: float) -> np.ndarray:
@@ -146,27 +151,51 @@ def cmd_film(a) -> None:
 
 def pick_colors(frame: np.ndarray, count: int = 5) -> list[dict]:
     """`count` representative colours of a BGR frame, dark to light, each with a
-    point of the frame (percent) where that colour really is."""
+    point of the frame (percent) where that colour really is.
+
+    k-means alone keeps the colours that cover the most area, so a shot with a
+    small vivid patch (a plant, a sign, a T-shirt) gives only muted tones. When
+    the shot has one, a slot is kept for its accent: the most saturated colour
+    that covers at least a little of the safe area."""
     H, W = frame.shape[:2]
     sw = 96
     sh = max(8, int(round(H * sw / W)))
     small = cv2.blur(cv2.resize(frame, (sw, sh), interpolation=cv2.INTER_AREA), (3, 3))
     lab = cv2.cvtColor(small, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
-    cv2.setRNGSeed(3)
-    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5)
-    _, labels, centers = cv2.kmeans(lab, count, None, crit, 4, cv2.KMEANS_PP_CENTERS)
     yy, xx = np.mgrid[0:sh, 0:sw]
     xy = np.stack([xx.ravel() / sw, yy.ravel() / sh], 1)
     # keep the dropper inside the safe area (not under the swatch panel or the platform UI)
     safe = (xy[:, 0] > 0.1) & (xy[:, 0] < 0.9) & (xy[:, 1] > 0.1) & (xy[:, 1] < 0.6)
+
+    chroma = np.hypot(lab[:, 1] - 128, lab[:, 2] - 128)
+    vivid = np.flatnonzero(safe & (chroma >= ACCENT_CHROMA))
+    accent = None
+    if count > 1 and len(vivid) >= ACCENT_MIN_SHARE * safe.sum():
+        top = vivid[chroma[vivid] >= np.percentile(chroma[vivid], 75)]
+        accent = np.median(lab[top], 0)
+
+    cv2.setRNGSeed(3)
+    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5)
+    k = count - 1 if accent is not None else count
+    _, labels, centers = cv2.kmeans(lab, k, None, crit, 4, cv2.KMEANS_PP_CENTERS)
+    labels = labels.ravel()
+    if accent is not None and np.sqrt(((centers - accent) ** 2).sum(1)).min() < ACCENT_MIN_DIST:
+        # a cluster already holds it: plain k-means with every slot
+        accent = None
+        _, labels, centers = cv2.kmeans(lab, count, None, crit, 4, cv2.KMEANS_PP_CENTERS)
+        labels = labels.ravel()
+    pools = [(centers[c], np.flatnonzero((labels == c) & safe), np.flatnonzero(labels == c))
+             for c in range(len(centers))]
+    if accent is not None:
+        pools.append((accent, vivid, vivid))
+
     out = []
-    for c in np.argsort(centers[:, 0]):
-        idx = np.flatnonzero((labels.ravel() == c) & safe)
+    for center, idx, fallback in sorted(pools, key=lambda p: p[0][0]):
         if not len(idx):
-            idx = np.flatnonzero(labels.ravel() == c)
+            idx = fallback
         if not len(idx):
             continue
-        best = idx[np.argmin(((lab[idx] - centers[c]) ** 2).sum(1))]
+        best = idx[np.argmin(((lab[idx] - center) ** 2).sum(1))]
         b, g, r = small.reshape(-1, 3)[best]
         out.append({"hex": f"#{r:02X}{g:02X}{b:02X}",
                     "x_pct": round(float(xy[best, 0]) * 100, 1), "y_pct": round(float(xy[best, 1]) * 100, 1)})

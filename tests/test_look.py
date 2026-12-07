@@ -29,6 +29,19 @@ class PaletteTest(unittest.TestCase):
             self.assertLess(abs(int(frame[100, x, 0]) - v), 25)
 
 
+    def test_keeps_a_slot_for_a_small_vivid_patch(self):
+        frame = np.zeros((320, 180, 3), np.uint8)
+        for i, v in enumerate((20, 60, 100, 140, 180)):
+            frame[:, i * 36:(i + 1) * 36] = v
+        frame[90:120, 70:110] = (60, 220, 200)              # BGR lime, ~2% of the frame
+        colors = look.pick_colors(frame)
+        self.assertEqual(len(colors), 5)
+        rgb = [tuple(int(c["hex"][i:i + 2], 16) for i in (1, 3, 5)) for c in colors]
+        self.assertTrue(any(g - b > 80 for r, g, b in rgb), rgb)
+        lime = next(c for c, (r, g, b) in zip(colors, rgb) if g - b > 80)
+        x, y = int(lime["x_pct"] / 100 * 180), int(lime["y_pct"] / 100 * 320)
+        self.assertGreater(int(frame[y, x, 1]) - int(frame[y, x, 0]), 80)
+
 class ThumbTimesTest(unittest.TestCase):
     def test_strips_stay_inside_the_range_in_order(self):
         times = look.thumb_times(2.0, 10.0, 5, 2.0)

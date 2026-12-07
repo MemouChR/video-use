@@ -32,4 +32,10 @@ Recetas de color en `recetas-look\`.
   Resuelto: una muestra con contraste < 2:1 contra la placa lleva un contorno del
   color `ink` (que contrasta con la placa en cualquier tema). Antes y después, tema
   por defecto y AG, sobre la figura sintética: [eyedropper-contraste.png](eyedropper-contraste.png).
+- `look.py palette` solo daba grises cuando el cuadro tiene poco color: k-means guarda
+  los colores de más área y una mancha chica de color vivo se pierde. Ahora, si hay
+  una zona con croma ≥ 22 (Lab) que cubre ≥ 0.4 % de la zona segura y no cae en otro
+  grupo, uno de los 5 lugares es para ella (el gotero va a ese punto). Sin color
+  vivo, igual que antes. Figura sintética: [eyedropper-acento.png](eyedropper-acento.png)
+  (su color más vivo es el marco café de la pared).
 - Verlos en un reel completo.
