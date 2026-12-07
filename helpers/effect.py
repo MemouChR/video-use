@@ -176,19 +176,27 @@ def merge_params(meta: dict, given: dict) -> dict:
 def install_files(meta: dict, params: dict, slot: Path) -> None:
     """Params listed in `file_params` (e.g. press-front `photo`) may be a local
     file: it is copied into <slot>/assets/ and the param points at the copy, so
-    the render does not depend on the caller's working directory."""
-    for key in meta.get("file_params", []):
-        val = params.get(key)
+    the render does not depend on the caller's working directory. The param
+    can also be a list of paths or of objects with a `src` path."""
+    def install(key: str, val):
         if not isinstance(val, str) or not val or "://" in val or val.startswith("data:"):
-            continue
+            return val
         src = Path(val).expanduser()
         if not src.is_absolute() and (slot / src).exists():
-            continue                                  # already relative to the slot
+            return val                                # already relative to the slot
         if not src.exists():
             sys.exit(f"{key}: file not found: {src}")
         (slot / "assets").mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, slot / "assets" / src.name)
-        params[key] = f"assets/{src.name}"
+        return f"assets/{src.name}"
+
+    for key in meta.get("file_params", []):
+        val = params.get(key)
+        if isinstance(val, list):
+            params[key] = [{**v, "src": install(key, v.get("src"))} if isinstance(v, dict) else install(key, v)
+                           for v in val]
+        elif val is not None:
+            params[key] = install(key, val)
 
 
 def cmd_build(a: argparse.Namespace) -> None:

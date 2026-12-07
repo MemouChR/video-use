@@ -1,0 +1,59 @@
+{
+  "id": "storyboard-deck",
+  "name": "Fila de miniaturas",
+  "summary": "Las escenas del propio video se reparten en fila como tarjetas y se van marcando una por una (miniaturas con helpers/look.py thumbs).",
+  "use_when": "Contar que un video se arma por partes, o repasar lo que viene.",
+  "avoid_when": "Menos de 3 escenas distintas: se ven repetidas.",
+  "placement": "Bajo la barbilla (top_pct 63).",
+  "default_duration": 5,
+  "params_doc": {
+    "clips": "lista de {src, caption?}; src = tira de cuadros de look.py thumbs (vacío = recuadro de color)",
+    "frames": "cuadros por tira (lo escribe thumbs.json)",
+    "strip_fps": "cuadros por segundo de la tira",
+    "aspect": "ancho/alto de cada cuadro",
+    "top_pct": "borde superior %",
+    "width": "ancho de la fila px a 1080",
+    "card": "fondo",
+    "ink": "texto",
+    "accent": "color de acento",
+    "label_ink": "texto sobre el acento",
+    "font": "sans (la marca la reemplaza)"
+  },
+  "file_params": [
+    "clips"
+  ],
+  "defaults": {
+    "clips": [
+      {
+        "src": "",
+        "caption": "gancho"
+      },
+      {
+        "src": "",
+        "caption": "problema"
+      },
+      {
+        "src": "",
+        "caption": "prueba"
+      },
+      {
+        "src": "",
+        "caption": "oferta"
+      },
+      {
+        "src": "",
+        "caption": "cierre"
+      }
+    ],
+    "top_pct": 63,
+    "width": 1000,
+    "frames": 24,
+    "strip_fps": 12,
+    "aspect": 0.5625,
+    "card": "#17302A",
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif"
+  }
+}

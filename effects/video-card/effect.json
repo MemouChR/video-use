@@ -1,0 +1,54 @@
+{
+  "id": "video-card",
+  "name": "Tarjeta de reproductor",
+  "summary": "Un reproductor con tu video: el botón se presiona, empieza a correr con su barra y lleva título.",
+  "use_when": "Presentar un video, un curso o un resultado que se puede ver.",
+  "avoid_when": "No hay nada que ver después: promete un video.",
+  "placement": "Bajo la barbilla (top_pct 59).",
+  "default_duration": 3.5,
+  "params_doc": {
+    "clips": "lista de {src, caption?}; src = tira de cuadros de look.py thumbs (vacío = recuadro de color)",
+    "frames": "cuadros por tira (lo escribe thumbs.json)",
+    "strip_fps": "cuadros por segundo de la tira",
+    "aspect": "ancho/alto de cada cuadro",
+    "title": "título",
+    "subtitle": "línea chica (vacío = nada)",
+    "play_at": "segundo en que se presiona play",
+    "total": "duración que muestra",
+    "width": "ancho px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "focus_y": "qué altura del cuadro se ve (0 arriba, 1 abajo)",
+    "card": "fondo",
+    "ink": "texto",
+    "accent": "color de acento",
+    "label_ink": "texto sobre el acento",
+    "font": "sans (la marca la reemplaza)"
+  },
+  "file_params": [
+    "clips"
+  ],
+  "defaults": {
+    "clips": [
+      {
+        "src": ""
+      }
+    ],
+    "title": "Clase muestra",
+    "subtitle": "así se ve por dentro",
+    "play_at": 0.9,
+    "total": "0:45",
+    "width": 640,
+    "x_pct": 50,
+    "top_pct": 59,
+    "focus_y": 0.55,
+    "frames": 24,
+    "strip_fps": 12,
+    "aspect": 0.5625,
+    "card": "#17302A",
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif"
+  }
+}

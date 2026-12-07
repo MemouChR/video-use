@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #stage { position: absolute; inset: 0; }
+      .scr { position: relative; overflow: hidden; }
+      .scr img { position: absolute; left: 0; top: 0; max-width: none; }
+      #card { position: absolute; border-radius: calc(28 * var(--u)); overflow: hidden; box-shadow: 0 calc(18 * var(--u)) calc(54 * var(--u)) rgba(0,0,0,.4); }
+      #media { position: relative; }
+      #shade { position: absolute; inset: 0; background: rgba(0,0,0,.32); }
+      #play { position: absolute; left: 50%; top: 50%; width: calc(112 * var(--u)); height: calc(112 * var(--u)); margin: calc(-56 * var(--u)); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+      #play i { width: calc(40 * var(--u)); height: calc(48 * var(--u)); margin-left: calc(10 * var(--u)); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+      #bar { height: calc(10 * var(--u)); background: rgba(128,128,128,.35); }
+      #fill { height: 100%; transform-origin: left center; }
+      #txt { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(20 * var(--u)); padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u)); }
+      #ttl { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: calc(54 * var(--u)); line-height: 1.05; }
+      #sub { font-size: calc(30 * var(--u)); opacity: .75; margin-top: calc(6 * var(--u)); }
+      #tm { font-weight: 700; font-size: calc(28 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="stage" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const el = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls;
+        if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+      // a screen showing one frame strip, cropped like object-fit: cover; `show(t)` picks the frame from the time
+      const screen = (parent, w, h, clip, i, focusY = 0.5) => {
+        const box = el("scr", parent), n = Math.max(1, FX.frames);
+        box.style.width = w + "px"; box.style.height = h + "px";
+        if (!clip || !clip.src) {
+          const hue = 20 + (i * 53) % 170;
+          box.style.background = "linear-gradient(160deg, hsl(" + hue + " 30% 55%), hsl(" + hue + " 32% 24%))";
+          return { box, show: () => {} };
+        }
+        const fw = Math.max(w, h * FX.aspect), fh = fw / FX.aspect, img = document.createElement("img");
+        img.src = clip.src; img.style.width = (fw * n) + "px"; img.style.height = fh + "px";
+        box.appendChild(img);
+        const dx = (w - fw) / 2, dy = (h - fh) * focusY;
+        const show = t => { const k = Math.floor(Math.max(0, t) * FX.strip_fps) % n; img.style.transform = "translate(" + (dx - k * fw) + "px," + dy + "px)"; };
+        show(0);
+        return { box, show };
+      };
+      const clips = FX.clips || [];
+      const tl = gsap.timeline({ paused: true });
+      const cw = FX.width * U, mh = cw * 9 / 16;
+      const card = el("", $("stage")); card.id = "card";
+      Object.assign(card.style, { width: cw + "px", left: (FX.x_pct * W / 100 - cw / 2) + "px", top: (FX.top_pct * H / 100) + "px", background: FX.card, color: FX.ink, fontFamily: FX.font });
+      const media = el("", card); media.id = "media";
+      const scr = screen(media, cw, mh, clips[0], 0, FX.focus_y);
+      const shade = el("", media); shade.id = "shade";
+      const play = el("", media); play.id = "play"; play.style.background = FX.accent;
+      el("", play).outerHTML = '<i style="background:' + FX.label_ink + '"></i>';
+      const bar = el("", card); bar.id = "bar";
+      const fill = el("", bar); fill.id = "fill"; fill.style.background = FX.accent;
+      const txt = el("", card); txt.id = "txt";
+      const left = el("", txt);
+      el("", left, FX.title).id = "ttl";
+      if (FX.subtitle) el("", left, FX.subtitle).id = "sub";
+      const tm = el("", txt, "0:00 / " + FX.total); tm.id = "tm";
+      const at = Math.min(FX.play_at, DUR - 1.4);
+      tl.from(card, { y: 90 * U, opacity: 0, scale: 0.93, duration: 0.45, ease: "back.out(1.4)" }, 0.05);
+      tl.to(play, { scale: 0.82, duration: 0.1, yoyo: true, repeat: 1 }, at - 0.1);
+      tl.to(play, { scale: 1.5, opacity: 0, duration: 0.3, ease: "power2.out" }, at + 0.1);
+      tl.to(shade, { opacity: 0, duration: 0.3 }, at + 0.1);
+      tl.fromTo(fill, { scaleX: 0 }, { scaleX: 0.42, duration: DUR - at - 0.1, ease: "none" }, at + 0.1);
+      tl.eventCallback("onUpdate", () => {
+        const t = Math.max(0, tl.time() - at - 0.1);
+        scr.show(t); tm.textContent = "0:" + String(Math.floor(t)).padStart(2, "0") + " / " + FX.total;
+      });
+      tl.to(card, { y: 50 * U, opacity: 0, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

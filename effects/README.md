@@ -48,6 +48,9 @@ Después, en `edl.json`:
 | `jiggle-delete` | Íconos que tiemblan como al borrar apps y se van; queda una frase (o uno, `keep`) | Quitar herramientas que sobran | 3.5 s |
 | `file-drop` | Un archivo se arrastra a la zona, carga y queda listo | "Solo subes el archivo" | 3.5 s |
 | `nle-timeline` | Panel de editor: clips, onda de audio, cabezal y código de tiempo | Hablar de editar o producir | 3.5 s |
+| `storyboard-deck` | Escenas del propio video en fila de tarjetas, se marcan una por una (con `look.py thumbs`) | El video por partes | 5 s |
+| `playing-grid` | Pantallas a los lados reproduciendo partes del video, con rótulo | Varias piezas de una sola grabación | 3.5 s |
+| `video-card` | Reproductor: se presiona play, corre tu video con barra y título | Presentar un video o curso | 3.5 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
 | `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
 | `growth-chart` | Barras que suben una por una o línea que se traza (`kind`); cifra del encabezado cuenta (`at` por barra) | Crecimiento en el tiempo | 4.5 s |
@@ -298,6 +301,7 @@ No van encima: cambian el cuadro. Producen un clip opaco de la ventana que
 | `film` | el video pasa a look de película (tono, halo, viñeta, grano) y regresa (`--release 0`: se queda) | 3 s |
 | `palette` | escribe `colors.json` para `eyedropper` y el clip que cambia de color cuando la paleta está completa (`--at`) | 4 s |
 | `feed` | transición: el plano se desliza hacia arriba como en el feed, con barrido; pon la ventana a caballo de un corte (`--cut`) | 0.5 s |
+| `thumbs` | tiras de cuadros del video + `thumbs.json` para `storyboard-deck`, `playing-grid` y `video-card` (no es un clip) | — |
 
 `--look film|warm|cool|bw` elige el color; `--grain 0` quita el grano.
 
@@ -309,3 +313,12 @@ python helpers/effect.py build eyedropper --slot edit/animations/slot_3 --durati
 ```
 
 En el EDL, para `eyedropper`: primero `grade.mp4` y encima `render.webm`, con la misma ventana.
+
+Miniaturas del propio video (llevan a la persona: quedan en la carpeta de la edición, nunca en el repo):
+
+```bash
+python helpers/look.py thumbs edit/base.mp4 -o edit/animations/slot_7/thumbs --count 5
+python helpers/effect.py build storyboard-deck --slot edit/animations/slot_7 --params edit/animations/slot_7/thumbs/thumbs.json
+```
+
+Para poner rótulos, agrega `"caption"` a cada elemento de `clips` en `thumbs.json`.

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #stage { position: absolute; inset: 0; }
+      .scr { position: relative; overflow: hidden; }
+      .scr img { position: absolute; left: 0; top: 0; max-width: none; }
+      .cd { position: absolute; border-radius: calc(16 * var(--u)); overflow: hidden; padding: calc(7 * var(--u)); box-shadow: 0 calc(12 * var(--u)) calc(30 * var(--u)) rgba(0,0,0,.35); }
+      .cd .scr { border-radius: calc(10 * var(--u)); }
+      .cap { text-align: center; font-weight: 700; font-size: calc(23 * var(--u)); padding: calc(10 * var(--u)) 0 calc(5 * var(--u)); white-space: nowrap; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="stage" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const el = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls;
+        if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+      // a screen showing one frame strip, cropped like object-fit: cover; `show(t)` picks the frame from the time
+      const screen = (parent, w, h, clip, i, focusY = 0.5) => {
+        const box = el("scr", parent), n = Math.max(1, FX.frames);
+        box.style.width = w + "px"; box.style.height = h + "px";
+        if (!clip || !clip.src) {
+          const hue = 20 + (i * 53) % 170;
+          box.style.background = "linear-gradient(160deg, hsl(" + hue + " 30% 55%), hsl(" + hue + " 32% 24%))";
+          return { box, show: () => {} };
+        }
+        const fw = Math.max(w, h * FX.aspect), fh = fw / FX.aspect, img = document.createElement("img");
+        img.src = clip.src; img.style.width = (fw * n) + "px"; img.style.height = fh + "px";
+        box.appendChild(img);
+        const dx = (w - fw) / 2, dy = (h - fh) * focusY;
+        const show = t => { const k = Math.floor(Math.max(0, t) * FX.strip_fps) % n; img.style.transform = "translate(" + (dx - k * fw) + "px," + dy + "px)"; };
+        show(0);
+        return { box, show };
+      };
+      const clips = FX.clips || [];
+      const tl = gsap.timeline({ paused: true });
+      const list = clips.slice(0, 6), n = Math.max(1, list.length), rw = FX.width * U, gap = 14 * U;
+      const cw = Math.min(250 * U, (rw - gap * (n - 1)) / n), sw = cw - 14 * U, sh = sw * 1.6;
+      const left = (W - (cw * n + gap * (n - 1))) / 2;
+      const cards = list.map((c, i) => {
+        const cd = el("cd", $("stage"));
+        Object.assign(cd.style, { left: (left + i * (cw + gap)) + "px", top: (FX.top_pct * H / 100) + "px", width: cw + "px", background: FX.ink, color: FX.card, fontFamily: FX.font });
+        const scr = screen(cd, sw, sh, c, i, 0.3);
+        const cap = el("cap", cd, c.caption || String(i + 1));
+        return { cd, scr, cap, tilt: (i - (n - 1) / 2) * 2.2, lift: Math.abs(i - (n - 1) / 2) * 9 * U };
+      });
+      const walk = 0.45 + n * 0.09 + 0.2, step = Math.max(0.15, (DUR - 0.45 - walk) / n);
+      cards.forEach((c, i) => {
+        tl.fromTo(c.cd, { x: W / 2 - (left + i * (cw + gap)) - cw / 2, y: 260 * U, rotation: 0, opacity: 0 },
+          { x: 0, y: c.lift, rotation: c.tilt, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }, 0.1 + i * 0.09);
+        const t = walk + i * step;
+        tl.to(c.cd, { y: c.lift - 38 * U, scale: 1.1, backgroundColor: FX.accent, color: FX.label_ink, duration: 0.2, ease: "power2.out" }, t);
+        if (i < n - 1) tl.to(c.cd, { y: c.lift, scale: 1, backgroundColor: FX.ink, color: FX.card, duration: 0.2, ease: "power2.in" }, t + step);
+      });
+      tl.eventCallback("onUpdate", () => {
+        const t = tl.time();
+        cards.forEach((c, i) => c.scr.show(t >= walk + i * step ? t - walk - i * step : 0));
+      });
+      tl.to("#stage", { y: 60 * U, opacity: 0, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

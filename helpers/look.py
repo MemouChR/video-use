@@ -8,6 +8,8 @@ Each command turns a window of the base video into an opaque clip that
     palette        picks 5 colours from the shot (JSON for the `eyedropper` effect)
                    and writes the clip that turns graded once they are picked
     feed           transition: the shot swipes up like a social feed, with motion blur
+    thumbs         short frame strips of the video, so storyboard-deck, playing-grid
+                   and video-card can show it playing (writes thumbs.json)
 
 Work on `<edit>/base.mp4` so times match `start_in_output`:
 
@@ -21,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -214,6 +217,35 @@ def cmd_feed(a) -> None:
     print(f"feed: {len(frames)} frames → {a.output}")
 
 
+def thumb_times(start: float, duration: float, count: int, length: float) -> list[float]:
+    """Start second of each strip: spread over the range, each one fitting inside it."""
+    room = max(duration - length, 0.0)
+    return [round(start + room * (i + 0.5) / count, 3) for i in range(count)]
+
+
+def cmd_thumbs(a) -> None:
+    if a.duration is None:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                              str(a.video)], check=True, capture_output=True, text=True).stdout
+        a.duration = float(out) - a.start
+    a.output.mkdir(parents=True, exist_ok=True)
+    W, H, _ = probe(a.video)
+    height = int(round(a.width * H / W / 2) * 2)
+    clips = []
+    for i, t in enumerate(thumb_times(a.start, a.duration, a.count, a.frames / a.fps)):
+        path = (a.output / f"thumb_{i + 1}.jpg").resolve()
+        # tpad repeats the last frame, so a strip near the end of the video still has all its frames
+        vf = (f"fps={a.fps},scale={a.width}:{height},tpad=stop_mode=clone:stop={a.frames},"
+              f"tile={a.frames}x1")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(a.video),
+                        "-vf", vf, "-frames:v", "1", "-q:v", "4", "-update", "1", str(path)], check=True)
+        clips.append({"src": path.as_posix()})
+    out_json = a.output / "thumbs.json"
+    out_json.write_text(json.dumps({"clips": clips, "frames": a.frames, "strip_fps": a.fps,
+                                    "aspect": round(a.width / height, 4)}, indent=2), encoding="utf-8")
+    print(f"thumbs: {len(clips)} strips of {a.frames} frames → {out_json}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Effects that process the video (grade, film look, transitions)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -256,6 +288,17 @@ def main() -> None:
     p.add_argument("--cut", type=float, help="second of the window where the new shot starts (default: middle)")
     p.add_argument("--blur", type=float, default=1.4, help="motion blur, multiple of the distance per frame")
     p.set_defaults(fn=cmd_feed)
+
+    p = sub.add_parser("thumbs", help="frame strips of the video for the thumbnail effects")
+    p.add_argument("video", type=Path)
+    p.add_argument("-o", "--output", type=Path, required=True, help="folder for the strips and thumbs.json")
+    p.add_argument("--count", type=int, default=5)
+    p.add_argument("--start", type=float, default=0.0)
+    p.add_argument("--duration", type=float, help="range to sample (default: to the end)")
+    p.add_argument("--frames", type=int, default=24, help="frames per strip")
+    p.add_argument("--fps", type=int, default=12, help="playback rate of the strip")
+    p.add_argument("--width", type=int, default=360, help="width of each frame in px")
+    p.set_defaults(fn=cmd_thumbs)
 
     a = ap.parse_args()
     if not a.video.exists():

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #stage { position: absolute; inset: 0; }
+      .scr { position: relative; overflow: hidden; }
+      .scr img { position: absolute; left: 0; top: 0; max-width: none; }
+      .cd { position: absolute; border-radius: calc(20 * var(--u)); overflow: hidden; border: calc(6 * var(--u)) solid; box-shadow: 0 calc(14 * var(--u)) calc(34 * var(--u)) rgba(0,0,0,.4); }
+      .cap { position: absolute; left: 0; right: 0; top: calc(14 * var(--u)); text-align: center; text-transform: uppercase; font-weight: 900; font-size: calc(40 * var(--u)); line-height: 1;
+        color: #fff; text-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.75); padding: 0 calc(8 * var(--u)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="stage" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0"></div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const el = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls;
+        if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+      // a screen showing one frame strip, cropped like object-fit: cover; `show(t)` picks the frame from the time
+      const screen = (parent, w, h, clip, i, focusY = 0.5) => {
+        const box = el("scr", parent), n = Math.max(1, FX.frames);
+        box.style.width = w + "px"; box.style.height = h + "px";
+        if (!clip || !clip.src) {
+          const hue = 20 + (i * 53) % 170;
+          box.style.background = "linear-gradient(160deg, hsl(" + hue + " 30% 55%), hsl(" + hue + " 32% 24%))";
+          return { box, show: () => {} };
+        }
+        const fw = Math.max(w, h * FX.aspect), fh = fw / FX.aspect, img = document.createElement("img");
+        img.src = clip.src; img.style.width = (fw * n) + "px"; img.style.height = fh + "px";
+        box.appendChild(img);
+        const dx = (w - fw) / 2, dy = (h - fh) * focusY;
+        const show = t => { const k = Math.floor(Math.max(0, t) * FX.strip_fps) % n; img.style.transform = "translate(" + (dx - k * fw) + "px," + dy + "px)"; };
+        show(0);
+        return { box, show };
+      };
+      const clips = FX.clips || [];
+      const tl = gsap.timeline({ paused: true });
+      const tw = FX.tile * U, th = tw * 16 / 9, m = FX.margin * U, y0 = FX.top_pct * H / 100;
+      const cards = clips.slice(0, 4).map((c, i) => {
+        const cd = el("cd", $("stage")), right = i % 2 === 1, row = Math.floor(i / 2);
+        Object.assign(cd.style, { left: (right ? W - m - tw : m) + "px", top: (y0 + row * (th + 28 * U)) + "px", width: tw + "px", height: th + "px", borderColor: FX.ink, fontFamily: FX.font });
+        const scr = screen(cd, tw - 12 * U, th - 12 * U, c, i, 0.5);
+        if (c.caption) el("cap", cd, c.caption);
+        return { cd, scr, right };
+      });
+      // both ends spelled out: the renderer seeks around, so the exit must not guess where it starts
+      cards.forEach((c, i) => {
+        const away = (c.right ? 1 : -1) * (tw + m + 40 * U), tilt = (c.right ? 1 : -1) * 8;
+        tl.fromTo(c.cd, { x: away, rotation: tilt }, { x: 0, rotation: 0, duration: 0.5, ease: "back.out(1.25)" }, 0.1 + i * 0.18);
+        tl.fromTo(c.cd, { x: 0 }, { x: away, duration: 0.28, ease: "power2.in", immediateRender: false }, DUR - 0.4 + i * 0.03);
+      });
+      tl.eventCallback("onUpdate", () => cards.forEach((c, i) => c.scr.show(tl.time() + i * 0.35)));
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
