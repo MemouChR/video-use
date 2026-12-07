@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #card { position: absolute; border-radius: calc(34 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,.32); }
+      #card { overflow: hidden; }
+      #head { display: flex; justify-content: space-between; align-items: center; padding: calc(22 * var(--u)) calc(30 * var(--u)); border-bottom: calc(2 * var(--u)) solid rgba(128,128,128,.28); }
+      #title { font-weight: 700; font-size: calc(32 * var(--u)); }
+      #tc { font-weight: 700; font-size: calc(32 * var(--u)); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+      #tracks { position: relative; padding: calc(40 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u)); }
+      .tr { display: flex; gap: calc(6 * var(--u)); margin-bottom: calc(14 * var(--u)); }
+      .txt { height: calc(56 * var(--u)); border-radius: calc(8 * var(--u)); font-weight: 700; font-size: calc(24 * var(--u)); line-height: calc(56 * var(--u)); text-align: center; overflow: hidden; white-space: nowrap; }
+      .vid { height: calc(92 * var(--u)); border-radius: calc(8 * var(--u)); }
+      #wave { display: flex; align-items: center; gap: calc(4 * var(--u)); height: calc(84 * var(--u)); }
+      #wave div { flex: 1; border-radius: 99px; }
+      #ph { position: absolute; top: calc(14 * var(--u)); bottom: calc(18 * var(--u)); width: calc(5 * var(--u)); }
+      #ph i { position: absolute; left: calc(-11 * var(--u)); top: 0; width: calc(27 * var(--u)); height: calc(24 * var(--u)); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="head"><div id="title"></div><div id="tc"></div></div>
+        <div id="tracks"><div id="t1" class="tr"></div><div id="t2" class="tr"></div><div id="wave"></div><div id="ph"><i></i></div></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const el = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls;
+        if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+      const card = $("card"), cw = FX.width * U;
+      Object.assign(card.style, { width: cw + "px", left: (FX.x_pct * W / 100 - cw / 2) + "px", top: (FX.top_pct * H / 100) + "px",
+        background: FX.card, color: FX.ink, fontFamily: FX.font });
+      const tl = gsap.timeline({ paused: true });
+      tl.from(card, { y: 80 * U, opacity: 0, scale: 0.94, duration: 0.42, ease: "back.out(1.4)" }, 0.05);
+      $("title").textContent = FX.title; $("tc").style.color = FX.accent;
+      $("ph").style.background = FX.accent; $("ph").firstElementChild.style.background = FX.accent;
+      let s = FX.seed * 9301 + 49297;
+      const rand = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+      const names = (FX.clips || []).slice(0, 6), sizes = names.map(() => 0.8 + rand() * 0.8);
+      const text = [], video = [];
+      names.forEach((n, i) => {
+        const t = el("txt", $("t1"), n); t.style.flex = sizes[i]; t.style.background = i % 2 ? FX.ink : FX.accent; t.style.color = i % 2 ? FX.card : FX.label_ink; text.push(t);
+        const v = el("vid", $("t2")); v.style.flex = sizes[i];
+        const hue = 20 + (i * 47) % 160;
+        v.style.background = "repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 " + (3 * U) + "px, transparent " + (3 * U) + "px " + (46 * U) + "px), linear-gradient(160deg, hsl(" + hue + " 28% 52%), hsl(" + hue + " 30% 30%))";
+        video.push(v);
+      });
+      const bars = [];
+      for (let i = 0; i < 90; i++) { const b = el("", $("wave")); b.style.height = (14 + Math.pow(rand(), 1.4) * 86) + "%"; b.style.background = FX.ink; b.style.opacity = 0.35; bars.push(b); }
+      names.forEach((_, i) => {
+        tl.from(video[i], { y: -60 * U, opacity: 0, duration: 0.3, ease: "back.out(1.8)" }, 0.3 + i * 0.12);
+        tl.from(text[i], { y: -40 * U, opacity: 0, duration: 0.3, ease: "back.out(1.8)" }, 0.42 + i * 0.12);
+      });
+      tl.from(bars, { scaleY: 0, duration: 0.3, stagger: 0.005, ease: "power2.out" }, 0.4);
+      const two = n => String(n).padStart(2, "0");
+      const x0 = 30 * U, span = cw - 60 * U, t0 = 0.9, t1 = DUR - 0.35;
+      const paint = () => {
+        const t = tl.time(), k = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+        $("ph").style.left = (x0 + k * span - 2.5 * U) + "px";
+        bars.forEach((b, i) => { b.style.opacity = (i + 0.5) / bars.length < k ? 1 : 0.35; });
+        const f = Math.floor((FX.timecode_at + t) * FX.fps), sec = Math.floor(f / FX.fps);
+        $("tc").textContent = two(Math.floor(sec / 60) % 60) + ":" + two(sec % 60) + ":" + two(f % FX.fps);
+      };
+      tl.eventCallback("onUpdate", paint);
+      paint();
+      tl.to(card, { y: 50 * U, opacity: 0, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

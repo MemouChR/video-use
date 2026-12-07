@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #card { position: absolute; border-radius: calc(34 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,.32); }
+      .app { display: flex; flex-direction: column; align-items: center; gap: calc(16 * var(--u)); position: relative; }
+      .ic { width: calc(168 * var(--u)); height: calc(168 * var(--u)); border-radius: calc(40 * var(--u)); display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: calc(78 * var(--u)); color: #fff; background-size: cover; background-position: center; box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255,255,255,.18); }
+      .nm { font-weight: 700; font-size: calc(32 * var(--u)); white-space: nowrap; }
+      #title { font-family: "Newsreader", Georgia, serif; font-style: italic; font-size: calc(46 * var(--u)); padding: calc(26 * var(--u)) calc(40 * var(--u)) 0; }
+      #row { display: flex; justify-content: space-around; padding: calc(34 * var(--u)) calc(14 * var(--u)) calc(34 * var(--u)); }
+      #after { position: absolute; left: 0; right: 0; bottom: calc(34 * var(--u)); height: calc(230 * var(--u)); display: flex; align-items: center; justify-content: center;
+        text-align: center; padding: 0 calc(30 * var(--u)); font-weight: 900; font-size: calc(70 * var(--u)); line-height: 1.05; }
+      .x { position: absolute; left: calc(-18 * var(--u)); top: calc(-18 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(32 * var(--u)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="title"></div><div id="row"></div><div id="after"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const el = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls;
+        if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+      const card = $("card"), cw = FX.width * U;
+      Object.assign(card.style, { width: cw + "px", left: (FX.x_pct * W / 100 - cw / 2) + "px", top: (FX.top_pct * H / 100) + "px",
+        background: FX.card, color: FX.ink, fontFamily: FX.font });
+      const tl = gsap.timeline({ paused: true });
+      tl.from(card, { y: 80 * U, opacity: 0, scale: 0.94, duration: 0.42, ease: "back.out(1.4)" }, 0.05);
+      const icon = (parent, a) => {
+        const box = el("app", parent), ic = el("ic", box, a.image ? "" : a.glyph);
+        ic.style.background = a.image ? 'center / cover url("' + a.image + '")' : a.color;
+        el("nm", box, a.label);
+        return { box, ic };
+      };
+      $("title").textContent = FX.title; if (!FX.title) $("title").style.display = "none";
+      const items = (FX.apps || []).slice(0, 4).map(a => {
+        const it = icon($("row"), a), x = el("x", it.ic, "✕");   // the badge rocks with its icon
+        it.ic.style.position = "relative";
+        x.style.background = FX.ink; x.style.color = FX.card;
+        return { ...it, x };
+      });
+      const going = items.map((_, i) => i).filter(i => i !== FX.keep);
+      const at = Math.min(FX.delete_at, DUR - 1.6), step = Math.min(0.28, (DUR - 0.9 - at) / Math.max(1, going.length));
+      items.forEach((it, i) => tl.from(it.x, { scale: 0, duration: 0.25, ease: "back.out(3)" }, 0.45 + i * 0.05));
+      going.forEach((i, n) => {
+        const t = at + n * step;
+        tl.to(items[i].x, { scale: 1.35, duration: 0.1, yoyo: true, repeat: 1 }, t);
+        tl.to(items[i].box, { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(2)" }, t + 0.14);
+      });
+      if (items[FX.keep]) {
+        const k = items[FX.keep], t = at + going.length * step + 0.25;
+        tl.to(k.x, { scale: 0, duration: 0.2 }, t);
+        tl.to(k.ic, { boxShadow: "0 0 0 " + (8 * U) + "px " + FX.accent, scale: 1.12, duration: 0.35, ease: "back.out(2)" }, t);
+      }
+      $("after").textContent = FX.after; $("after").style.color = FX.accent;
+      if (items[FX.keep] || !FX.after) $("after").style.display = "none";
+      else tl.from("#after", { scale: 0.6, opacity: 0, duration: 0.4, ease: "back.out(2)" }, at + going.length * step + 0.2);
+      // steady rocking like a phone home screen: 8 frames per cycle, neighbours in opposite
+      // phase; a function of the time, so every render matches
+      tl.eventCallback("onUpdate", () => {
+        const t = tl.time(), amp = Math.max(0, Math.min(1, (t - 0.5) / 0.25));
+        items.forEach((it, i) => {
+          const still = i === FX.keep && t > at;
+          it.ic.style.rotate = (still ? 0 : Math.sin(2 * Math.PI * 3.75 * t + (i % 2) * Math.PI) * 2.4 * amp) + "deg";
+        });
+      });
+      tl.to(card, { y: 50 * U, opacity: 0, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

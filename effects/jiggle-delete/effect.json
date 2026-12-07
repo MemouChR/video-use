@@ -1,0 +1,60 @@
+{
+  "id": "jiggle-delete",
+  "name": "Borrar apps",
+  "summary": "Una bandeja de íconos tiembla como al borrar apps, con su cruz, y se van eliminando uno por uno.",
+  "use_when": "\"Ya no necesitas 4 herramientas\": quitar cosas que sobran.",
+  "avoid_when": "Nombrar marcas reales para denigrarlas, o más de 4 elementos.",
+  "placement": "Bajo la barbilla (top_pct 62).",
+  "default_duration": 3.5,
+  "params_doc": {
+    "apps": "2–4 íconos: lista de {label, glyph, color}",
+    "title": "rótulo (vacío = nada)",
+    "keep": "índice del que se queda (-1 = se van todos)",
+    "delete_at": "segundo en que empieza a borrar",
+    "width": "ancho px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "card": "fondo de la tarjeta",
+    "ink": "texto",
+    "accent": "color de acento",
+    "label_ink": "texto sobre el acento",
+    "font": "sans (la marca la reemplaza)",
+    "after": "frase que queda al borrar todo (vacío = nada; no sale si hay keep)"
+  },
+  "defaults": {
+    "apps": [
+      {
+        "label": "Hojas",
+        "glyph": "H",
+        "color": "#2F7D4F"
+      },
+      {
+        "label": "Chats",
+        "glyph": "C",
+        "color": "#3C6FD1"
+      },
+      {
+        "label": "Notas",
+        "glyph": "N",
+        "color": "#C98A1B"
+      },
+      {
+        "label": "Agenda",
+        "glyph": "A",
+        "color": "#8750B8"
+      }
+    ],
+    "title": "todo esto, fuera",
+    "keep": -1,
+    "delete_at": 1.1,
+    "width": 900,
+    "x_pct": 50,
+    "top_pct": 62,
+    "card": "#17302A",
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif",
+    "after": "un solo sistema"
+  }
+}

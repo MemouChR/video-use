@@ -1,0 +1,46 @@
+{
+  "id": "file-drop",
+  "name": "Soltar archivo",
+  "summary": "Un archivo llega arrastrado a una zona de soltar, cae, carga y queda marcado como listo.",
+  "use_when": "\"Solo subes el archivo\": mostrar que el paso es mínimo.",
+  "avoid_when": "No se está hablando de entregar, subir o mandar algo.",
+  "placement": "Bajo la barbilla (top_pct 60).",
+  "default_duration": 3.5,
+  "params_doc": {
+    "file_name": "nombre del archivo",
+    "file_meta": "línea chica de datos",
+    "thumb": "miniatura (archivo de imagen, opcional)",
+    "kind": "etiqueta si no hay miniatura",
+    "hint": "texto de la zona vacía",
+    "done": "texto al terminar",
+    "drop_at": "segundo en que cae",
+    "width": "ancho px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "card": "fondo de la tarjeta",
+    "ink": "texto",
+    "accent": "color de acento",
+    "label_ink": "texto sobre el acento",
+    "font": "sans (la marca la reemplaza)"
+  },
+  "defaults": {
+    "file_name": "clase-de-prueba.mp4",
+    "file_meta": "0:21 · 12 MB · 1080×1920",
+    "thumb": "",
+    "kind": "MP4",
+    "hint": "suelta tu video aquí",
+    "done": "listo",
+    "drop_at": 1.1,
+    "width": 800,
+    "x_pct": 50,
+    "top_pct": 60,
+    "card": "#17302A",
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif"
+  },
+  "file_params": [
+    "thumb"
+  ]
+}

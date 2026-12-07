@@ -1,0 +1,45 @@
+{
+  "id": "nle-timeline",
+  "name": "Línea de edición",
+  "summary": "El panel de un editor de video: caen los clips, se ve la onda de audio y el cabezal recorre mientras corre el código de tiempo.",
+  "use_when": "Hablar de editar, producir contenido o del trabajo detrás de un video.",
+  "avoid_when": "El tema no es hacer videos.",
+  "placement": "Bajo la barbilla (top_pct 60).",
+  "default_duration": 3.5,
+  "params_doc": {
+    "title": "nombre del panel",
+    "clips": "2–6 nombres de clip",
+    "timecode_at": "segundo con que arranca el código de tiempo",
+    "fps": "cuadros por segundo del código",
+    "seed": "forma de la onda de audio",
+    "width": "ancho px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "card": "fondo de la tarjeta",
+    "ink": "texto",
+    "accent": "color de acento",
+    "label_ink": "texto sobre el acento",
+    "font": "sans (la marca la reemplaza)"
+  },
+  "defaults": {
+    "title": "Edición",
+    "clips": [
+      "gancho",
+      "problema",
+      "prueba",
+      "oferta",
+      "cierre"
+    ],
+    "timecode_at": 8,
+    "fps": 30,
+    "seed": 6,
+    "width": 960,
+    "x_pct": 50,
+    "top_pct": 60,
+    "card": "#17302A",
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif"
+  }
+}

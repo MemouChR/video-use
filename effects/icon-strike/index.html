@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!-- fx:editorial -->
+    <style>
+      :root { --u: calc(__U__ * 1px); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: __W__px; height: __H__px; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; }
+      #card { position: absolute; border-radius: calc(34 * var(--u)); box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) rgba(0,0,0,.32); }
+      .app { display: flex; flex-direction: column; align-items: center; gap: calc(16 * var(--u)); position: relative; }
+      .ic { width: calc(168 * var(--u)); height: calc(168 * var(--u)); border-radius: calc(40 * var(--u)); display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: calc(78 * var(--u)); color: #fff; background-size: cover; background-position: center; box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255,255,255,.18); }
+      .nm { font-weight: 700; font-size: calc(32 * var(--u)); white-space: nowrap; }
+      #row { display: flex; align-items: flex-start; justify-content: center; gap: calc(40 * var(--u)); padding: calc(40 * var(--u)) 0 calc(34 * var(--u)); }
+      #arrow { font-weight: 900; font-size: calc(70 * var(--u)); line-height: calc(168 * var(--u)); }
+      .strike { position: absolute; left: 50%; top: 0; width: calc(168 * var(--u)); height: calc(168 * var(--u)); margin-left: calc(-84 * var(--u)); overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__DUR__"
+         data-width="__W__" data-height="__H__">
+      <div id="card" class="clip" data-start="0" data-duration="__DUR__" data-track-index="0">
+        <div id="row"></div>
+      </div>
+    </div>
+    <script>
+      const FX = __FX_JSON__;
+      const DUR = __DUR__, U = __U__, W = __W__, H = __H__;
+      const $ = id => document.getElementById(id);
+      const el = (cls, parent, text) => { const e = document.createElement("div"); e.className = cls;
+        if (text !== undefined) e.textContent = text; parent.appendChild(e); return e; };
+      const card = $("card"), cw = FX.width * U;
+      Object.assign(card.style, { width: cw + "px", left: (FX.x_pct * W / 100 - cw / 2) + "px", top: (FX.top_pct * H / 100) + "px",
+        background: FX.card, color: FX.ink, fontFamily: FX.font });
+      const tl = gsap.timeline({ paused: true });
+      tl.from(card, { y: 80 * U, opacity: 0, scale: 0.94, duration: 0.42, ease: "back.out(1.4)" }, 0.05);
+      const icon = (parent, a) => {
+        const box = el("app", parent), ic = el("ic", box, a.image ? "" : a.glyph);
+        ic.style.background = a.image ? 'center / cover url("' + a.image + '")' : a.color;
+        el("nm", box, a.label);
+        return { box, ic };
+      };
+      const row = $("row");
+      const a = icon(row, { label: FX.old_label, glyph: FX.old_glyph, color: FX.old_color, image: FX.old_image });
+      const arrow = el("", row, "→"); arrow.id = "arrow"; arrow.style.color = FX.accent;
+      const b = icon(row, { label: FX.new_label, glyph: FX.new_glyph, color: FX.new_color, image: FX.new_image });
+      // one clean diagonal stroke, drawn from corner to corner over the icon
+      a.box.insertAdjacentHTML("beforeend", '<svg class="strike" viewBox="0 0 168 168"><line x1="14" y1="14" x2="154" y2="154" stroke="#E5484D" stroke-width="13" stroke-linecap="round"/></svg>');
+      const strike = a.box.querySelector(".strike line"), len = 140 * Math.SQRT2;
+      const at = Math.min(FX.strike_at, DUR - 1.8);
+      gsap.set(strike, { attr: { "stroke-dasharray": len + " " + len * 2 }, opacity: 0 });
+      tl.set(strike, { opacity: 1 }, at);
+      tl.fromTo(strike, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.25, ease: "power2.inOut" }, at);
+      tl.to(a.box, { x: -10 * U, duration: 0.05, yoyo: true, repeat: 3 }, at + 0.22);
+      // both ends spelled out: from "none" the brightness would tween up from 0 (a black flash)
+      tl.fromTo(a.ic, { filter: "grayscale(0) brightness(1)" }, { filter: "grayscale(1) brightness(0.6)", duration: 0.3, immediateRender: false }, at + 0.25);
+      tl.to(a.box.querySelector(".nm"), { opacity: 0.45, duration: 0.3 }, at + 0.25);
+      tl.from(arrow, { opacity: 0, x: -30 * U, duration: 0.25 }, at + 0.35);
+      tl.from(b.box, { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(2.2)" }, at + 0.5);
+      tl.to(b.ic, { boxShadow: "0 0 0 " + (8 * U) + "px " + FX.accent, duration: 0.3 }, at + 0.85);
+      tl.to(card, { y: 50 * U, opacity: 0, duration: 0.28, ease: "power2.in" }, DUR - 0.3);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "id": "icon-strike",
+  "name": "Ícono tachado",
+  "summary": "Dos íconos: el primero se tacha y se apaga, aparece el reemplazo.",
+  "use_when": "\"Deja de usar X, usa Y\": cambiar una forma de trabajar por otra.",
+  "avoid_when": "Más de dos opciones (usa checklist o myth-fact).",
+  "placement": "Bajo la barbilla (top_pct 62).",
+  "default_duration": 3,
+  "params_doc": {
+    "old_label": "nombre de lo que se deja",
+    "old_glyph": "letra o emoji del ícono",
+    "old_color": "color del ícono",
+    "old_image": "imagen propia del ícono (archivo, opcional)",
+    "new_label": "nombre del reemplazo",
+    "new_glyph": "letra o emoji",
+    "new_color": "color",
+    "new_image": "imagen propia (opcional)",
+    "strike_at": "segundo del tachón",
+    "width": "ancho px a 1080",
+    "x_pct": "centro horizontal %",
+    "top_pct": "borde superior %",
+    "card": "fondo de la tarjeta",
+    "ink": "texto",
+    "accent": "color de acento",
+    "label_ink": "texto sobre el acento",
+    "font": "sans (la marca la reemplaza)"
+  },
+  "defaults": {
+    "old_label": "Libreta",
+    "old_glyph": "L",
+    "old_color": "#8A8F8C",
+    "old_image": "",
+    "new_label": "Sistema",
+    "new_glyph": "S",
+    "new_color": "#2F6B55",
+    "new_image": "",
+    "strike_at": 0.8,
+    "width": 640,
+    "x_pct": 50,
+    "top_pct": 62,
+    "card": "#17302A",
+    "ink": "#F2F3EF",
+    "accent": "#C9F05A",
+    "label_ink": "#17302A",
+    "font": "\"Schibsted Grotesk\", Arial, sans-serif"
+  },
+  "file_params": [
+    "old_image",
+    "new_image"
+  ]
+}

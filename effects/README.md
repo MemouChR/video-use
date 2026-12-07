@@ -44,6 +44,10 @@ Después, en `edl.json`:
 | `giant-captions` | La frase en bloques enormes sobre placas, sans y serif itálica (`at` por renglón) | La tesis o el remate, legible sin audio | 3.5 s |
 | `title-card` | Cortinilla a pantalla completa con código de tiempo y título en serif | Separar partes del reel | 2.2 s |
 | `eyedropper` | Un gotero toma 5 colores del cuadro, arma la paleta y el video cambia de color (con `look.py palette`) | Hablar de color, marca o edición | 4 s |
+| `icon-strike` | Un ícono se tacha y se apaga, aparece el reemplazo | "Deja X, usa Y" | 3 s |
+| `jiggle-delete` | Íconos que tiemblan como al borrar apps y se van; queda una frase (o uno, `keep`) | Quitar herramientas que sobran | 3.5 s |
+| `file-drop` | Un archivo se arrastra a la zona, carga y queda listo | "Solo subes el archivo" | 3.5 s |
+| `nle-timeline` | Panel de editor: clips, onda de audio, cabezal y código de tiempo | Hablar de editar o producir | 3.5 s |
 | `letter-dive` | Palabra gigante cae letra por letra a la altura de la frente | Una palabra clave **detrás de la cabeza** (con `matte.py cutout`) | 3.5 s |
 | `before-after` | Antes → después en dos columnas; la cifra nueva cuenta y la vieja se tacha (`at` por columna) | Comparar un resultado: alumnos, ventas, horas | 4.5 s |
 | `growth-chart` | Barras que suben una por una o línea que se traza (`kind`); cifra del encabezado cuenta (`at` por barra) | Crecimiento en el tiempo | 4.5 s |
