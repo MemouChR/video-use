@@ -82,7 +82,12 @@ bloque 3 (estructura del reel): [bloques/bloque-3.md](bloques/bloque-3.md). De
 [bloques/bloque-4.md](bloques/bloque-4.md). Los modos que transforman a la persona
 (`mode=portrait`, `mode=ink`, `mode=paper`, `layer=back/front`, la foto en
 semitono) y los comandos de `matte.py` que los acompañan son del bloque C:
-[bloques/bloque-c.md](bloques/bloque-c.md).
+[bloques/bloque-c.md](bloques/bloque-c.md). Los cambios que pidió la votación y `press-highlight`:
+[bloques/votacion.md](bloques/votacion.md). De `kinetic-hook` a `title-card`, bloque B
+(texto gigante): [bloques/bloque-b.md](bloques/bloque-b.md). `eyedropper` y
+`helpers/look.py`, bloque D (trucos del video): [bloques/bloque-d.md](bloques/bloque-d.md).
+De `icon-strike` a `video-card`, bloque E (oficio de editar):
+[bloques/bloque-e.md](bloques/bloque-e.md).
 
 Los parámetros de cada uno están en `effects/<id>/effect.json` (`params_doc` y
 `defaults`). Los colores y la tipografía por defecto son de ejemplo: se cambian por
@@ -188,8 +193,9 @@ Los efectos nuevos se agregan en bloques de 5–6, cada uno en su propia rama y
 probado sobre un reel real antes de empezar el siguiente. Hechos: 1 datos y
 resultados, 2 conversación, 3 estructura del reel, 4 llamado a la acción (los cuatro
 quedan como repertorio de tarjetas), A estilo propio "Pino y lima" (repinta esas tarjetas)
-y C transformar a la persona. Sigue, en este orden: B texto gigante, D trucos del
-video, E oficio de editar.
+C transformar a la persona, la votación efecto por efecto, B texto gigante, D trucos
+del video y E oficio de editar. Con eso quedan cubiertos los efectos de los dos videos
+de referencia. Bloques nuevos: misma regla de cierre.
 
 Al cerrar cada bloque:
 
